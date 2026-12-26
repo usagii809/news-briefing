@@ -41,13 +41,20 @@ export function Today({ b, cat, onCat, onPrefs, onOpen }: { b: Briefing; cat: st
     const on = chips.current?.querySelector<HTMLElement>("[aria-pressed=true]");
     if (on) chips.current!.scrollLeft = on.offsetLeft - 60;
   }, [now, d]);
-  // 버튼이 더 숨어 있는 쪽 끝만 흐리게. 끝에 가까워질수록 흐린 폭이 줄어서 사라져요
+  // 버튼이 더 숨어 있는 쪽 끝만 흐리게 하고 화살표를 보여줘요. 끝에 가까워질수록 흐린 폭이 줄어서 사라져요
   const fade = () => {
     const e = chips.current;
     if (!e) return;
-    const px = (hiddenPart: number) => `${Math.min(44, Math.max(0, hiddenPart))}px`;
-    e.style.setProperty("--fl", px(e.scrollLeft));
-    e.style.setProperty("--fr", px(e.scrollWidth - e.clientWidth - e.scrollLeft));
+    const set = (side: "l" | "r", rest: number) => {
+      e.style.setProperty(`--f${side}`, `${Math.min(72, Math.max(0, rest))}px`);
+      e.parentElement!.classList.toggle(`more-${side}`, rest > 8);
+    };
+    set("l", e.scrollLeft);
+    set("r", e.scrollWidth - e.clientWidth - e.scrollLeft);
+  };
+  const slide = (to: 1 | -1) => {
+    const e = chips.current!;
+    e.scrollBy({ left: to * e.clientWidth * 0.65, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
   };
   useEffect(() => {
     fade();
@@ -63,7 +70,10 @@ export function Today({ b, cat, onCat, onPrefs, onOpen }: { b: Briefing; cat: st
       <div>
         <div className="filt"><div className="chips" ref={chips} onScroll={fade}>
           {["전체", ...cats].map((c) => <button key={c} aria-pressed={c === now} onClick={() => pick(c)}>{c}</button>)}
-        </div></div>
+        </div>
+          <button className="slide l" tabIndex={-1} aria-hidden="true" onClick={() => slide(-1)} />
+          <button className="slide r" tabIndex={-1} aria-hidden="true" onClick={() => slide(1)} />
+        </div>
         {sections.map((s) => {
           const head = <>{s.name}{s.id !== "sec-top" && <small>{s.items.length}{s.id === "sec-terms" ? "개" : "건"}</small>}</>;
           return (
