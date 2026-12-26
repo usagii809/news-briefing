@@ -9,6 +9,16 @@ import type { Item } from "../lib/types";
 export interface Section { id: string; name: string; items: Item[]; cat?: string }
 const calm = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
 
+/** 지금 읽는 분야가 몇 번째인지. 기사 화면에 가려져 있으면 -1 */
+export function placeOf(ids: string[]): number {
+  const g = ids.map((id) => document.getElementById(id));
+  if (!g[0]?.offsetParent) return -1;
+  if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 4) return g.length - 1;
+  let k = 0;
+  g.forEach((x, n) => { if (x && x.getBoundingClientRect().top <= innerHeight * 0.3) k = n; });
+  return k;
+}
+
 export function Side({ date, sections, onAll, onOpen }: { date: string; sections: Section[]; onAll: (() => void) | null; onOpen: (date: string, i: Item) => void }) {
   const nav = useRef<HTMLElement>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -19,10 +29,8 @@ export function Side({ date, sections, onAll, onOpen }: { date: string; sections
     const spy = () => {
       const g = [...(nav.current?.querySelectorAll<HTMLElement>("[data-s]") || [])];
       if (!g.length) return;
-      let k = g[0];
-      for (const x of g) if ((document.getElementById(x.dataset.s!)?.getBoundingClientRect().top ?? Infinity) <= innerHeight * 0.3) k = x;
-      if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 4) k = g.at(-1)!;
-      for (const x of g) x.classList.toggle("on", x === k);
+      const k = placeOf(g.map((x) => x.dataset.s!));
+      if (k >= 0) g.forEach((x, n) => x.classList.toggle("on", n === k));
     };
     const back = (now: number) => {
       const n = nav.current;

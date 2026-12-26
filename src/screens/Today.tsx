@@ -3,6 +3,7 @@ import { catsOf, headOf, hidden, news, terms, topOf } from "../lib/brief";
 import { isRead, toggleFold, useMine } from "../lib/store";
 import type { Briefing, Item, Pick } from "../lib/types";
 import { Card, TermCard } from "../ui/Card";
+import { Dots } from "../ui/Dots";
 import { Side, type Section } from "../ui/Side";
 import { noteRead } from "./Article";
 
@@ -70,6 +71,7 @@ export function Today({ b, cat, onCat, onPrefs, onOpen }: { b: Briefing; cat: st
           </div>
         </div>
       </div>
+      <Dots sections={sections} />
       <Side date={d} sections={sections} onAll={now === "전체" ? null : () => pick("전체")} onOpen={open} />
     </div>
   );
