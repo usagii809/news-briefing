@@ -41,12 +41,27 @@ export function Today({ b, cat, onCat, onPrefs, onOpen }: { b: Briefing; cat: st
     const on = chips.current?.querySelector<HTMLElement>("[aria-pressed=true]");
     if (on) chips.current!.scrollLeft = on.offsetLeft - 60;
   }, [now, d]);
+  // 버튼이 더 숨어 있는 쪽 끝만 흐리게. 끝에 가까워질수록 흐린 폭이 줄어서 사라져요
+  const fade = () => {
+    const e = chips.current;
+    if (!e) return;
+    const px = (hiddenPart: number) => `${Math.min(44, Math.max(0, hiddenPart))}px`;
+    e.style.setProperty("--fl", px(e.scrollLeft));
+    e.style.setProperty("--fr", px(e.scrollWidth - e.clientWidth - e.scrollLeft));
+  };
+  useEffect(() => {
+    fade();
+    const size = new ResizeObserver(fade); // 화면을 돌리거나 글꼴이 늦게 와도 맞게
+    size.observe(chips.current!);
+    for (const b of chips.current!.children) size.observe(b);
+    return () => size.disconnect();
+  }, [cats]);
 
   const read = shown.filter((i) => isRead(mine, d, i)).length, off = every.length - shown.length;
   return (
     <div className="cols first">
       <div>
-        <div className="filt"><div className="chips" ref={chips}>
+        <div className="filt"><div className="chips" ref={chips} onScroll={fade}>
           {["전체", ...cats].map((c) => <button key={c} aria-pressed={c === now} onClick={() => pick(c)}>{c}</button>)}
         </div></div>
         {sections.map((s) => {
