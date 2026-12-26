@@ -10,6 +10,15 @@ export interface Release {
 }
 
 export const CHANGELOG: Release[] = [
+  {
+    version: "v1.1.31",
+    date: "12/27",
+    title: "업데이트 중 표시",
+    items: [
+      { tag: "신규", text: "새 버전을 받는 동안 \"업데이트 중이에요\"를 보여줘요" },
+      { tag: "수정", text: "새 버전을 못 받거나 10초가 지나면 새로고침하지 않고 그대로 쓸 수 있어요" }
+    ]
+  },
   { version: "v1.1.30", date: "12/26", title: "분야 카드", items: [{ tag: "변경", text: "분야마다 카드로 나눠서 구분하기 쉬워요" }] },
   {
     version: "v1.1.29",

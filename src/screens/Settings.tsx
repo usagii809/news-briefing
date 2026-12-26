@@ -2,7 +2,7 @@ import { useState } from "react";
 import { downloadBackup } from "../lib/backup";
 import { CHANGELOG } from "../lib/changelog";
 import { setSize, showWord, useMine } from "../lib/store";
-import { APP_VERSION, updateToLatest } from "../lib/version";
+import { APP_VERSION } from "../lib/version";
 import { HideForm } from "../ui/hide";
 import { openSheet, toast } from "../ui/overlay";
 
@@ -13,7 +13,7 @@ const showChanges = () => openSheet("업데이트 내역", CHANGELOG.map((r) => 
     <ul>{r.items.map((i) => <li key={i.text}>{i.text}</li>)}</ul></div>
 )));
 
-export function Settings({ newer }: { newer: string | null }) {
+export function Settings({ newer, onUpdate }: { newer: string | null; onUpdate: () => void }) {
   const mine = useMine(), [busy, setBusy] = useState(false);
   const backup = async () => {
     setBusy(true);
@@ -45,7 +45,7 @@ export function Settings({ newer }: { newer: string | null }) {
         <p className="note">{APP_VERSION}</p>
         <div className="chips">
           <button onClick={showChanges}>업데이트 내역</button>
-          {newer && <button onClick={() => void updateToLatest(newer)}>{newer} 받기</button>}
+          {newer && <button onClick={onUpdate}>{newer} 받기</button>}
         </div>
       </section>
     </div>

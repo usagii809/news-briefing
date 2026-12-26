@@ -4,6 +4,7 @@ import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 interface Shown { toast: string; sheet: { title: string; body: ReactNode } | null }
 let shown: Shown = { toast: "", sheet: null };
 const subs = new Set<() => void>();
+const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 const set = (s: Partial<Shown>) => { shown = { ...shown, ...s }; subs.forEach((f) => f()); };
 
 let timer = 0;
@@ -15,9 +16,10 @@ export function toast(text: string) {
 export const openSheet = (title: string, body: ReactNode) => set({ sheet: { title, body } });
 export const closeSheet = () => set({ sheet: null });
 export const sheetOpen = () => !!shown.sheet;
+export const useSheetOpen = () => useSyncExternalStore(subscribe, sheetOpen);
 
 export function Overlay() {
-  const s = useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => shown);
+  const s = useSyncExternalStore(subscribe, () => shown);
   const dlg = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = dlg.current;

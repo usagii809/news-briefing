@@ -3,7 +3,7 @@ import { DAY, catsOf, dayOf, glossary, hidden, inOrder, kid, label, news, p2, te
 import { loadDay, retry, useNews } from "./lib/newsData";
 import { isRead, useMine } from "./lib/store";
 import type { DayRef, Pick } from "./lib/types";
-import { useUpdateAvailable } from "./lib/version";
+import { updateToLatest, useUpdateAvailable } from "./lib/version";
 import { Archive } from "./screens/Archive";
 import { Article, ArticleBar } from "./screens/Article";
 import { SavedList } from "./screens/Saved";
@@ -12,6 +12,7 @@ import { Terms } from "./screens/Terms";
 import { Today } from "./screens/Today";
 import { hrefOf, opened } from "./ui/Card";
 import { Overlay, sheetOpen } from "./ui/overlay";
+import { Updating } from "./ui/Updating";
 
 const VIEWS = [["today", "브리핑"], ["archive", "지난 뉴스"], ["saved", "스크랩"], ["terms", "용어집"], ["prefs", "설정"]] as const;
 type View = (typeof VIEWS)[number][0];
@@ -116,7 +117,16 @@ export default function App() {
   }, [art]);
 
   // 읽는 중(기사를 열었거나 내려가 있거나 글자를 쓰는 중)이면 새 버전으로 저절로 바꾸지 않아요
-  const newer = useUpdateAvailable(() => !sheetOpen() && !art && scrollY < 100 && !opened.size && document.activeElement?.tagName !== "INPUT");
+  const busy = () => sheetOpen() || !!art || document.activeElement?.tagName === "INPUT";
+  const newer = useUpdateAvailable(() => !busy() && scrollY < 100 && !opened.size);
+  // "받기"를 누른 뒤에도 늘 지금 상태를 봐요
+  const busyRef = useRef(busy);
+  busyRef.current = busy;
+  const update = () => {
+    if (!newer) return;
+    (document.activeElement as HTMLElement | null)?.blur(); // 아이폰은 버튼을 눌러도 입력칸에 초점이 남아요
+    void updateToLatest(newer, false, () => !busyRef.current());
+  };
 
   const shown = news(b).filter((i) => !hidden(i, mine.hide)), read = day ? shown.filter((i) => isRead(mine, day.date, i)).length : 0;
   const empty = !day;
@@ -167,10 +177,11 @@ export default function App() {
           : view === "archive" ? <Archive q={q} onQ={setQ} go={go} onOpen={openNews} />
           : view === "saved" ? <SavedList onOpen={openNews} />
           : view === "terms" ? <Terms list={list} q={tq} onQ={setTq} />
-          : <Settings newer={newer} />}
+          : <Settings newer={newer} onUpdate={update} />}
       </main>
       </div>
       <Overlay />
+      <Updating busy={busy} />
     </>
   );
 }
