@@ -30,8 +30,11 @@ header :focus-visible{outline-color:var(--on)}
 .track i{display:block;height:100%;width:0;border-radius:3px;background:var(--on)}
 @media(max-width:760px){
  #tabs{position:fixed;inset:auto 0 0;z-index:5;background:var(--bg);color:var(--soft);border-top:1px solid var(--line);gap:0;padding-bottom:env(safe-area-inset-bottom,0)}
- #tabs button{flex:1;min-height:58px;padding:4px 2px;font-size:14px;border-bottom:0;border-top:3px solid transparent}
- #tabs [aria-current]{color:var(--acc);border-color:var(--acc)}
+ #tabs button{flex:1;min-height:58px;padding:4px 2px;font-size:14px;border-bottom:0}
+ /* 메뉴마다 점 하나, 지금 메뉴만 길쭉하게 */
+ #tabs button::before{content:'';display:block;width:5px;height:5px;margin:0 auto 5px;border-radius:3px;background:var(--soft);opacity:.45;transition:width .2s}
+ #tabs [aria-current]{color:var(--acc)}
+ #tabs [aria-current]::before{width:22px;background:var(--acc);opacity:1}
  #tabs :focus-visible{outline-color:var(--acc);outline-offset:-3px}
  .track{flex-basis:100%;max-width:none}
  body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
