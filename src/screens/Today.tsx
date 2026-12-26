@@ -71,7 +71,7 @@ export function Today({ b, cat, onCat, onPrefs, onOpen }: { b: Briefing; cat: st
           </div>
         </div>
       </div>
-      <Dots sections={sections} />
+      <Dots sections={sections} shut={shut} />
       <Side date={d} sections={sections} onAll={now === "전체" ? null : () => pick("전체")} onOpen={open} />
     </div>
   );

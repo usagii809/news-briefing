@@ -10,6 +10,15 @@ export interface Release {
 }
 
 export const CHANGELOG: Release[] = [
+  {
+    version: "v1.1.25",
+    date: "12/26",
+    title: "잡고 움직이기",
+    items: [
+      { tag: "신규", text: "오른쪽 끝 표시를 잡고 움직이면 그 기사로 바로 가요" },
+      { tag: "변경", text: "분야는 가로줄, 기사는 점으로 보여줘요" }
+    ]
+  },
   { version: "v1.1.24", date: "12/26", title: "읽는 위치", items: [{ tag: "신규", text: "오른쪽 끝의 점으로 지금 어느 분야를 읽는지 보여줘요" }] },
   { version: "v1.1.23", date: "12/26", title: "아래 메뉴", items: [{ tag: "변경", text: "지금 보고 있는 메뉴를 길쭉한 점으로 보여줘요" }] },
   {
