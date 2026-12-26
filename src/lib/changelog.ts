@@ -10,6 +10,7 @@ export interface Release {
 }
 
 export const CHANGELOG: Release[] = [
+  { version: "v1.0.20", date: "12/26", title: "새 아이콘", items: [{ tag: "변경", text: "앱 아이콘을 종이 신문 느낌의 해돋이로 바꿨어요" }] },
   { version: "v1.0.19", date: "12/26", title: "업데이트 알림", items: [{ tag: "신규", text: "새 버전으로 바뀌면 화면 아래에 알려줘요" }] },
   {
     version: "v1.0.18",
