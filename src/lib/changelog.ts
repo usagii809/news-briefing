@@ -10,6 +10,7 @@ export interface Release {
 }
 
 export const CHANGELOG: Release[] = [
+  { version: "v1.1.30", date: "12/26", title: "분야 카드", items: [{ tag: "변경", text: "분야마다 카드로 나눠서 구분하기 쉬워요" }] },
   {
     version: "v1.1.29",
     date: "12/26",
