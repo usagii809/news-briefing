@@ -9,6 +9,8 @@ export interface Mine {
   /** 기사 번호 → 스크랩. 기사 내용째 담아요 */
   saved: Record<string, Saved>;
   hide: string[];
+  /** 브리핑에서 접어둔 분야 (용어는 "용어") */
+  folded: string[];
   size: number;
 }
 
@@ -20,10 +22,12 @@ export function clean(raw: string | null): Mine {
   let v: Partial<Mine> | null = null;
   try { v = raw ? (JSON.parse(raw) as Partial<Mine>) : null; } catch { /* 깨졌으면 새로 시작해요 */ }
   const obj = (x: unknown) => (x && typeof x === "object" && !Array.isArray(x) ? Object.entries(x) : []);
+  const words = (x: unknown) => (Array.isArray(x) ? x.filter((w): w is string => typeof w === "string" && !!w) : []);
   return {
     read: Object.fromEntries(obj(v?.read).filter(([, l]) => Array.isArray(l))),
     saved: Object.fromEntries(obj(v?.saved).filter(([, s]) => (s as Saved)?.item?.title && (s as Saved).date)),
-    hide: Array.isArray(v?.hide) ? v.hide.filter((w) => typeof w === "string" && w) : [],
+    hide: words(v?.hide),
+    folded: words(v?.folded),
     size: Number(v?.size) || 16
   };
 }
@@ -69,6 +73,7 @@ export function toggleSaved(date: string, item: Item): { on: boolean; ok: boolea
 }
 export const hideWord = (w: string) => change((m) => ({ ...m, hide: m.hide.includes(w) ? m.hide : [...m.hide, w] }));
 export const showWord = (w: string) => change((m) => ({ ...m, hide: m.hide.filter((x) => x !== w) }));
+export const toggleFold = (cat: string) => change((m) => ({ ...m, folded: m.folded.includes(cat) ? m.folded.filter((c) => c !== cat) : [...m.folded, cat] }));
 export const setSize = (size: number) => change((m) => ({ ...m, size }));
 
 // 다른 탭에서 바꾸면 따라가요

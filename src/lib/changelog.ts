@@ -11,6 +11,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.1.22",
+    date: "12/26",
+    title: "분야별 접기",
+    items: [
+      { tag: "신규", text: "분야 제목을 누르면 접고 펼칠 수 있어요" },
+      { tag: "신규", text: "접어둔 분야는 다음 날에도 접혀 있어요" }
+    ]
+  },
+  {
     version: "v1.1.21",
     date: "12/26",
     title: "기사 화면",

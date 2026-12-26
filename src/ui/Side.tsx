@@ -1,9 +1,12 @@
 // 넓은 화면 오른쪽의 분야별 기사 목록
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { kid } from "../lib/brief";
+import { getMine, toggleFold } from "../lib/store";
 import type { Item } from "../lib/types";
 
-export interface Section { id: string; name: string; items: Item[] }
+/** cat은 접어둘 때 쓰는 분야 이름. 없으면 접을 수 없어요 (꼭 볼 소식) */
+export interface Section { id: string; name: string; items: Item[]; cat?: string }
 const calm = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 export function Side({ date, sections, onAll, onOpen }: { date: string; sections: Section[]; onAll: (() => void) | null; onOpen: (date: string, i: Item) => void }) {
@@ -46,6 +49,7 @@ export function Side({ date, sections, onAll, onOpen }: { date: string; sections
 
   const jump = (i: Item) => {
     if (i.cat !== "용어") { onOpen(date, i); return; }
+    if (getMine().folded.includes(i.cat)) flushSync(() => { toggleFold(i.cat); }); // 접어둔 용어면 먼저 펼쳐요
     const d = document.getElementById(`a-${kid(date, i)}`) as HTMLDetailsElement | null;
     if (!d) return;
     d.open = true;

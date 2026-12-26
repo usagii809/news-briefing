@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { catsOf, headOf, hidden, news, terms, topOf } from "../lib/brief";
-import { isRead, useMine } from "../lib/store";
+import { isRead, toggleFold, useMine } from "../lib/store";
 import type { Briefing, Item, Pick } from "../lib/types";
 import { Card, TermCard } from "../ui/Card";
 import { Side, type Section } from "../ui/Side";
@@ -18,15 +18,18 @@ export function Today({ b, cat, onCat, onPrefs, onOpen }: { b: Briefing; cat: st
     for (const c of cats) {
       if (!all && now !== c) continue;
       const items = shown.filter((i) => i.cat === c && !top.includes(i));
-      if (items.length) out.push({ id: `sec-${c}`, name: headOf(c), items });
+      if (items.length) out.push({ id: `sec-${c}`, name: headOf(c), items, cat: c });
     }
     const t = terms(b);
-    if (all && t.length) out.push({ id: "sec-terms", name: "오늘의 용어", items: t });
+    if (all && t.length) out.push({ id: "sec-terms", name: "오늘의 용어", items: t, cat: "용어" });
     return out;
   }, [b, cats, now, shown]);
 
-  // 다음 뉴스는 지금 보이는 순서대로 (분야를 골랐으면 그 분야 안에서)
-  const open = (date: string, item: Item) => onOpen({ date, item }, sections.filter((s) => s.id !== "sec-terms").flatMap((s) => s.items.map((i) => ({ date: d, item: i }))));
+  // 분야를 하나만 골라 볼 때는 접어뒀어도 펼쳐서 보여줘요
+  const shut = (s: Section) => now === "전체" && !!s.cat && mine.folded.includes(s.cat);
+
+  // 다음 뉴스는 지금 보이는 순서대로 (분야를 골랐으면 그 분야 안에서, 접어둔 분야는 건너뛰어요)
+  const open = (date: string, item: Item) => onOpen({ date, item }, sections.filter((s) => s.id !== "sec-terms" && (!shut(s) || s.items.includes(item))).flatMap((s) => s.items.map((i) => ({ date: d, item: i }))));
   const pick = (c: string) => {
     onCat(c);
     const top = document.getElementById("main")!.offsetTop;
@@ -45,14 +48,17 @@ export function Today({ b, cat, onCat, onPrefs, onOpen }: { b: Briefing; cat: st
         <div className="filt"><div className="chips" ref={chips}>
           {["전체", ...cats].map((c) => <button key={c} aria-pressed={c === now} onClick={() => pick(c)}>{c}</button>)}
         </div></div>
-        {sections.map((s) => (
-          <section key={s.id} id={s.id} className={s.id === "sec-top" ? "top" : undefined}>
-            <h2>{s.name}{s.id !== "sec-top" && <small>{s.items.length}{s.id === "sec-terms" ? "개" : "건"}</small>}</h2>
-            {s.items.map((i) => (s.id === "sec-terms"
+        {sections.map((s) => {
+          const head = <>{s.name}{s.id !== "sec-top" && <small>{s.items.length}{s.id === "sec-terms" ? "개" : "건"}</small>}</>;
+          return (
+          <section key={s.id} id={s.id} className={s.id === "sec-top" ? "top" : shut(s) ? "shut" : undefined}>
+            <h2>{s.cat && now === "전체" ? <button className="fold" aria-expanded={!shut(s)} onClick={() => toggleFold(s.cat!)}>{head}</button> : head}</h2>
+            {!shut(s) && s.items.map((i) => (s.id === "sec-terms"
               ? <TermCard key={`${d}|${i.title}`} date={d} item={i} />
               : <Card key={`${d}|${i.title}`} date={d} item={i} onOpen={open} showCat={s.id === "sec-top"} />))}
           </section>
-        ))}
+          );
+        })}
         {!shown.length && <p className="msg">설정에 맞는 소식이 없어요.</p>}
         <div className="end">
           <strong>{read && read === shown.length ? "이날 브리핑을 모두 읽었어요." : "이날 브리핑은 여기까지예요."}</strong>
