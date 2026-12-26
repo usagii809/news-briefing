@@ -9,7 +9,7 @@ import { openSheet, toast } from "../ui/overlay";
 const SIZES: [string, number][] = [["작게", 15], ["보통", 16], ["크게", 19]];
 
 const showChanges = () => openSheet("업데이트 내역", CHANGELOG.map((r) => (
-  <div key={r.version} className="rel"><b>{r.version}</b> <span className="note">{r.date}</span>
+  <div key={r.version} className="rel"><b>{r.version}</b> {r.title} <span className="note">{r.date}</span>
     <ul>{r.items.map((i) => <li key={i.text}>{i.text}</li>)}</ul></div>
 )));
 

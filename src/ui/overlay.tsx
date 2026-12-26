@@ -22,7 +22,7 @@ export function Overlay() {
   useEffect(() => {
     const d = dlg.current;
     if (!d) return;
-    if (s.sheet && !d.open) d.showModal();
+    if (s.sheet && !d.open) { d.showModal(); d.scrollTop = 0; } // 맨 아래 닫기 버튼에 초점이 가서 긴 창이 아래부터 열려요
     if (!s.sheet && d.open) d.close();
   }, [s.sheet]);
   return (

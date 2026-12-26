@@ -10,8 +10,9 @@ export interface Release {
 }
 
 export const CHANGELOG: Release[] = [
+  { version: "v1.0.16", date: "12/26", title: "버전 번호", items: [{ tag: "변경", text: "처음 만들 때부터 올린 횟수로 버전 번호를 맞췄어요" }] },
   {
-    version: "v1.0.1",
+    version: "v1.0.15",
     date: "12/26",
     title: "뉴스 브리핑 앱",
     items: [
@@ -19,5 +20,20 @@ export const CHANGELOG: Release[] = [
       { tag: "신규", text: "홈 화면에 추가하면 앱처럼 열려요" },
       { tag: "변경", text: "읽음 · 스크랩 · 설정은 이 기기에만 남아요" }
     ]
-  }
+  },
+  // 여기부터 아래는 claude.ai 페이지 시절 (v0.1.1 ~ v0.1.14)
+  { version: "v0.1.14", date: "12/26", title: "스크랩", items: [{ tag: "변경", text: "'저장'을 '스크랩'으로 바꾸고 경제 · 국제 등 새 분야를 보여줘요" }] },
+  { version: "v0.1.13", date: "12/26", title: "목록에 오늘의 용어", items: [{ tag: "변경", text: "따라오는 속도를 조금 올리고 오늘의 용어를 넣었어요" }] },
+  { version: "v0.1.12", date: "12/26", title: "목록 한 덩어리로", items: [{ tag: "변경", text: "목록을 하나로 합치고 한 템포 느리게 따라와요" }] },
+  { version: "v0.1.11", date: "12/26", title: "목록 접고 펼치기", items: [{ tag: "변경", text: "분야를 누르면 기사 목록이 접히고 펼쳐져요" }] },
+  { version: "v0.1.10", date: "12/26", title: "분야별 기사 목록", items: [{ tag: "신규", text: "넓은 화면 오른쪽에서 분야별 기사 목록이 따라와요" }] },
+  { version: "v0.1.9", date: "12/26", title: "읽기 편하게", items: [{ tag: "변경", text: "분야 · 매체 · 날짜 사이에 점을 넣고 본문에 문단을 나눴어요" }] },
+  { version: "v0.1.8", date: "12/26", title: "이름을 뉴스 브리핑으로", items: [{ tag: "변경", text: "'눈여겨볼 점' · '확인되지 않은 점' · '일부 확인 안 됨'으로 문구를 다듬었어요" }] },
+  { version: "v0.1.7", date: "12/26", title: "확인되지 않은 점 작게", items: [{ tag: "변경", text: "작은 회색 글씨로 기사 아래쪽에 보여줘요" }] },
+  { version: "v0.1.6", date: "12/26", title: "확인되지 않은 점", items: [{ tag: "신규", text: "무엇이 확인되지 않았는지 기사 안에 보여줘요" }] },
+  { version: "v0.1.5", date: "12/26", title: "청록색", items: [{ tag: "변경", text: "색을 빨간색에서 청록색으로 바꿨어요" }] },
+  { version: "v0.1.4", date: "12/26", title: "분야 고르기 삭제", items: [{ tag: "변경", text: "받아볼 분야를 고르는 기능을 뺐어요" }] },
+  { version: "v0.1.3", date: "12/26", title: "앱처럼 개편", items: [{ tag: "신규", text: "꼭 볼 소식 · 펼쳐 읽기 · 읽음 · 저장 · 숨기기 · 달력 · 용어집 · 설정 · 휴대폰 아래 메뉴" }] },
+  { version: "v0.1.2", date: "12/26", title: "용어 분야", items: [{ tag: "신규", text: "그날 나온 전문용어를 따로 모아 봐요" }] },
+  { version: "v0.1.1", date: "12/26", title: "첫 페이지", items: [{ tag: "신규", text: "날짜별 보기 · 분야 버튼 · 검색 · 백업" }] }
 ];
