@@ -2,7 +2,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fafbfa,#131918);--ink:light-dark(#1d2725,#dfe7e5);--soft:light-dark(#566461,#a3b1ae);--line:light-dark(#d8e0de,#2c3836);--band:light-dark(#1f5a57,#1b3d3b);--acc:light-dark(#1c625e,#86c9c2);--tint:light-dark(#edf4f2,#1a2422);--fs:16px;--on:light-dark(#f4faf9,#e6f1ef)}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg)}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 .wrap{max-width:1120px;margin:auto;padding-left:max(16px,4vw,env(safe-area-inset-left));padding-right:max(16px,4vw,env(safe-area-inset-right))}
 button,input{font:inherit;color:inherit}
 button{min-height:44px;cursor:pointer;background:none;border:1px solid var(--line);border-radius:4px;padding:6px 14px}
@@ -73,11 +73,16 @@ summary p{color:var(--soft);font-size:15px;margin-top:3px}
 .meta>:not(:last-child)::after{content:'·';margin-inline:7px;color:var(--soft);font-weight:700}
 .meta{display:flex;gap:4px 0;flex-wrap:wrap;font-size:14px;color:var(--soft);margin-top:6px}
 .meta b{font-weight:500;color:var(--acc)}.meta .warn{color:var(--soft)}
-.full{padding-bottom:18px;font-size:var(--fs)}
+/* 펼친 기사: 제목 → 출처 → 도톰한 요약 → 보통 굵기 본문. 본문 · 요약 크기는 설정의 글자 크기를 따라가요 */
+.it[open]:has(.meta)>summary{display:flex;flex-direction:column;padding-bottom:20px}
+.it[open]>summary h3{font-size:clamp(21px,2.6vw,24px);line-height:1.4}
+.it[open]>summary .meta{font-size:13px;margin-top:8px}
+.it[open]>summary p{order:1;margin:18px -34px 0 0;font-size:calc(var(--fs) + 2px);font-weight:600;line-height:1.65;color:var(--ink)}
+.full{padding-bottom:18px;font-size:var(--fs);line-height:1.75}
 .full p{white-space:pre-line;max-width:66ch;margin-bottom:12px}
 .why{background:var(--tint);padding:10px 14px;border-radius:4px}
-.top .why{background:var(--bg)}
 .why b{color:var(--acc);margin-right:6px}
+.full .why{background:none;border-top:1px solid var(--line);border-radius:0;margin-top:22px;padding:18px 0 0;max-width:none;font-size:calc(var(--fs) - 1px);line-height:1.7}
 .full .unv{font-size:14px;color:var(--soft)}.unv b{font-weight:500;margin-right:6px}
 .act{display:flex;gap:8px;flex-wrap:wrap;font-size:15px}
 .act a{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:4px;background:var(--ink);color:var(--bg);text-decoration:none}

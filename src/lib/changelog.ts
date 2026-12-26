@@ -10,6 +10,16 @@ export interface Release {
 }
 
 export const CHANGELOG: Release[] = [
+  {
+    version: "v1.0.17",
+    date: "12/26",
+    title: "기사 읽기 편하게",
+    items: [
+      { tag: "변경", text: "펼친 기사의 제목 · 요약 · 본문을 크기와 굵기로 구분했어요" },
+      { tag: "변경", text: "눈여겨볼 점을 줄로 나눠 보여줘요" },
+      { tag: "변경", text: "글꼴을 Pretendard로 바꿨어요" }
+    ]
+  },
   { version: "v1.0.16", date: "12/26", title: "버전 번호", items: [{ tag: "변경", text: "처음 만들 때부터 올린 횟수로 버전 번호를 맞췄어요" }] },
   {
     version: "v1.0.15",

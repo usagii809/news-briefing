@@ -88,15 +88,11 @@ export default defineConfig({
             handler: "CacheFirst",
             options: { cacheName: "news", expiration: { maxEntries: 120 }, cacheableResponse: { statuses: [200] } }
           },
+          // 글꼴(Pretendard): 주소에 버전이 박혀 있어서 한 번 받으면 다시 안 받아요
           {
-            urlPattern: /^https:\/\/fonts\.googleapis\.com\//,
-            handler: "StaleWhileRevalidate",
-            options: { cacheName: "font-css" }
-          },
-          {
-            urlPattern: /^https:\/\/fonts\.gstatic\.com\//,
+            urlPattern: /^https:\/\/cdn\.jsdelivr\.net\/gh\/orioncactus\/pretendard@/,
             handler: "CacheFirst",
-            options: { cacheName: "font-files", expiration: { maxEntries: 150, maxAgeSeconds: 31536000 }, cacheableResponse: { statuses: [0, 200] } }
+            options: { cacheName: "font-files", expiration: { maxEntries: 150, maxAgeSeconds: 31536000 }, cacheableResponse: { statuses: [200] } }
           }
         ]
       }
