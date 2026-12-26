@@ -1,0 +1,75 @@
+// 이 기기에만 남는 기록: 읽음 · 스크랩 · 설정 (localStorage). 로그인이 없어서 서버로는 아무것도 안 보내요
+import { useSyncExternalStore } from "react";
+import { kid } from "./brief";
+import type { Item, Saved } from "./types";
+
+export interface Mine {
+  /** 날짜 → 읽은 기사 번호들. 최근 90일만 */
+  read: Record<string, string[]>;
+  /** 기사 번호 → 스크랩. 기사 내용째 담아요 */
+  saved: Record<string, Saved>;
+  hide: string[];
+  size: number;
+}
+
+const KEY = "news-briefing:mine";
+const KEEP_DAYS = 90;
+
+/** 저장된 글자를 안전하게 읽어요 (모양이 이상한 칸은 버려요) */
+export function clean(raw: string | null): Mine {
+  let v: Partial<Mine> | null = null;
+  try { v = raw ? (JSON.parse(raw) as Partial<Mine>) : null; } catch { /* 깨졌으면 새로 시작해요 */ }
+  const obj = (x: unknown) => (x && typeof x === "object" && !Array.isArray(x) ? Object.entries(x) : []);
+  return {
+    read: Object.fromEntries(obj(v?.read).filter(([, l]) => Array.isArray(l))),
+    saved: Object.fromEntries(obj(v?.saved).filter(([, s]) => (s as Saved)?.item?.title && (s as Saved).date)),
+    hide: Array.isArray(v?.hide) ? v.hide.filter((w) => typeof w === "string" && w) : [],
+    size: Number(v?.size) || 16
+  };
+}
+
+export function withRead(m: Mine, date: string, ids: string[]): Mine {
+  const read = { ...m.read, [date]: [...new Set([...(m.read[date] || []), ...ids])] };
+  for (const k of Object.keys(read).sort().slice(0, -KEEP_DAYS)) delete read[k];
+  return { ...m, read };
+}
+
+const load = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+let mine = clean(load());
+const subs = new Set<() => void>();
+const tell = () => subs.forEach((f) => f());
+
+/** 바꾸고 저장해요. 저장을 못 했으면 false (사생활 보호 모드 · 저장 공간 부족). 화면은 그래도 바뀌어요 */
+function change(f: (m: Mine) => Mine): boolean {
+  // 다른 탭에서 바뀐 게 있을 수 있어서 저장된 것 위에 고쳐요
+  const raw = load();
+  mine = f(raw ? clean(raw) : mine);
+  let ok = true;
+  try { localStorage.setItem(KEY, JSON.stringify(mine)); } catch { ok = false; }
+  tell();
+  return ok;
+}
+
+export const getMine = () => mine;
+export const useMine = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, getMine);
+export const isRead = (m: Mine, date: string, i: Item) => (m.read[date] || []).includes(kid(date, i));
+
+export function markRead(date: string, items: Item[]): boolean {
+  const ids = items.filter((i) => !isRead(mine, date, i)).map((i) => kid(date, i));
+  return ids.length ? change((m) => withRead(m, date, ids)) : true;
+}
+export function toggleSaved(date: string, item: Item): { on: boolean; ok: boolean } {
+  const id = kid(date, item), on = !mine.saved[id];
+  const ok = change((m) => {
+    const saved = { ...m.saved };
+    if (on) saved[id] = { date, item, at: new Date().toISOString() }; else delete saved[id];
+    return { ...m, saved };
+  });
+  return { on, ok };
+}
+export const hideWord = (w: string) => change((m) => ({ ...m, hide: m.hide.includes(w) ? m.hide : [...m.hide, w] }));
+export const showWord = (w: string) => change((m) => ({ ...m, hide: m.hide.filter((x) => x !== w) }));
+export const setSize = (size: number) => change((m) => ({ ...m, size }));
+
+// 다른 탭에서 바꾸면 따라가요
+if (typeof window !== "undefined") window.addEventListener("storage", (e) => { if (e.key === KEY || e.key === null) { mine = clean(load()); tell(); } });

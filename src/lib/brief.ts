@@ -1,0 +1,80 @@
+// 브리핑 계산: 날짜 말로 바꾸기 · 기사 번호 · 분야 순서 · 숨긴 주제 · 용어. 화면 없이 테스트할 수 있게 여기 모아요
+import type { Briefing, Item, Term } from "./types";
+
+export const ORDER = ["AI", "경제", "정치·사회", "국제", "과학·기술", "생활·건강", "일반", "보안"];
+const HEAD: Record<string, string> = { AI: "AI 소식", 일반: "일반 뉴스", 보안: "보안 소식" };
+export const headOf = (cat: string) => HEAD[cat] || cat;
+
+export const WD = "일월화수목금토";
+export const DAY = /^\d{4}-\d\d-\d\d$/;
+export const p2 = (n: number) => String(n).padStart(2, "0");
+export const dayOf = (d: Date) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+const parse = (s: string) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+export const label = (s: string, year = false) => {
+  const d = parse(s);
+  return `${year ? d.getFullYear() + "년 " : ""}${d.getMonth() + 1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일`;
+};
+
+/** 기사 번호 (날짜 + 제목). 읽음 · 스크랩을 이 번호로 적어서, 계산을 바꾸면 예전 기록이 안 맞아요 */
+export const kid = (date: string, i: { title: string }) => {
+  let h = 2166136261;
+  for (const c of `${date}|${i.title}`) { h ^= c.codePointAt(0)!; h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(36);
+};
+
+export const news = (b?: Briefing) => (b?.items || []).filter((i) => i.cat !== "용어");
+export const terms = (b?: Briefing) => (b?.items || []).filter((i) => i.cat === "용어");
+export const hidden = (i: Item, words: string[]) => {
+  const s = [i.title, ...(i.tags || [])].join(" ").toLowerCase();
+  return words.some((w) => s.includes(w.toLowerCase()));
+};
+export const matches = (i: Item, word: string) => [i.title, i.brief, i.body, i.why, i.source].join(" ").toLowerCase().includes(word);
+export const briefOf = (i: Item) => i.brief || (i.body.match(/^.*?[.](?=\s|$)/) || [i.body])[0];
+
+const rank = (c: string) => (ORDER.includes(c) ? ORDER.indexOf(c) : ORDER.length - 1.5);
+/** 그날 있는 분야, 정한 순서대로 */
+export const catsOf = (b?: Briefing) => [...new Set(news(b).map((i) => i.cat))].sort((x, y) => rank(x) - rank(y));
+
+/** 꼭 볼 소식: 번호가 있는 것. 하나도 없으면 분야마다 맨 앞 하나씩 다섯까지 */
+export function topOf(items: Item[], cats: string[]) {
+  const top = items.filter((i) => i.top).sort((a, z) => a.top! - z.top!);
+  return top.length ? top : cats.map((c) => items.find((i) => i.cat === c)).filter((i): i is Item => !!i).slice(0, 5);
+}
+
+/** 용어집: 같은 이름은 최신 것 하나만 (list는 최신이 먼저) */
+export function glossary(list: (Item & { date: string })[]): Term[] {
+  const m = new Map<string, Term>();
+  for (const t of list) {
+    const name = t.title.split("(")[0].trim();
+    if (!m.has(name)) m.set(name, { ...t, name });
+  }
+  return [...m.values()].sort((a, b) => a.name.localeCompare(b.name, "ko"));
+}
+
+export type Key = [word: string, term: Term];
+/** 본문에서 찾을 말: 용어 이름과 영문 약어(대문자 세 글자부터). 긴 말이 먼저 */
+export function termKeys(list: Term[]): Key[] {
+  const keys: Key[] = [];
+  for (const t of list) {
+    const abbr = (t.title.match(/\(([^,)]+)/) || [])[1]?.trim();
+    for (const w of new Set([t.name, ...(abbr && /^[A-Z]{3,}$/.test(abbr) ? [abbr] : [])])) if (w.length > 1) keys.push([w, t]);
+  }
+  return keys.sort((a, b) => b[0].length - a[0].length);
+}
+
+/** 본문을 글자와 용어로 나눠요. 용어마다 처음 나온 곳 하나만 */
+export function linkTerms(s: string, keys: Key[]): (string | { text: string; term: Term })[] {
+  const hits: { a: number; b: number; t: Term }[] = [], used = new Set<Term>();
+  for (const [w, t] of keys) {
+    if (used.has(t)) continue;
+    let k = s.indexOf(w);
+    while (k >= 0 && /^[A-Z]/.test(w) && /[A-Za-z]/.test((s[k - 1] || "") + (s[k + w.length] || ""))) k = s.indexOf(w, k + 1);
+    if (k >= 0 && !hits.some((h) => k < h.b && k + w.length > h.a)) { hits.push({ a: k, b: k + w.length, t }); used.add(t); }
+  }
+  hits.sort((x, y) => x.a - y.a);
+  const out: (string | { text: string; term: Term })[] = [];
+  let p = 0;
+  for (const h of hits) { out.push(s.slice(p, h.a), { text: s.slice(h.a, h.b), term: h.t }); p = h.b; }
+  out.push(s.slice(p));
+  return out;
+}

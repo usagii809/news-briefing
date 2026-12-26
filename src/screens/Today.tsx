@@ -1,0 +1,65 @@
+import { useEffect, useMemo, useRef } from "react";
+import { catsOf, headOf, hidden, news, terms, topOf, type Key } from "../lib/brief";
+import { isRead, useMine } from "../lib/store";
+import type { Briefing } from "../lib/types";
+import { Card, noteRead } from "../ui/Card";
+import { Side, type Section } from "../ui/Side";
+
+export function Today({ b, keys, cat, onCat, onPrefs }: { b: Briefing; keys: Key[]; cat: string; onCat: (c: string) => void; onPrefs: () => void }) {
+  const mine = useMine(), d = b.date;
+  const cats = useMemo(() => catsOf(b), [b]);
+  const now = cats.includes(cat) ? cat : "전체";
+  const every = news(b);
+  const shown = useMemo(() => news(b).filter((i) => !hidden(i, mine.hide)), [b, mine.hide]);
+  const sections = useMemo(() => {
+    const out: Section[] = [], all = now === "전체", top = all ? topOf(shown, cats) : [];
+    if (top.length) out.push({ id: "sec-top", name: "꼭 볼 소식", items: top });
+    for (const c of cats) {
+      if (!all && now !== c) continue;
+      const items = shown.filter((i) => i.cat === c && !top.includes(i));
+      if (items.length) out.push({ id: `sec-${c}`, name: headOf(c), items });
+    }
+    const t = terms(b);
+    if (all && t.length) out.push({ id: "sec-terms", name: "오늘의 용어", items: t });
+    return out;
+  }, [b, cats, now, shown]);
+
+  const pick = (c: string) => {
+    onCat(c);
+    const top = document.getElementById("main")!.offsetTop;
+    if (scrollY > top) scrollTo(0, top);
+  };
+  const chips = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const on = chips.current?.querySelector<HTMLElement>("[aria-pressed=true]");
+    if (on) chips.current!.scrollLeft = on.offsetLeft - 60;
+  }, [now, d]);
+
+  const read = shown.filter((i) => isRead(mine, d, i)).length, off = every.length - shown.length;
+  return (
+    <div className="cols first">
+      <div>
+        <div className="filt"><div className="chips" ref={chips}>
+          {["전체", ...cats].map((c) => <button key={c} aria-pressed={c === now} onClick={() => pick(c)}>{c}</button>)}
+        </div></div>
+        {sections.map((s) => (
+          <section key={s.id} id={s.id} className={s.id === "sec-top" ? "top" : undefined}>
+            <h2>{s.name}{s.id !== "sec-top" && <small>{s.items.length}{s.id === "sec-terms" ? "개" : "건"}</small>}</h2>
+            {s.items.map((i) => <Card key={`${d}|${i.title}`} date={d} item={i} keys={keys} showCat={s.id === "sec-top"} />)}
+          </section>
+        ))}
+        {!shown.length && <p className="msg">설정에 맞는 소식이 없어요.</p>}
+        <div className="end">
+          <strong>{read && read === shown.length ? "이날 브리핑을 모두 읽었어요." : "이날 브리핑은 여기까지예요."}</strong>
+          <p className="note">AI가 여러 기사를 찾아 요약했어요. 중요한 결정에 쓰기 전에는 원문을 확인해주세요.</p>
+          {off > 0 && <p className="note">설정에 따라 {off}건을 숨겼어요.</p>}
+          <div className="act" style={{ marginTop: 12 }}>
+            <button onClick={() => noteRead(d, shown)}>모두 읽음으로 표시</button>
+            {off > 0 && <button onClick={onPrefs}>숨김 설정 보기</button>}
+          </div>
+        </div>
+      </div>
+      <Side date={d} sections={sections} onAll={now === "전체" ? null : () => pick("전체")} />
+    </div>
+  );
+}

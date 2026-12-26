@@ -1,0 +1,25 @@
+/** 뉴스 한 건. 용어도 같은 모양이에요 (cat이 "용어") */
+export interface Item {
+  cat: string;
+  title: string;
+  brief?: string;
+  body: string;
+  why?: string;
+  source?: string;
+  url?: string;
+  published?: string;
+  kind?: string;
+  unverified?: string;
+  tags?: string[];
+  /** 꼭 볼 소식 순서 (1부터) */
+  top?: number;
+}
+
+/** 하루치 브리핑 = news/날짜.json */
+export interface Briefing { date: string; headline: string; updatedAt: string; items: Item[] }
+
+export interface DayRef { date: string; headline: string; updatedAt: string; v: string }
+export interface NewsIndex { days: DayRef[]; months: { m: string; v: string }[]; terms: string }
+
+export interface Saved { date: string; item: Item; at: string }
+export interface Term extends Item { date: string; name: string }

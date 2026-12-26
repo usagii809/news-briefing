@@ -1,0 +1,30 @@
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { bundle, readNews, validate } from "../../scripts/news.mjs";
+
+const dir = fileURLToPath(new URL("../../news", import.meta.url));
+const ok = (date = "2026-12-26") => ({ date, headline: "제목", updatedAt: `${date}T00:00:00Z`, items: [{ cat: "AI", title: "가", body: "나", url: "https://a.kr/1" }, { cat: "용어", title: "다(ABC)", body: "라" }] });
+
+describe("뉴스 파일", () => {
+  it("news 폴더의 파일이 모두 괜찮아요", () => { expect(() => readNews(dir)).not.toThrow(); });
+  it("잘못된 곳을 짚어줘요", () => {
+    expect(validate(ok(), "2026-12-26")).toEqual([]);
+    expect(validate(ok(), "2026-12-27")).toHaveLength(1);
+    expect(validate({ ...ok(), 메모: "x" }, "2026-12-26")).toHaveLength(1);
+    const bad = ok();
+    bad.items[0] = { cat: "연예", title: "가", body: "", url: "http://a.kr" };
+    expect(validate(bad, "2026-12-26")).toHaveLength(3);
+    expect(validate(null)).toHaveLength(1);
+    expect(validate({ ...ok("2026-02-30") })).toContain("date가 날짜가 아니에요: 2026-02-30");
+  });
+  it("내용이 바뀐 날만 주소 번호가 바뀌어요", () => {
+    const a = ok("2027-01-01"), b = ok("2026-12-31");
+    const index = (l: unknown[]) => JSON.parse((bundle(l as never) as Record<string, string>)["index.json"]);
+    const one = index([a, b]), two = index([{ ...a, headline: "고침" }, b]);
+    expect(one.days.map((d: { date: string }) => d.date)).toEqual(["2027-01-01", "2026-12-31"]);
+    expect(one.months.map((x: { m: string }) => x.m)).toEqual(["2027-01", "2026-12"]);
+    expect(two.days[0].v).not.toBe(one.days[0].v);
+    expect(two.days[1].v).toBe(one.days[1].v);
+    expect(two.months[1].v).toBe(one.months[1].v);
+  });
+});

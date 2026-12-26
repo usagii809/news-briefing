@@ -1,0 +1,54 @@
+# 뉴스 브리핑
+
+매일 아침 올라오는 뉴스 브리핑을 읽는 웹앱이에요. 로그인 없이 누구나 볼 수 있고, 홈 화면에 추가하면 앱처럼 열려요.
+
+- **주소:** https://usagii809.github.io/news-briefing/
+- **기술:** TypeScript · React · Vite · PWA
+- **뉴스:** `news/날짜.json` 하루에 파일 하나. 예약 작업이 매일 아침 올려요
+- **저장:** 읽음 · 스크랩 · 설정은 보는 사람의 기기(localStorage)에만 남아요. 서버로 보내는 건 없어요
+
+## 처음 한 번만
+
+1. [Node.js](https://nodejs.org) 22 버전을 설치해요.
+2. 이 폴더에서 `npm install`을 실행해요.
+3. GitHub 레포 **Settings → Pages → Build and deployment → Source**를 **GitHub Actions**로 바꿔요.
+
+## 자주 쓰는 명령
+
+| 명령 | 하는 일 |
+|---|---|
+| `npm run dev` | 내 컴퓨터에서 미리보기 |
+| `npm test` | 계산 · 뉴스 파일 자동 테스트 |
+| `npm run build` | 배포용 파일 만들기 (`dist/`) |
+| `node scripts/check-news.mjs 2026-12-26` | 하루치 뉴스 파일 검사 (설치 없이 돼요) |
+| `sh scripts/publish-news.sh 2026-12-26` | 하루치 뉴스를 검사해서 `main`에 올리기 |
+
+`main`에 올라가면 GitHub Actions가 테스트 → 빌드 → GitHub Pages 배포까지 자동으로 해요. 뉴스 파일이 잘못되면 배포가 멈추고 전날 화면이 그대로 남아요.
+
+## 버전
+
+설정 맨 아래에 지금 버전이 보여요. 부자 · 하루살이와 같은 규칙이에요.
+
+| 자리 | 뜻 | 바꾸는 법 |
+|---|---|---|
+| 첫째 | 큰 변화 (앱을 새로 만들 정도) | 직접 올려요 |
+| 둘째 | 기능 묶음 (큰 기능이 들어갔을 때) | 직접 올려요 |
+| 셋째 | 앱을 올린 횟수 | 올릴 때마다 1씩. 앞자리를 올려도 0으로 돌아가지 않아요 (v1.0.8 → v1.1.9) |
+
+앱에 보이는 버전 = `package.json`의 `version` = `docs/CHANGELOG.md` 맨 윗줄 번호예요. 매일 올라가는 뉴스는 세지 않아요.
+
+## 폴더 구조
+
+| 위치 | 내용 |
+|---|---|
+| `news/` | 브리핑 원본. 하루에 파일 하나 |
+| `scripts/news.mjs` | 뉴스 파일 검사 · 앱이 받을 묶음(목록 · 하루치 · 한 달치 · 용어) 만들기. 테스트는 `src/lib/news.test.ts` |
+| `src/lib/brief.ts` | 날짜 · 기사 번호 · 분야 순서 · 꼭 볼 소식 · 숨긴 주제 · 용어 줄긋기. 테스트 있음 |
+| `src/lib/newsData.ts` | 뉴스 받아오기 (목록은 열 때마다, 하루치 · 한 달치는 볼 때만) |
+| `src/lib/store.ts` | 이 기기 기록: 읽음 · 스크랩 · 숨긴 주제 · 글자 크기. 테스트 있음 |
+| `src/lib/version.ts` · `changelog.ts` | 새 버전 확인 · 앱 안 업데이트 내역 (쓰는 사람 말로) |
+| `src/screens/` | 브리핑(Today) · 지난 뉴스(Archive) · 스크랩(Saved) · 용어집(Terms) · 설정(Settings) |
+| `src/ui/` | 기사 카드 · 옆 목록 · 창과 알림 |
+| `docs/CHANGELOG.md` · `docs/decisions.md` | 버전별 내역 · 정한 규칙과 이유 |
+| `.github/check-layout.mjs` | 배포 전 파일 위치 확인 |
+| `docs/icon.svg` · `scripts/make-icons.sh` | 앱 아이콘 원본 · PNG 만들기 |

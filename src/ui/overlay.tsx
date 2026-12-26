@@ -1,0 +1,36 @@
+// 아래 알림 한 줄(toast)과 가운데 창(sheet). 어느 화면에서든 함수로 불러요
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+
+interface Shown { toast: string; sheet: { title: string; body: ReactNode } | null }
+let shown: Shown = { toast: "", sheet: null };
+const subs = new Set<() => void>();
+const set = (s: Partial<Shown>) => { shown = { ...shown, ...s }; subs.forEach((f) => f()); };
+
+let timer = 0;
+export function toast(text: string) {
+  set({ toast: text });
+  clearTimeout(timer);
+  timer = window.setTimeout(() => set({ toast: "" }), 3000);
+}
+export const openSheet = (title: string, body: ReactNode) => set({ sheet: { title, body } });
+export const closeSheet = () => set({ sheet: null });
+export const sheetOpen = () => !!shown.sheet;
+
+export function Overlay() {
+  const s = useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => shown);
+  const dlg = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = dlg.current;
+    if (!d) return;
+    if (s.sheet && !d.open) d.showModal();
+    if (!s.sheet && d.open) d.close();
+  }, [s.sheet]);
+  return (
+    <>
+      <dialog ref={dlg} aria-labelledby="dt" onClose={closeSheet} onClick={(e) => { if (e.target === dlg.current) closeSheet(); }}>
+        {s.sheet && <><h2 id="dt">{s.sheet.title}</h2>{s.sheet.body}<button onClick={closeSheet}>닫기</button></>}
+      </dialog>
+      <div id="toast" role="status" hidden={!s.toast}>{s.toast}</div>
+    </>
+  );
+}
