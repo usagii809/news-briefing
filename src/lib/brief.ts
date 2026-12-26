@@ -41,6 +41,12 @@ export function topOf(items: Item[], cats: string[]) {
   return top.length ? top : cats.map((c) => items.find((i) => i.cat === c)).filter((i): i is Item => !!i).slice(0, 5);
 }
 
+/** 브리핑 화면에 나오는 순서: 꼭 볼 소식 → 분야별 (꼭 볼 소식은 한 번만) */
+export function inOrder(items: Item[], cats: string[]) {
+  const top = topOf(items, cats);
+  return [...top, ...cats.flatMap((c) => items.filter((i) => i.cat === c && !top.includes(i)))];
+}
+
 /** 용어집: 같은 이름은 최신 것 하나만 (list는 최신이 먼저) */
 export function glossary(list: (Item & { date: string })[]): Term[] {
   const m = new Map<string, Term>();

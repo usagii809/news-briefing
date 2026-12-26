@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { catsOf, glossary, hidden, kid, label, linkTerms, termKeys, topOf } from "./brief";
+import { catsOf, glossary, hidden, inOrder, kid, label, linkTerms, termKeys, topOf } from "./brief";
 import type { Item } from "./types";
 
 const item = (title: string, more: Partial<Item> = {}): Item => ({ cat: "AI", title, body: "본문", ...more });
@@ -22,6 +22,10 @@ describe("브리핑 계산", () => {
     const a = item("a", { top: 2 }), b = item("b", { top: 1 }), c = item("c"), d = item("d", { cat: "경제" });
     expect(topOf([a, b, c], ["AI"])).toEqual([b, a]);
     expect(topOf([c, item("e"), d], ["AI", "경제"])).toEqual([c, d]);
+  });
+  it("다음 뉴스 순서는 꼭 볼 소식 다음에 분야별로, 겹치지 않게", () => {
+    const a = item("a", { cat: "경제" }), b = item("b", { cat: "경제", top: 1 }), c = item("c");
+    expect(inOrder([a, b, c], ["AI", "경제"])).toEqual([b, c, a]);
   });
   it("숨긴 단어는 제목 · 주제에서 대소문자 없이 찾아요", () => {
     expect(hidden(item("OpenAI 소식"), ["openai"])).toBe(true);

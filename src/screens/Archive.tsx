@@ -1,24 +1,24 @@
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
-import { WD, hidden, label, matches, news, p2, type Key } from "../lib/brief";
+import { WD, hidden, label, matches, news, p2 } from "../lib/brief";
 import { loadAll, useNews } from "../lib/newsData";
 import { useMine } from "../lib/store";
-import type { DayRef } from "../lib/types";
+import type { DayRef, Pick } from "../lib/types";
 import { Card } from "../ui/Card";
 
 /** 한 번에 그리는 검색 결과 (몇 년치가 쌓여도 느려지지 않게) */
 const PAGE = 100;
 
-export function Archive({ q, onQ, keys, go }: { q: string; onQ: (q: string) => void; keys: Key[]; go: (d: string) => void }) {
+export function Archive({ q, onQ, go, onOpen }: { q: string; onQ: (q: string) => void; go: (d: string) => void; onOpen: (p: Pick, list: Pick[]) => void }) {
   const word = useDeferredValue(q.trim().toLowerCase());
   return (
     <>
       <input id="q" type="search" value={q} onChange={(e) => onQ(e.target.value)} placeholder="지난 뉴스 전체 검색" aria-label="지난 뉴스 전체 검색" />
-      {word ? <Results key={word} word={word} keys={keys} /> : <Calendar go={go} />}
+      {word ? <Results key={word} word={word} onOpen={onOpen} /> : <Calendar go={go} />}
     </>
   );
 }
 
-function Results({ word, keys }: { word: string; keys: Key[] }) {
+function Results({ word, onOpen }: { word: string; onOpen: (p: Pick, list: Pick[]) => void }) {
   const { index, days, full } = useNews(), { hide } = useMine();
   const [max, setMax] = useState(PAGE);
   const [failed, setFailed] = useState(false);
@@ -34,7 +34,7 @@ function Results({ word, keys }: { word: string; keys: Key[] }) {
       {[...new Set(shown.map((x) => x.date))].map((d) => (
         <section key={d}>
           <h2>{label(d, true)}</h2>
-          {shown.filter((x) => x.date === d).map((x) => <Card key={x.item.title} date={d} item={x.item} keys={keys} showCat />)}
+          {shown.filter((x) => x.date === d).map((x) => <Card key={x.item.title} date={d} item={x.item} onOpen={() => onOpen(x, found)} showCat />)}
         </section>
       ))}
       {found.length > max && <button style={{ marginTop: 20 }} onClick={() => setMax(max + PAGE)}>더 보기</button>}

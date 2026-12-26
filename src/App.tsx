@@ -1,25 +1,31 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { DAY, dayOf, glossary, hidden, label, news, p2, termKeys } from "./lib/brief";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { DAY, catsOf, dayOf, glossary, hidden, inOrder, kid, label, news, p2, termKeys } from "./lib/brief";
 import { loadDay, retry, useNews } from "./lib/newsData";
 import { isRead, useMine } from "./lib/store";
-import type { DayRef } from "./lib/types";
+import type { DayRef, Pick } from "./lib/types";
 import { useUpdateAvailable } from "./lib/version";
 import { Archive } from "./screens/Archive";
+import { Article, ArticleBar } from "./screens/Article";
 import { SavedList } from "./screens/Saved";
 import { Settings } from "./screens/Settings";
 import { Terms } from "./screens/Terms";
 import { Today } from "./screens/Today";
-import { opened } from "./ui/Card";
+import { hrefOf, opened } from "./ui/Card";
 import { Overlay, sheetOpen } from "./ui/overlay";
 
 const VIEWS = [["today", "브리핑"], ["archive", "지난 뉴스"], ["saved", "스크랩"], ["terms", "용어집"], ["prefs", "설정"]] as const;
 type View = (typeof VIEWS)[number][0];
 
-/** 주소 뒤 #2026-12-26 · #archive 로 바로 열어요 (뉴스를 가족에게 보낼 때도) */
-function fromHash(): { view: View; cur: string | null } {
+/** 보는 곳: 화면 · 날짜 · 열어둔 기사 (목록은 뒤에 그대로 두고 기사를 보여줘요) */
+interface At { view: View; cur: string | null; art: { date: string; id: string } | null }
+
+/** 주소 뒤 #2026-12-26 · #2026-12-26/기사번호 · #archive 로 바로 열어요 (뉴스를 가족에게 보낼 때도) */
+function fromHash(): At {
   const h = decodeURIComponent(location.hash.slice(1));
-  if (DAY.test(h)) return { view: "today", cur: h };
-  return { view: VIEWS.find((v) => v[0] === h)?.[0] || "today", cur: null };
+  const [date, id] = h.split("/");
+  if (id && DAY.test(date)) return { view: "today", cur: date, art: { date, id } };
+  if (DAY.test(h)) return { view: "today", cur: h, art: null };
+  return { view: VIEWS.find((v) => v[0] === h)?.[0] || "today", cur: null, art: null };
 }
 const setHash = (h: string) => { try { history.replaceState(null, "", `#${h}`); } catch { /* 주소를 못 바꿔도 괜찮아요 */ } };
 
@@ -34,7 +40,8 @@ export function stampOf(latest: DayRef, stale: boolean, now = new Date()) {
 
 export default function App() {
   const n = useNews(), mine = useMine();
-  const [{ view, cur }, setAt] = useState(fromHash);
+  const [{ view, cur, art }, setAt] = useState(fromHash);
+  const [queue, setQueue] = useState<Pick[]>([]);
   const [cat, setCat] = useState("전체"), [q, setQ] = useState(""), [tq, setTq] = useState("");
 
   const days = n.index?.days || [];
@@ -48,30 +55,85 @@ export default function App() {
     void loadDay(day.date).then(() => { const prev = days[at + 1]; if (prev) void loadDay(prev.date); });
   }, [n.index, day?.date, lost]);
 
+  // 주소로 바로 연 기사는 그날 브리핑도 받아요
+  useEffect(() => { if (art) void loadDay(art.date); }, [n.index, art?.date, n.lost]);
+
   const list = useMemo(() => glossary(n.terms), [n.terms]);
   const keys = useMemo(() => termKeys(list), [list]);
 
   useEffect(() => {
-    const f = () => setAt(fromHash());
+    // 뒤로 가기(화면 밀기)로 기사를 닫으면 보던 목록 그대로 돌아가요
+    const f = () => {
+      const to = fromHash();
+      setAt((was) => (to.art ? { ...was, art: to.art } : was.art && left.current?.hash === location.hash ? { ...was, art: null } : to));
+    };
     addEventListener("hashchange", f);
     return () => removeEventListener("hashchange", f);
   }, []);
   useEffect(() => { document.documentElement.style.setProperty("--fs", `${mine.size}px`); }, [mine.size]);
 
   // 화면이나 날짜가 바뀌면 맨 위부터 (밤새 켜둔 앱에 새 브리핑이 왔을 때도)
+  const left = useRef<{ hash: string; y: number; day?: string } | null>(null);
   const first = useRef(true);
-  useEffect(() => { if (first.current) { first.current = !day; return; } scrollTo(0, 0); }, [view, day?.date]);
+  useEffect(() => { if (first.current) { first.current = !day; return; } if (!art) scrollTo(0, 0); }, [view, day?.date]);
 
-  const show = useCallback((v: View) => { setAt({ view: v, cur: null }); setHash(v); scrollTo(0, 0); }, []);
-  const go = (d: string) => { opened.clear(); setAt({ view: "today", cur: d === days[0]?.date ? null : d }); setHash(d); };
+  const show = useCallback((v: View) => { setAt({ view: v, cur: null, art: null }); setHash(v); scrollTo(0, 0); }, []);
+  const go = (d: string) => { opened.clear(); setAt({ view: "today", cur: d === days[0]?.date ? null : d, art: null }); setHash(d); };
 
-  // 읽는 중(기사를 펼쳤거나 내려가 있거나 글자를 쓰는 중)이면 새 버전으로 저절로 바꾸지 않아요
-  const newer = useUpdateAvailable(() => !sheetOpen() && scrollY < 100 && !opened.size && document.activeElement?.tagName !== "INPUT");
+  // 기사 열기: 뒤로 가기로 돌아올 수 있게 주소를 하나 쌓고, 보던 자리를 적어둬요
+  const openNews = (p: Pick, list: Pick[]) => {
+    left.current = { hash: location.hash, y: scrollY, day: day?.date };
+    setQueue(list);
+    try {
+      history.scrollRestoration = "manual"; // 목록 자리는 아래에서 직접 되돌려요
+      history.pushState({ list: true }, "", hrefOf(p.date, p.item));
+      history.scrollRestoration = "auto";
+    } catch { /* 주소를 못 바꿔도 기사는 열려요 */ }
+    setAt((was) => ({ ...was, art: { date: p.date, id: kid(p.date, p.item) } }));
+  };
+  // 다음 뉴스는 주소를 쌓지 않아서, 몇 개를 읽어도 뒤로 가기 한 번이면 목록이에요
+  const openNext = (p: Pick) => {
+    try { history.replaceState(history.state, "", hrefOf(p.date, p.item)); } catch { /* 괜찮아요 */ }
+    setAt((was) => ({ ...was, art: { date: p.date, id: kid(p.date, p.item) } }));
+  };
+  const back = () => {
+    if ((history.state as { list?: boolean } | null)?.list) { history.back(); return; }
+    if (art) setHash(art.date); // 받은 주소로 바로 연 기사
+    setAt((was) => ({ ...was, art: null }));
+  };
+  // 목록으로 돌아오면 보던 자리로. 다음 뉴스로 멀리 갔으면 마지막에 읽은 기사가 보이게
+  const was = useRef(art);
+  useLayoutEffect(() => {
+    const last = was.current, l = left.current;
+    was.current = art;
+    if (art || !last) return;
+    scrollTo(0, l && l.day === day?.date ? l.y : 0);
+    const row = [...document.querySelectorAll<HTMLElement>("a.it")].find((a) => a.getAttribute("href") === `#${last.date}/${last.id}`);
+    if (!row) return;
+    const r = row.getBoundingClientRect();
+    if (r.top < 70 || r.bottom > innerHeight - 80) row.scrollIntoView({ block: "center" });
+    row.focus({ preventScroll: true });
+  }, [art]);
+
+  // 읽는 중(기사를 열었거나 내려가 있거나 글자를 쓰는 중)이면 새 버전으로 저절로 바꾸지 않아요
+  const newer = useUpdateAvailable(() => !sheetOpen() && !art && scrollY < 100 && !opened.size && document.activeElement?.tagName !== "INPUT");
 
   const shown = news(b).filter((i) => !hidden(i, mine.hide)), read = day ? shown.filter((i) => isRead(mine, day.date, i)).length : 0;
   const empty = !day;
+
+  // 열어둔 기사 찾기: 누른 목록 → 그날 브리핑 → 스크랩 순서로
+  const isArt = (p: Pick) => !!art && p.date === art.date && kid(p.date, p.item) === art.id;
+  const artDay = art ? n.days.get(art.date) : undefined;
+  const seq: Pick[] = !art ? [] : queue.some(isArt) ? queue
+    : inOrder(news(artDay).filter((i) => !hidden(i, mine.hide) || isArt({ date: art.date, item: i })), catsOf(artDay)).map((item) => ({ date: art.date, item }));
+  const pos = seq.findIndex(isArt), one: Pick | undefined = art ? seq[pos] || mine.saved[art.id] : undefined;
+  const waiting = !!art && !one && !n.lost.has(art.date) && !n.stale && (!n.index || (!artDay && days.some((d) => d.date === art.date)));
   return (
     <>
+      {art && (one
+        ? <Article date={one.date} item={one.item} keys={keys} place={pos >= 0 ? `${pos + 1} / ${seq.length}` : ""} next={pos < 0 ? undefined : seq.slice(pos + 1).find((p) => !hidden(p.item, mine.hide))} onNext={openNext} onBack={back} />
+        : <><ArticleBar onBack={back} /><main className="wrap art"><p className="msg">{waiting ? "기사를 불러오고 있어요." : "이 기사를 불러오지 못했어요."}</p></main></>)}
+      <div hidden={!!art}>
       <header><div className="wrap">
         <div className="bar"><b>뉴스 브리핑</b>
           <nav id="tabs" aria-label="메뉴">{VIEWS.map(([k, name]) => <button key={k} aria-current={k === view ? "page" : undefined} onClick={() => show(k)}>{name}</button>)}</nav>
@@ -101,12 +163,13 @@ export default function App() {
           empty && n.index && !n.stale ? <p className="msg">아직 저장된 브리핑이 없어요. 첫 브리핑이 올라오면 여기에 나타나요.</p>
           : lost || (empty && n.stale) ? <div className="msg"><p>뉴스를 불러오지 못했어요. 인터넷 연결을 확인해주세요.</p><button style={{ marginTop: 16 }} onClick={retry}>다시 불러오기</button></div>
           : <p className="msg">브리핑을 불러오고 있어요.</p>
-        ) : view === "today" ? <Today b={b!} keys={keys} cat={cat} onCat={setCat} onPrefs={() => show("prefs")} />
-          : view === "archive" ? <Archive q={q} onQ={setQ} keys={keys} go={go} />
-          : view === "saved" ? <SavedList keys={keys} />
+        ) : view === "today" ? <Today b={b!} cat={cat} onCat={setCat} onPrefs={() => show("prefs")} onOpen={openNews} />
+          : view === "archive" ? <Archive q={q} onQ={setQ} go={go} onOpen={openNews} />
+          : view === "saved" ? <SavedList onOpen={openNews} />
           : view === "terms" ? <Terms list={list} q={tq} onQ={setTq} />
           : <Settings newer={newer} />}
       </main>
+      </div>
       <Overlay />
     </>
   );

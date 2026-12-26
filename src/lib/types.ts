@@ -18,6 +18,9 @@ export interface Item {
 /** 하루치 브리핑 = news/날짜.json */
 export interface Briefing { date: string; headline: string; updatedAt: string; items: Item[] }
 
+/** 어느 날의 어떤 소식 (기사 화면에서 다음 뉴스로 넘어갈 때 쓰는 순서) */
+export interface Pick { date: string; item: Item }
+
 export interface DayRef { date: string; headline: string; updatedAt: string; v: string }
 export interface NewsIndex { days: DayRef[]; months: { m: string; v: string }[]; terms: string }
 

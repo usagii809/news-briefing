@@ -6,7 +6,7 @@ import type { Item } from "../lib/types";
 export interface Section { id: string; name: string; items: Item[] }
 const calm = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
 
-export function Side({ date, sections, onAll }: { date: string; sections: Section[]; onAll: (() => void) | null }) {
+export function Side({ date, sections, onAll, onOpen }: { date: string; sections: Section[]; onAll: (() => void) | null; onOpen: (date: string, i: Item) => void }) {
   const nav = useRef<HTMLElement>(null);
   const [open, setOpen] = useState<string | null>(null);
 
@@ -45,6 +45,7 @@ export function Side({ date, sections, onAll }: { date: string; sections: Sectio
   }, [sections]);
 
   const jump = (i: Item) => {
+    if (i.cat !== "용어") { onOpen(date, i); return; }
     const d = document.getElementById(`a-${kid(date, i)}`) as HTMLDetailsElement | null;
     if (!d) return;
     d.open = true;

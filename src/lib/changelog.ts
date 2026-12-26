@@ -10,6 +10,16 @@ export interface Release {
 }
 
 export const CHANGELOG: Release[] = [
+  {
+    version: "v1.1.21",
+    date: "12/26",
+    title: "기사 화면",
+    items: [
+      { tag: "변경", text: "기사를 누르면 그 기사만 보이는 화면으로 들어가요" },
+      { tag: "신규", text: "기사 아래 ‘다음 뉴스’로 이어서 읽을 수 있어요" },
+      { tag: "변경", text: "목록은 제목과 두 줄 요약만 보여줘서 훑어보기 쉬워요" }
+    ]
+  },
   { version: "v1.0.20", date: "12/26", title: "새 아이콘", items: [{ tag: "변경", text: "앱 아이콘을 종이 신문 느낌의 해돋이로 바꿨어요" }] },
   { version: "v1.0.19", date: "12/26", title: "업데이트 알림", items: [{ tag: "신규", text: "새 버전으로 바뀌면 화면 아래에 알려줘요" }] },
   {

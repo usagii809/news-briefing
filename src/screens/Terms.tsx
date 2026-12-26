@@ -1,5 +1,5 @@
 import type { Term } from "../lib/types";
-import { Card } from "../ui/Card";
+import { TermCard } from "../ui/Card";
 
 export function Terms({ list, q, onQ }: { list: Term[]; q: string; onQ: (q: string) => void }) {
   const w = q.trim().toLowerCase();
@@ -9,7 +9,7 @@ export function Terms({ list, q, onQ }: { list: Term[]; q: string; onQ: (q: stri
       <h2>용어집<small>{list.length}개</small></h2>
       <input id="tq" type="search" value={q} onChange={(e) => onQ(e.target.value)} placeholder="용어 검색" aria-label="용어 검색" />
       <div style={{ marginTop: 14 }}>
-        {found.map((t) => <Card key={t.title} date={t.date} item={t} />)}
+        {found.map((t) => <TermCard key={t.title} date={t.date} item={t} />)}
         {!found.length && <p className="msg">{w ? "맞는 용어가 없어요." : "아직 모인 용어가 없어요."}</p>}
       </div>
     </div>

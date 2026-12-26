@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef } from "react";
-import { catsOf, headOf, hidden, news, terms, topOf, type Key } from "../lib/brief";
+import { catsOf, headOf, hidden, news, terms, topOf } from "../lib/brief";
 import { isRead, useMine } from "../lib/store";
-import type { Briefing } from "../lib/types";
-import { Card, noteRead } from "../ui/Card";
+import type { Briefing, Item, Pick } from "../lib/types";
+import { Card, TermCard } from "../ui/Card";
 import { Side, type Section } from "../ui/Side";
+import { noteRead } from "./Article";
 
-export function Today({ b, keys, cat, onCat, onPrefs }: { b: Briefing; keys: Key[]; cat: string; onCat: (c: string) => void; onPrefs: () => void }) {
+export function Today({ b, cat, onCat, onPrefs, onOpen }: { b: Briefing; cat: string; onCat: (c: string) => void; onPrefs: () => void; onOpen: (p: Pick, list: Pick[]) => void }) {
   const mine = useMine(), d = b.date;
   const cats = useMemo(() => catsOf(b), [b]);
   const now = cats.includes(cat) ? cat : "전체";
@@ -24,6 +25,8 @@ export function Today({ b, keys, cat, onCat, onPrefs }: { b: Briefing; keys: Key
     return out;
   }, [b, cats, now, shown]);
 
+  // 다음 뉴스는 지금 보이는 순서대로 (분야를 골랐으면 그 분야 안에서)
+  const open = (date: string, item: Item) => onOpen({ date, item }, sections.filter((s) => s.id !== "sec-terms").flatMap((s) => s.items.map((i) => ({ date: d, item: i }))));
   const pick = (c: string) => {
     onCat(c);
     const top = document.getElementById("main")!.offsetTop;
@@ -45,7 +48,9 @@ export function Today({ b, keys, cat, onCat, onPrefs }: { b: Briefing; keys: Key
         {sections.map((s) => (
           <section key={s.id} id={s.id} className={s.id === "sec-top" ? "top" : undefined}>
             <h2>{s.name}{s.id !== "sec-top" && <small>{s.items.length}{s.id === "sec-terms" ? "개" : "건"}</small>}</h2>
-            {s.items.map((i) => <Card key={`${d}|${i.title}`} date={d} item={i} keys={keys} showCat={s.id === "sec-top"} />)}
+            {s.items.map((i) => (s.id === "sec-terms"
+              ? <TermCard key={`${d}|${i.title}`} date={d} item={i} />
+              : <Card key={`${d}|${i.title}`} date={d} item={i} onOpen={open} showCat={s.id === "sec-top"} />))}
           </section>
         ))}
         {!shown.length && <p className="msg">설정에 맞는 소식이 없어요.</p>}
@@ -59,7 +64,7 @@ export function Today({ b, keys, cat, onCat, onPrefs }: { b: Briefing; keys: Key
           </div>
         </div>
       </div>
-      <Side date={d} sections={sections} onAll={now === "전체" ? null : () => pick("전체")} />
+      <Side date={d} sections={sections} onAll={now === "전체" ? null : () => pick("전체")} onOpen={open} />
     </div>
   );
 }
