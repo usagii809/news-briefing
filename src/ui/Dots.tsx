@@ -9,10 +9,13 @@ const places = (ids: string[]) => ids.flatMap((id) => {
   const s = document.getElementById(id);
   return s ? [s, ...s.querySelectorAll<HTMLElement>(".it,details")] : [];
 });
+/** 그 자리가 읽는 줄에 오게 옮겨요 */
+export const jumpTo = (e: HTMLElement | null) => { if (e) scrollTo(0, scrollFor(topOf(e), maxY(), innerHeight)); };
 const topOf = (e: HTMLElement) => e.getBoundingClientRect().top + scrollY;
 const maxY = () => document.documentElement.scrollHeight - innerHeight;
 
-export function Dots({ sections, shut }: { sections: Section[]; shut: (s: Section) => boolean }) {
+/** onSec: 지금 읽는 분야가 바뀌면 알려줘요 (분야 버튼 줄이 써요) */
+export function Dots({ sections, shut, onSec }: { sections: Section[]; shut: (s: Section) => boolean; onSec: (id: string) => void }) {
   const rail = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(0), [held, setHeld] = useState(false);
   const ids = sections.map((s) => s.id).join("|");
@@ -27,6 +30,7 @@ export function Dots({ sections, shut }: { sections: Section[]; shut: (s: Sectio
       let k = 0;
       g.forEach((e, n) => { if (topOf(e) <= line) k = n; });
       setAt(k);
+      onSec(g[k].closest("section")!.id);
     };
     const f = () => { frame ||= requestAnimationFrame(() => { frame = 0; look(); }); };
     look();
@@ -35,7 +39,7 @@ export function Dots({ sections, shut }: { sections: Section[]; shut: (s: Sectio
     const size = new ResizeObserver(f);
     size.observe(document.body);
     return () => { removeEventListener("scroll", f); size.disconnect(); cancelAnimationFrame(frame); };
-  }, [ids]);
+  }, [ids, onSec]);
 
   if (marks.length < 5) return null;
   const now = Math.min(at, marks.length - 1), here = marks[now];
@@ -44,7 +48,7 @@ export function Dots({ sections, shut }: { sections: Section[]; shut: (s: Sectio
     const r = rail.current!.getBoundingClientRect();
     const k = Math.min(marks.length - 1, Math.max(0, Math.floor(((e.clientY - r.top) / r.height) * marks.length)));
     const to = places(ids.split("|"))[k];
-    if (to) scrollTo(0, k ? scrollFor(topOf(to), maxY(), innerHeight) : 0);
+    if (k) jumpTo(to); else scrollTo(0, 0);
   };
   return (
     <div id="dots" aria-hidden="true">

@@ -43,7 +43,7 @@ header :focus-visible{outline-color:var(--on)}
 /* 본문 */
 main{padding-block:22px 56px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
-.chips [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips [aria-pressed=true],.chips [aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) clamp(220px,27vw,290px);gap:clamp(28px,4vw,52px)}
 #side{position:sticky;top:20px;align-self:start;background:var(--tint);border-radius:6px;padding:8px 0;overflow:hidden;will-change:transform}
 #side [data-s]+[data-s]{border-top:1px solid var(--line)}

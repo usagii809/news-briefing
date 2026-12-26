@@ -1,46 +1,52 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { catsOf, headOf, hidden, news, terms, topOf } from "../lib/brief";
 import { isRead, toggleFold, useMine } from "../lib/store";
 import type { Briefing, Item, Pick } from "../lib/types";
 import { Card, TermCard } from "../ui/Card";
-import { Dots } from "../ui/Dots";
+import { Dots, jumpTo } from "../ui/Dots";
 import { Side, type Section } from "../ui/Side";
 import { noteRead } from "./Article";
 
-export function Today({ b, cat, onCat, onPrefs, onOpen }: { b: Briefing; cat: string; onCat: (c: string) => void; onPrefs: () => void; onOpen: (p: Pick, list: Pick[]) => void }) {
+const calm = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+export function Today({ b, onPrefs, onOpen }: { b: Briefing; onPrefs: () => void; onOpen: (p: Pick, list: Pick[]) => void }) {
   const mine = useMine(), d = b.date;
   const cats = useMemo(() => catsOf(b), [b]);
-  const now = cats.includes(cat) ? cat : "전체";
   const every = news(b);
   const shown = useMemo(() => news(b).filter((i) => !hidden(i, mine.hide)), [b, mine.hide]);
   const sections = useMemo(() => {
-    const out: Section[] = [], all = now === "전체", top = all ? topOf(shown, cats) : [];
+    const out: Section[] = [], top = topOf(shown, cats);
     if (top.length) out.push({ id: "sec-top", name: "꼭 볼 소식", items: top });
     for (const c of cats) {
-      if (!all && now !== c) continue;
       const items = shown.filter((i) => i.cat === c && !top.includes(i));
       if (items.length) out.push({ id: `sec-${c}`, name: headOf(c), items, cat: c });
     }
     const t = terms(b);
-    if (all && t.length) out.push({ id: "sec-terms", name: "오늘의 용어", items: t, cat: "용어" });
+    if (t.length) out.push({ id: "sec-terms", name: "오늘의 용어", items: t, cat: "용어" });
     return out;
-  }, [b, cats, now, shown]);
+  }, [b, cats, shown]);
 
-  // 분야를 하나만 골라 볼 때는 접어뒀어도 펼쳐서 보여줘요
-  const shut = (s: Section) => now === "전체" && !!s.cat && mine.folded.includes(s.cat);
+  const shut = (s: Section) => !!s.cat && mine.folded.includes(s.cat);
 
-  // 다음 뉴스는 지금 보이는 순서대로 (분야를 골랐으면 그 분야 안에서, 접어둔 분야는 건너뛰어요)
+  // 다음 뉴스는 지금 보이는 순서대로 (접어둔 분야는 건너뛰어요)
   const open = (date: string, item: Item) => onOpen({ date, item }, sections.filter((s) => s.id !== "sec-terms" && (!shut(s) || s.items.includes(item))).flatMap((s) => s.items.map((i) => ({ date: d, item: i }))));
-  const pick = (c: string) => {
-    onCat(c);
-    const top = document.getElementById("main")!.offsetTop;
-    if (scrollY > top) scrollTo(0, top);
+  // 분야 버튼: 목록에서 그 분야 자리로 바로 가요. 접어뒀으면 펼쳐요
+  const pick = (s: Section) => {
+    if (s === sections[0]) { scrollTo(0, 0); return; }
+    if (shut(s)) flushSync(() => { toggleFold(s.cat!); });
+    const e = document.getElementById(s.id);
+    // 맨 끝 분야는 아래에 다른 분야가 없으니 올릴 수 있는 만큼 위로
+    if (s === sections[sections.length - 1]) e?.scrollIntoView(); else jumpTo(e);
   };
+  // 읽는 분야의 버튼을 칠하고, 숨어 있으면 가운데로 데려와요
+  const [sec, setSec] = useState("");
+  const here = sections.find((s) => s.id === sec) || sections[0];
   const chips = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const on = chips.current?.querySelector<HTMLElement>("[aria-pressed=true]");
-    if (on) chips.current!.scrollLeft = on.offsetLeft - 60;
-  }, [now, d]);
+    const e = chips.current, on = e?.querySelector<HTMLElement>("[aria-current]");
+    if (e && on) e.scrollTo({ left: on.offsetLeft - (e.clientWidth - on.offsetWidth) / 2, behavior: calm() ? "auto" : "smooth" });
+  }, [here?.id, d]);
   // 버튼이 더 숨어 있는 쪽 끝만 흐리게 하고 화살표를 보여줘요. 끝에 가까워질수록 흐린 폭이 줄어서 사라져요
   const fade = () => {
     const e = chips.current;
@@ -54,7 +60,7 @@ export function Today({ b, cat, onCat, onPrefs, onOpen }: { b: Briefing; cat: st
   };
   const slide = (to: 1 | -1) => {
     const e = chips.current!;
-    e.scrollBy({ left: to * e.clientWidth * 0.65, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
+    e.scrollBy({ left: to * e.clientWidth * 0.65, behavior: calm() ? "auto" : "smooth" });
   };
   useEffect(() => {
     fade();
@@ -62,14 +68,14 @@ export function Today({ b, cat, onCat, onPrefs, onOpen }: { b: Briefing; cat: st
     size.observe(chips.current!);
     for (const b of chips.current!.children) size.observe(b);
     return () => size.disconnect();
-  }, [cats]);
+  }, [sections]);
 
   const read = shown.filter((i) => isRead(mine, d, i)).length, off = every.length - shown.length;
   return (
     <div className="cols first">
       <div>
         <div className="filt"><div className="chips" ref={chips} onScroll={fade}>
-          {["전체", ...cats].map((c) => <button key={c} aria-pressed={c === now} onClick={() => pick(c)}>{c}</button>)}
+          {sections.map((s) => <button key={s.id} aria-current={s === here ? "location" : undefined} onClick={() => pick(s)}>{s.cat || "꼭 볼 소식"}</button>)}
         </div>
           <button className="slide l" tabIndex={-1} aria-hidden="true" onClick={() => slide(-1)} />
           <button className="slide r" tabIndex={-1} aria-hidden="true" onClick={() => slide(1)} />
@@ -78,7 +84,7 @@ export function Today({ b, cat, onCat, onPrefs, onOpen }: { b: Briefing; cat: st
           const head = <>{s.name}{s.id !== "sec-top" && <small>{s.items.length}{s.id === "sec-terms" ? "개" : "건"}</small>}</>;
           return (
           <section key={s.id} id={s.id} className={s.id === "sec-top" ? "top" : shut(s) ? "shut" : undefined}>
-            <h2>{s.cat && now === "전체" ? <button className="fold" aria-expanded={!shut(s)} onClick={() => toggleFold(s.cat!)}>{head}</button> : head}</h2>
+            <h2>{s.cat ? <button className="fold" aria-expanded={!shut(s)} onClick={() => toggleFold(s.cat!)}>{head}</button> : head}</h2>
             {!shut(s) && s.items.map((i) => (s.id === "sec-terms"
               ? <TermCard key={`${d}|${i.title}`} date={d} item={i} />
               : <Card key={`${d}|${i.title}`} date={d} item={i} onOpen={open} showCat={s.id === "sec-top"} />))}
@@ -96,8 +102,8 @@ export function Today({ b, cat, onCat, onPrefs, onOpen }: { b: Briefing; cat: st
           </div>
         </div>
       </div>
-      <Dots sections={sections} shut={shut} />
-      <Side date={d} sections={sections} onAll={now === "전체" ? null : () => pick("전체")} onOpen={open} />
+      <Dots sections={sections} shut={shut} onSec={setSec} />
+      <Side date={d} sections={sections} onOpen={open} />
     </div>
   );
 }

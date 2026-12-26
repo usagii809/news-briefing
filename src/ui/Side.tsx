@@ -19,7 +19,7 @@ export function placeOf(ids: string[]): number {
   return k;
 }
 
-export function Side({ date, sections, onAll, onOpen }: { date: string; sections: Section[]; onAll: (() => void) | null; onOpen: (date: string, i: Item) => void }) {
+export function Side({ date, sections, onOpen }: { date: string; sections: Section[]; onOpen: (date: string, i: Item) => void }) {
   const nav = useRef<HTMLElement>(null);
   const [open, setOpen] = useState<string | null>(null);
 
@@ -65,7 +65,6 @@ export function Side({ date, sections, onAll, onOpen }: { date: string; sections
   };
   return (
     <nav id="side" ref={nav} aria-label="분야별 기사">
-      {onAll && <button className="sec" onClick={onAll}>전체 보기</button>}
       {sections.map((s) => (
         <div key={s.id} data-s={s.id}>
           <button className="sec" aria-expanded={open === s.id} onClick={() => setOpen(open === s.id ? null : s.id)}>{s.name}<small>{s.items.length}</small></button>
