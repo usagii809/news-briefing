@@ -23,13 +23,13 @@ function fromHash(): { view: View; cur: string | null } {
 }
 const setHash = (h: string) => { try { history.replaceState(null, "", `#${h}`); } catch { /* 주소를 못 바꿔도 괜찮아요 */ } };
 
-/** "마지막 업데이트" 줄. 아침 8시 반이 지났는데 오늘 것이 없으면 알려줘요 */
+/** 업데이트 시각. 오늘 올라왔으면 시각만 보여줘요. 아침 8시 반이 지났는데 오늘 것이 없으면 알려줘요 */
 export function stampOf(latest: DayRef, stale: boolean, now = new Date()) {
   const u = new Date(latest.updatedAt);
   const when = Number.isNaN(u.getTime()) ? label(latest.date) : `${u.getMonth() + 1}월 ${u.getDate()}일 ${p2(u.getHours())}:${p2(u.getMinutes())}`;
   if (stale) return `연결이 불안정해 최신이 아닐 수 있어요 (${when})`;
   if (latest.date < dayOf(now) && now.getHours() * 60 + now.getMinutes() >= 510) return `오늘 브리핑이 아직 없어요. 마지막 업데이트 ${when}`;
-  return `마지막 업데이트 ${when}`;
+  return `${dayOf(u) === dayOf(now) ? when.split(" ").pop() : when} 업데이트`;
 }
 
 export default function App() {
@@ -80,17 +80,17 @@ export default function App() {
           <div id="hero">
             <div className="day">
               <h1 id="date">{day ? label(day.date) : n.stale ? "연결 안 됨" : n.index ? "첫 브리핑을 기다려요" : "불러오는 중"}</h1>
-              <div className="nav">
-                <button disabled={at >= days.length - 1} onClick={() => go(days[at + 1].date)}>이전</button>
-                <button disabled={at <= 0} onClick={() => go(days[at - 1].date)}>다음</button>
-              </div>
+              {days.length > 1 && (
+                <div className="nav">
+                  <button disabled={at >= days.length - 1} onClick={() => go(days[at + 1].date)}>이전</button>
+                  <button disabled={at <= 0} onClick={() => go(days[at - 1].date)}>다음</button>
+                </div>
+              )}
             </div>
-            {day && <p id="head">{day.headline}</p>}
             {day && (
               <div className="prog">
-                {b && <span id="cnt">{shown.length}건 중 {read}건 읽음</span>}
+                <div>{b && <span id="cnt">{shown.length}건 중 {read}건 읽음 · </span>}<span id="stamp" role="status">{stampOf(days[0], n.stale)}</span></div>
                 <div className="track"><i style={{ width: `${shown.length ? (read / shown.length) * 100 : 0}%` }} /></div>
-                <span id="stamp" role="status">{stampOf(days[0], n.stale)}</span>
               </div>
             )}
           </div>

@@ -49,7 +49,7 @@ export function Card({ date, item: i, keys, showCat, showDate }: { date: string;
             {i.source && <span>{i.source}</span>}
             {i.kind && <span>{i.kind}</span>}
             {i.unverified && <b className="warn">일부 확인 안 됨</b>}
-            {DAY.test(i.published || "") && <span>{label(i.published!)} 발행</span>}
+            {DAY.test(i.published || "") && <span>{label(i.published!).replace(/ \S+요일$/, "")} 발행</span>}
           </div>
         )}
       </summary>
