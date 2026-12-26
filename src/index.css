@@ -154,4 +154,5 @@ dialog h2{margin:0 0 10px}dialog p{margin-bottom:12px;white-space:pre-line}dialo
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:4px;z-index:9;width:max-content;max-width:90vw}
 @media(max-width:860px){.split{grid-template-columns:minmax(0,1fr);gap:0}}
 @media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}#side{display:none}#dots{display:flex}
+ .cols section,.cols .end{margin-right:8px} /* 오른쪽 끝 표시와 붙어 보이지 않게 */
  .filt{display:block;position:sticky;top:0;z-index:3;background:var(--bg);padding-block:10px;margin-top:-10px}.filt .chips{--l:max(16px,4vw,env(safe-area-inset-left));--r:max(16px,4vw,env(safe-area-inset-right));margin-inline:calc(-1*var(--l)) calc(-1*var(--r));padding-inline:var(--l) var(--r);position:relative;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.filt .chips::-webkit-scrollbar{display:none}.filt button{flex:none}section,details{scroll-margin-top:72px}}
