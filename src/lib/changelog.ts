@@ -11,6 +11,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.2.35",
+    date: "12/27",
+    title: "용어 점선 다듬기",
+    items: [
+      { tag: "수정", text: "기사 점선이 앞말까지 길게 그어지지 않고 용어에만 그어져요" },
+    ],
+  },
+  {
     version: "v1.2.33",
     date: "12/27",
     title: "쉬워진 용어집",

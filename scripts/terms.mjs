@@ -2,10 +2,14 @@
 /** 용어 이름 = 괄호 앞. 아는 용어도 이 이름으로 적어서, 이름을 바꾸면 다시 모르는 용어가 돼요 */
 export const termName = (title) => title.split("(")[0].trim();
 
-/** 본문에서 찾을 말: 이름 · 다른 표기(aka) · 괄호 안 영문 약어(대문자 세 글자부터) */
+/**
+ * 본문에서 찾을 말: 이름 · 다른 표기(aka) · 괄호 안 영문 약어(대문자 세 글자부터).
+ * 이름 앞에 꾸미는 말만 붙은 표기("상장사 스트래티지")는 빼요. 이름만으로 찾으니까 점선이 이름에만 그어져요
+ */
 export function termWords(t) {
   const abbr = (t.title.match(/\(([^,)]+)/) || [])[1]?.trim(), name = termName(t.title);
-  return [...new Set([...(name.length > 1 ? [name] : []), ...(t.aka || []), ...(abbr && /^[A-Z]{3,}$/.test(abbr) ? [abbr] : [])])];
+  const aka = (t.aka || []).filter((w) => name.length < 2 || !w.endsWith(` ${name}`));
+  return [...new Set([...(name.length > 1 ? [name] : []), ...aka, ...(abbr && /^[A-Z]{3,}$/.test(abbr) ? [abbr] : [])])];
 }
 
 const korean = /[가-힣]/, letter = /[A-Za-z가-힣]/, latin = /[A-Za-z0-9]/;

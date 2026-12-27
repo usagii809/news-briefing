@@ -63,6 +63,11 @@ describe("용어", () => {
   it("아는 긴 용어 안의 짧은 용어도 안 그어요", () => {
     expect(cut("현물 ETF와 ETF", ["현물 ETF(Spot)", "ETF(Fund)"], undefined, ["현물 ETF"])).toEqual(["ETF"]);
   });
+  it("이름 앞에 꾸미는 말이 붙은 표기는 이름에만 그어요", () => {
+    const keys = termKeys(glossary([{ ...t("스트래티지(Strategy)"), aka: ["상장사 스트래티지", "마이크로스트래티지"] }]));
+    expect(keys.map((k) => k[0])).toEqual(["마이크로스트래티지", "스트래티지"]);
+    expect(linkTerms("상장사 스트래티지는", keys).map((x) => (typeof x === "string" ? x : `[${x.text}]`)).join("")).toBe("상장사 [스트래티지]는");
+  });
   it("용어집 분야는 브리핑 순서대로, 비트코인은 경제 다음, 새 분야도 저절로", () => {
     const f = (...fields: string[]) => ({ ...t(fields.join()), fields });
     expect(fieldsOf(glossary([f("보안", "비트코인"), f("문화"), f("경제"), f("AI")]))).toEqual(["AI", "경제", "비트코인", "문화", "보안"]);
