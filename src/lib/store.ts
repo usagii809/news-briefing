@@ -1,7 +1,7 @@
 // 이 기기에만 남는 기록: 읽음 · 스크랩 · 설정 (localStorage). 로그인이 없어서 서버로는 아무것도 안 보내요
 import { useSyncExternalStore } from "react";
 import { nowName } from "../../scripts/terms.mjs";
-import { kid } from "./brief";
+import { kid, sortOf, type Sort } from "./brief";
 import type { Item, Saved } from "./types";
 
 export interface Mine {
@@ -14,6 +14,8 @@ export interface Mine {
   folded: string[];
   /** 아는 용어 이름들 */
   known: string[];
+  /** 용어집 정렬 */
+  sort: Sort;
   size: number;
 }
 
@@ -32,6 +34,7 @@ export function clean(raw: string | null): Mine {
     hide: words(v?.hide),
     folded: words(v?.folded),
     known: [...new Set(words(v?.known).map((w): string => nowName(w)))],
+    sort: sortOf(v?.sort),
     size: Number(v?.size) || 16
   };
 }
@@ -79,6 +82,7 @@ export const hideWord = (w: string) => change((m) => ({ ...m, hide: m.hide.inclu
 export const showWord = (w: string) => change((m) => ({ ...m, hide: m.hide.filter((x) => x !== w) }));
 export const toggleFold = (cat: string) => change((m) => ({ ...m, folded: m.folded.includes(cat) ? m.folded.filter((c) => c !== cat) : [...m.folded, cat] }));
 export const toggleKnown = (name: string) => change((m) => ({ ...m, known: m.known.includes(name) ? m.known.filter((x) => x !== name) : [...m.known, name] }));
+export const setSort = (sort: Sort) => change((m) => ({ ...m, sort }));
 export const setSize = (size: number) => change((m) => ({ ...m, size }));
 
 // 다른 탭에서 바꾸면 따라가요

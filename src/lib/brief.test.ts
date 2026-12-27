@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { catsOf, fieldsOf, fullTitle, glossary, hidden, inOrder, kid, label, linkTerms, termKeys, topOf, trailTo } from "./brief";
+import { catsOf, countIn, fieldsOf, fullTitle, glossary, hidden, inOrder, kid, label, linkTerms, sortTerms, termKeys, topOf, trailTo } from "./brief";
 import type { Item } from "./types";
 
 const item = (title: string, more: Partial<Item> = {}): Item => ({ cat: "AI", title, body: "본문", ...more });
@@ -90,5 +90,27 @@ describe("용어", () => {
   it("용어집 분야는 브리핑 순서대로, 비트코인은 경제 다음, 새 분야도 저절로", () => {
     const f = (...fields: string[]) => ({ ...t(fields.join()), fields });
     expect(fieldsOf(glossary([f("보안", "비트코인"), f("문화"), f("경제"), f("AI")]))).toEqual(["AI", "경제", "비트코인", "문화", "보안"]);
+  });
+});
+
+describe("용어집 정렬", () => {
+  const t = (title: string, n: number, on: Record<string, number>, more = {}) => ({ ...item(title, { cat: "용어" }), date: "2026-12-27", name: title, n, on, ...more });
+  const list = [
+    t("가", 0, {}, { since: "2026-12-27", rise: 0 }),
+    t("나", 9, { "2026-12-01": 2, "2026-11-27": 1 }, { since: "2026-12-01", rise: -0.1, seen: [{ date: "2026-12-01", title: "a" }] }),
+    t("다", 4, { "2026-12-27": 4 }, { since: "2026-12-20", rise: 0.2, seen: [{ date: "2026-12-27", title: "b" }] })
+  ];
+  const names = (sort: Parameters<typeof sortTerms>[1], span = 0) => sortTerms(list, sort, (x) => countIn(x, span, "2026-12-27")).map((x) => x.name).join("");
+  it("기간 안의 기사만 세요", () => {
+    expect([0, 100, 30, 7].map((s) => countIn(list[1], s, "2026-12-27"))).toEqual([9, 3, 2, 0]);
+  });
+  it("여섯 가지 순서", () => {
+    expect(names("many")).toBe("나다가");
+    expect(names("many", 30)).toBe("다나가");
+    expect(names("few")).toBe("다나가"); // 한 번도 안 나온 건 뒤로
+    expect(names("recent")).toBe("다나가");
+    expect(names("new")).toBe("가다나");
+    expect(names("rise")).toBe("다가나");
+    expect(names("abc")).toBe("가나다");
   });
 });

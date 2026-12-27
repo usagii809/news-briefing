@@ -58,9 +58,6 @@ export function readNews(dir) {
 }
 
 const textOf = (i) => [i.title, i.brief, i.bg, i.body, i.why, i.unverified].filter(Boolean).join("\n");
-/** 이 뉴스가 그 용어를 썼는지: 적어둔 목록(terms)이 있으면 그대로, 없으면 글자로 찾아요 */
-const inNews = (t, n) => (n.i.terms ? n.i.terms.some((x) => nowName(x) === termName(t.title)) : termWords(t).some((w) => findWord(n.text, w) >= 0));
-
 /** 한 항목에서 글자가 맞는 용어 전부 { 이름: 앞뒤 글 목록 }. 뜻까지 맞는지는 사람이나 AI가 보고 골라요. all = termsOf 결과 */
 export function foundTerms(i, all) {
   const s = i.cat === "용어" ? [i.body, i.why].filter(Boolean).join("\n") : textOf(i), self = i.cat === "용어" ? termName(i.title) : "";
@@ -85,20 +82,50 @@ export function badLinks(b, all) {
 /** 뉴스에서 분야 이름: 분야 + 비트코인 소식이면 비트코인도 */
 const fieldsIn = (i) => [i.cat, ...((i.tags || []).includes("비트코인") ? ["비트코인"] : [])];
 
-/** 용어집: 같은 이름은 최신 것 하나만. 그 용어가 나온 뉴스(최신 3건)와 분야를 붙여요 */
-const SEEN = 3;
-export function termsOf(all) {
-  const news = all.flatMap((b) => b.items.filter((i) => i.cat !== "용어").map((i) => ({ i, date: b.date, text: textOf(i) })));
-  const names = new Set(), out = [];
-  for (const b of all) for (const t of b.items) {
-    if (t.cat !== "용어" || names.has(termName(t.title))) continue;
-    names.add(termName(t.title));
-    const hit = [];
-    for (const n of news) { if (hit.length === SEEN) break; if (inNews(t, n)) hit.push(n); }
-    const fields = t.fields || [...new Set(hit.flatMap((n) => fieldsIn(n.i)))];
-    out.push({ ...t, date: b.date, ...(fields.length && { fields }), seen: hit.map((n) => ({ date: n.date, title: n.i.title })) });
+/** 날짜에서 며칠 전 */
+const ago = (date, n) => new Date(Date.parse(date) - n * 86400000).toISOString().slice(0, 10);
+
+/** 용어 이름마다 그 용어가 나온 뉴스 전부 (최신이 먼저). 한 기사에 여러 번 나와도 한 번만 세요 */
+function hitsOf(all) {
+  const hits = new Map(all.flatMap((b) => b.items.filter((i) => i.cat === "용어").map((i) => [termName(i.title), []])));
+  const latest = new Map();
+  for (const b of all) for (const t of b.items) if (t.cat === "용어" && !latest.has(termName(t.title))) latest.set(termName(t.title), t);
+  for (const b of all) for (const i of b.items) {
+    if (i.cat === "용어") continue;
+    const text = textOf(i);
+    const names = i.terms ? i.terms.map(nowName) : [...latest].filter(([, t]) => termWords(t).some((w) => findWord(text, w) >= 0)).map(([name]) => name);
+    for (const name of new Set(names)) hits.get(name)?.push({ i, date: b.date });
   }
-  return out;
+  return hits;
+}
+
+/**
+ * 용어집: 같은 이름은 최신 것 하나만. 나온 뉴스(최신 3건)와 분야, 정렬에 쓸 숫자를 붙여요
+ * n: 나온 기사 수 / on: 최근 100일의 날짜별 기사 수 / since: 용어집에 처음 들어온 날
+ * rise: 최근 7일과 그 앞 7일의 비중 차이. 날마다 기사 수가 달라서 개수 대신 비중으로 견줘요
+ */
+const SEEN = 3, DAYS = 100;
+export function termsOf(all, hits = hitsOf(all)) {
+  const out = new Map(), today = all[0]?.date;
+  if (!today) return [];
+  const week = ago(today, 7), before = ago(today, 14), oldest = ago(today, DAYS);
+  const inWeek = (d) => d > week, inBefore = (d) => d > before && d <= week;
+  const total = (when) => all.filter((b) => when(b.date)).reduce((s, b) => s + b.items.filter((i) => i.cat !== "용어").length, 0) || 1;
+  const now = total(inWeek), was = total(inBefore);
+  for (const b of all) for (const t of b.items) {
+    if (t.cat !== "용어") continue;
+    const name = termName(t.title), had = out.get(name);
+    if (had) { had.since = b.date; continue; }
+    const hit = hits.get(name), on = {};
+    for (const { date } of hit) if (date > oldest) on[date] = (on[date] || 0) + 1;
+    const share = (when, all) => hit.filter((x) => when(x.date)).length / all;
+    const fields = t.fields || [...new Set(hit.flatMap((x) => fieldsIn(x.i)))];
+    out.set(name, {
+      ...t, date: b.date, ...(fields.length && { fields }), seen: hit.slice(0, SEEN).map((x) => ({ date: x.date, title: x.i.title })),
+      n: hit.length, on, since: b.date, rise: Math.round((share(inWeek, now) - share(inBefore, was)) * 1e5) / 1e5
+    });
+  }
+  return [...out.values()];
 }
 
 /** 설명이 필요 없는 영어 */
@@ -117,6 +144,7 @@ const hash = (s) => createHash("sha256").update(s).digest("hex").slice(0, 10);
  * 앱이 받는 파일들 { 이름: 내용 }
  * - index.json: 날짜 목록. 앱을 열 때마다 새로 받아서 작게 (제목 한 줄까지만)
  * - d/날짜.json: 하루치 / m/2026-12.json: 한 달치 (검색할 때 한 번에) / terms.json: 용어 전부 (본문 용어 줄긋기)
+ * - t/번호.json: 그 용어가 나온 뉴스 전부. 눌렀을 때만 받아요 (3건까지는 terms.json에 있어서 안 만들어요)
  * v = 내용으로 만든 번호. 내용이 그대로면 주소도 그대로라 휴대폰에 저장해 둔 걸 다시 써요
  */
 export function bundle(all) {
@@ -124,7 +152,12 @@ export function bundle(all) {
   const put = (name, value) => { const s = JSON.stringify(value); out[name] = s; return hash(s); };
   const days = all.map((b) => ({ date: b.date, headline: b.headline, updatedAt: b.updatedAt, v: put(`d/${b.date}.json`, b) }));
   const months = [...new Set(all.map((b) => b.date.slice(0, 7)))].map((m) => ({ m, v: put(`m/${m}.json`, all.filter((b) => b.date.startsWith(m))) }));
-  const terms = put("terms.json", termsOf(all));
+  const hits = hitsOf(all);
+  const terms = put("terms.json", termsOf(all, hits).map((t) => {
+    if (t.n <= SEEN) return t;
+    const name = termName(t.title), file = `t/${hash(name)}.json`;
+    return { ...t, all: `${file}?v=${put(file, hits.get(name).map((x) => ({ date: x.date, title: x.i.title })))}` };
+  }));
   put("index.json", { days, months, terms });
   return out;
 }

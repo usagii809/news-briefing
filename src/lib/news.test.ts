@@ -75,3 +75,17 @@ describe("뉴스 파일", () => {
     expect(two.months[1].v).toBe(one.months[1].v);
   });
 });
+
+describe("용어가 나온 기사 수", () => {
+  const all = readNews(dir), made = bundle(all) as Record<string, string>;
+  const list = JSON.parse(made["terms.json"]) as { title: string; n: number; on: Record<string, number>; seen: unknown[]; since: string; date: string; all?: string }[];
+  it("terms에 적힌 기사 수와 같고, 기사 목록의 수와도 같아요", () => {
+    for (const t of list) {
+      const name = termName(t.title);
+      const n = all.flatMap((b: { items: { cat: string; terms?: string[] }[] }) => b.items).filter((i: { cat: string; terms?: string[] }) => i.cat !== "용어" && i.terms?.includes(name)).length;
+      expect([name, t.n]).toEqual([name, n]);
+      expect(t.all ? JSON.parse(made[t.all.split("?")[0]]).length : t.seen.length).toBe(n);
+      expect(t.since <= t.date).toBe(true);
+    }
+  });
+});

@@ -86,7 +86,7 @@ export default defineConfig({
           {
             urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.includes("/data/") && url.searchParams.has("v"),
             handler: "CacheFirst",
-            options: { cacheName: "news", expiration: { maxEntries: 120 }, cacheableResponse: { statuses: [200] } }
+            options: { cacheName: "news", expiration: { maxEntries: 200 }, cacheableResponse: { statuses: [200] } }
           },
           // 글꼴(Pretendard): 주소에 버전이 박혀 있어서 한 번 받으면 다시 안 받아요
           {

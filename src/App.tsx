@@ -12,7 +12,7 @@ import { Terms, type TermsAt } from "./screens/Terms";
 import { Today } from "./screens/Today";
 import { hrefOf, opened } from "./ui/Card";
 import { Overlay, sheetOpen } from "./ui/overlay";
-import { Keys } from "./ui/term";
+import { Keys, OpenSeen } from "./ui/term";
 import { ToTop } from "./ui/ToTop";
 import { Updating } from "./ui/Updating";
 
@@ -45,7 +45,7 @@ export default function App() {
   const n = useNews(), mine = useMine();
   const [{ view, cur, art }, setAt] = useState(fromHash);
   const [queue, setQueue] = useState<Pick[]>([]);
-  const [q, setQ] = useState(""), [termsAt, setTermsAt] = useState<TermsAt>({ q: "", known: false, field: "" });
+  const [q, setQ] = useState(""), [termsAt, setTermsAt] = useState<TermsAt>({ q: "", known: false, field: "", span: 0 });
 
   const days = n.index?.days || [];
   const at = Math.max(0, days.findIndex((d) => d.date === cur));
@@ -85,11 +85,13 @@ export default function App() {
 
   // 기사 열기: 뒤로 가기로 돌아올 수 있게 주소를 하나 쌓고, 보던 자리를 적어둬요
   const openNews = (p: Pick, list: Pick[]) => openAt(p.date, p.item, list);
-  /** 용어집에서 그 용어가 나온 뉴스로. 그날 뉴스는 열면서 받아요 */
-  const openSeen = (s: Seen) => openAt(s.date, s, []);
+  /** 용어가 나온 뉴스로. 그날 뉴스는 열면서 받아요. 기사를 읽던 중이면 뒤로 가기로 그 기사에 돌아와요 */
+  const openSeen = (s: Seen) => { if (!art || art.date !== s.date || art.id !== kid(s.date, s)) openAt(s.date, s, []); };
   const openAt = (date: string, i: { title: string }, list: Pick[]) => {
-    left.current = { hash: location.hash, y: scrollY, day: day?.date };
-    setQueue(list);
+    if (!art) { // 기사에서 기사로 가면 처음 목록과 보던 자리는 그대로 둬요
+      left.current = { hash: location.hash, y: scrollY, day: day?.date };
+      setQueue(list);
+    }
     try {
       history.scrollRestoration = "manual"; // 목록 자리는 아래에서 직접 되돌려요
       history.pushState({ list: true }, "", hrefOf(date, i));
@@ -144,7 +146,7 @@ export default function App() {
   const pos = seq.findIndex(isArt), one: Pick | undefined = art ? seq[pos] || mine.saved[art.id] : undefined;
   const waiting = !!art && !one && !n.lost.has(art.date) && !n.stale && (!n.index || (!artDay && days.some((d) => d.date === art.date)));
   return (
-    <Keys.Provider value={keys}>
+    <Keys.Provider value={keys}><OpenSeen.Provider value={openSeen}>
       {art && (one
         ? <Article date={one.date} item={one.item} keys={keys} place={pos >= 0 ? `${pos + 1} / ${seq.length}` : ""} next={pos < 0 ? undefined : seq.slice(pos + 1).find((p) => !hidden(p.item, mine.hide))} onNext={openNext} onBack={back} />
         : <><ArticleBar onBack={back} /><main className="wrap art"><p className="msg">{waiting ? "기사를 불러오고 있어요." : "이 기사를 불러오지 못했어요."}</p></main></>)}
@@ -181,13 +183,13 @@ export default function App() {
         ) : view === "today" ? <Today b={b!} onPrefs={() => show("prefs")} onTerms={() => show("terms")} onOpen={openNews} />
           : view === "archive" ? <Archive q={q} onQ={setQ} go={go} onOpen={openNews} />
           : view === "saved" ? <SavedList onOpen={openNews} />
-          : view === "terms" ? <Terms list={list} at={termsAt} onAt={setTermsAt} onSeen={openSeen} />
+          : view === "terms" ? <Terms list={list} today={days[0].date} at={termsAt} onAt={setTermsAt} />
           : <Settings newer={newer} onUpdate={update} />}
       </main>
       <ToTop />
       </div>
       <Overlay />
       <Updating busy={busy} />
-    </Keys.Provider>
+    </OpenSeen.Provider></Keys.Provider>
   );
 }

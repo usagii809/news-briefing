@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { briefOf, fullTitle, kid, label, termName } from "../lib/brief";
 import { isRead, toggleKnown, useMine } from "../lib/store";
-import type { Item, Seen } from "../lib/types";
+import type { Item } from "../lib/types";
 import { toast } from "./overlay";
 import { TermBody } from "./term";
 
@@ -36,8 +36,8 @@ export function Card({ date, item: i, onOpen, showCat, showDate }: { date: strin
 /** 펼쳐둔 용어. 다른 화면에 갔다 와도 그대로 펼쳐져 있게 화면 밖에 둬요 (날짜를 바꾸면 App이 비워요) */
 export const opened = new Set<string>();
 
-/** 용어 하나. 짧아서 그 자리에서 펼쳐요. onSeen이 있으면 이 용어가 나온 뉴스도 보여줘요 */
-export function TermCard({ date, item: i, onSeen }: { date: string; item: Item & { seen?: Seen[] }; onSeen?: (s: Seen) => void }) {
+/** 용어 하나. 짧아서 그 자리에서 펼쳐요. count: 이름 옆에 보여줄 기사 수 */
+export function TermCard({ date, item: i, count }: { date: string; item: Item; count?: string }) {
   const id = kid(date, i), name = termName(i.title), known = useMine().known.includes(name);
   const [open, setOpen] = useState(() => opened.has(id));
   const know = () => {
@@ -53,15 +53,10 @@ export function TermCard({ date, item: i, onSeen }: { date: string; item: Item &
         if (now) opened.add(id); else opened.delete(id);
       }}
     >
-      <summary><h3>{open ? fullTitle(i) : i.title}</h3></summary>
+      <summary><h3>{open ? fullTitle(i) : i.title}{count && <small className="num">{count}</small>}</h3></summary>
       {open && (
         <div className="full">
           <TermBody item={i} name={name} />
-          {onSeen && !!i.seen?.length && (
-            <div className="seen"><b>이 용어가 나온 뉴스</b>
-              {i.seen.map((s) => <a key={hrefOf(s.date, s)} href={hrefOf(s.date, s)} onClick={(e) => { e.preventDefault(); onSeen(s); }}>{s.title}</a>)}
-            </div>
-          )}
           <div className="act">
             <button className={known ? undefined : "yes"} onClick={know}>{known ? "되돌리기" : "알아요"}</button>
             {/^https:\/\//.test(i.url || "") && <a href={i.url} target="_blank" rel="noopener noreferrer">원문 보기</a>}

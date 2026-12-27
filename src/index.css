@@ -126,9 +126,14 @@ summary::after{content:'';position:absolute;right:6px;top:25px;width:9px;height:
 summary h3{font-size:18px;line-height:1.45;font-weight:700}
 /* 용어: 나온 뉴스 · 알아요 */
 .seen{margin-bottom:16px;font-size:15px}.seen b{color:var(--acc);font-size:14px}
+.seen .count{color:var(--acc);font-weight:700;border-color:var(--acc)}.seen .count::after{content:'';display:inline-block;width:7px;height:7px;margin-left:9px;vertical-align:3px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}.seen .count[aria-expanded=true]::after{transform:rotate(225deg);vertical-align:-1px}.seen .rest{margin-top:10px}.seen small{display:block;color:var(--soft);font-size:13px}
+.num{margin-left:8px;color:var(--soft);font-size:14px;font-weight:400;white-space:nowrap}
 .seen a{display:flex;align-items:center;min-height:44px;padding:7px 0;border-bottom:1px solid var(--line);color:inherit;line-height:1.5;text-decoration:none}
 .act .yes{border-color:var(--acc);color:var(--acc);font-weight:700}
 .more{padding:14px 0 18px;border-top:1px solid var(--line)}
+/* 용어집: 정렬 · 기간 */
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:420px;margin:6px 0 10px}
+select{font:inherit;color:inherit;min-height:44px;width:100%;border:1px solid var(--line);border-radius:4px;padding:6px 30px 6px 12px;appearance:none;background-color:var(--bg);background:linear-gradient(45deg,transparent 50%,var(--soft) 50%) calc(100% - 17px) 19px/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,var(--soft) 50%) calc(100% - 11px) 19px/6px 6px no-repeat var(--bg)}
 /* 용어집: 배울 용어 · 아는 용어 */
 .two{display:grid;grid-template-columns:1fr 1fr;max-width:420px;margin:14px 0 4px;padding:3px;background:var(--tint);border-radius:8px}
 .two button{border:0;border-radius:6px;min-height:42px;color:var(--soft)}

@@ -1,6 +1,6 @@
 // 브리핑 계산: 날짜 말로 바꾸기 · 기사 번호 · 분야 순서 · 숨긴 주제 · 용어. 화면 없이 테스트할 수 있게 여기 모아요
 import { findWord, nowName, termName, termWords } from "../../scripts/terms.mjs";
-import type { Briefing, Item, Seen, Term } from "./types";
+import type { Briefing, Item, Term, TermData } from "./types";
 
 export { termName };
 
@@ -58,7 +58,7 @@ export const fullTitle = (t: Item) => {
 };
 
 /** 용어집: 같은 이름은 최신 것 하나만 (list는 최신이 먼저) */
-export function glossary(list: (Item & { date: string; seen?: Seen[] })[]): Term[] {
+export function glossary(list: TermData[]): Term[] {
   const m = new Map<string, Term>();
   for (const t of list) {
     const name = termName(t.title);
@@ -74,6 +74,35 @@ export const fieldsOf = (list: Term[]) => {
   const at = (c: string) => (FIELDS.includes(c) ? FIELDS.indexOf(c) : FIELDS.length - 1.5);
   return [...new Set(list.flatMap((t) => t.fields || []))].sort((x, y) => at(x) - at(y));
 };
+
+/** 용어집 정렬. 맨 앞이 처음 보이는 순서 */
+export const SORTS = [["many", "많이 나온 순"], ["few", "적게 나온 순"], ["recent", "최근에 나온 순"], ["new", "새로 추가된 순"], ["rise", "요즘 급상승 순"], ["abc", "가나다·ABC순"]] as const;
+export type Sort = (typeof SORTS)[number][0];
+export const sortOf = (s: unknown): Sort => SORTS.find(([k]) => k === s)?.[0] || "many";
+
+/** 최근 며칠 동안 나온 기사 수 (마지막 브리핑 날부터 세요). span이 0이면 전체 */
+export function countIn(t: TermData, span: number, today: string): number {
+  if (!span) return t.n || 0;
+  const d = parse(today);
+  d.setDate(d.getDate() - span);
+  const from = dayOf(d);
+  return Object.entries(t.on || {}).reduce((s, [date, n]) => (date > from ? s + n : s), 0);
+}
+
+/** 정렬: 같으면 가나다순. 기사에 안 나온 용어(설명에만 나온 말)는 나온 횟수로 볼 때 늘 뒤로 */
+export function sortTerms(list: Term[], sort: Sort, count: (t: Term) => number): Term[] {
+  const abc = (a: Term, b: Term) => a.name.localeCompare(b.name, "ko");
+  const late = (a = "", b = "") => (a < b ? 1 : a > b ? -1 : 0);
+  const by: Record<Sort, (a: Term, b: Term) => number> = {
+    many: (a, b) => count(b) - count(a),
+    few: (a, b) => (count(a) || Infinity) === (count(b) || Infinity) ? 0 : (count(a) || Infinity) - (count(b) || Infinity),
+    recent: (a, b) => late(a.seen?.[0]?.date, b.seen?.[0]?.date),
+    new: (a, b) => late(a.since, b.since),
+    rise: (a, b) => (b.rise || 0) - (a.rise || 0),
+    abc
+  };
+  return [...list].sort((a, b) => by[sort](a, b) || abc(a, b));
+}
 
 export type Key = [word: string, term: Term];
 /** 본문에서 찾을 말. 긴 말이 먼저 */

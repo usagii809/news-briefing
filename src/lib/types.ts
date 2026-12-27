@@ -39,4 +39,20 @@ export interface NewsIndex { days: DayRef[]; months: { m: string; v: string }[];
 export interface Saved { date: string; item: Item; at: string }
 /** 용어가 나온 기사 (최신이 먼저, 배포할 때 찾아둬요) */
 export interface Seen { date: string; title: string }
-export interface Term extends Item { date: string; name: string; seen?: Seen[] }
+/** 용어집 묶음(terms.json)의 용어 하나. 숫자는 배포할 때 세어둬요 (scripts/news.mjs) */
+export interface TermData extends Item {
+  date: string;
+  /** 최신 3건 */
+  seen?: Seen[];
+  /** 나온 기사 수 */
+  n?: number;
+  /** 최근 100일의 날짜별 기사 수 */
+  on?: Record<string, number>;
+  /** 용어집에 처음 들어온 날 */
+  since?: string;
+  /** 최근 7일과 그 앞 7일의 비중 차이 */
+  rise?: number;
+  /** 나온 뉴스 전부가 든 파일 (3건이 넘을 때만) */
+  all?: string;
+}
+export interface Term extends TermData { name: string }

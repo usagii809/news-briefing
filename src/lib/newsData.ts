@@ -1,11 +1,11 @@
 // 뉴스 받아오기. 목록(index.json)은 열 때마다 새로, 하루치 · 한 달치는 볼 때만 받아요
 import { useSyncExternalStore } from "react";
-import type { Briefing, Item, NewsIndex, Seen } from "./types";
+import type { Briefing, NewsIndex, Seen, TermData } from "./types";
 
 export interface NewsState {
   index: NewsIndex | null;
   days: ReadonlyMap<string, Briefing>;
-  terms: (Item & { date: string; seen?: Seen[] })[];
+  terms: TermData[];
   /** 마지막으로 목록을 받으려다 실패했어요 (저장해 둔 목록으로 보여주는 중) */
   stale: boolean;
   /** 이 날짜는 받지 못했어요 */
@@ -57,6 +57,9 @@ async function loadTerms() {
   termsV = v;
   try { set({ terms: await get(`terms.json?v=${v}`) }); } catch { termsV = ""; }
 }
+
+/** 그 용어가 나온 뉴스 전부 (최신이 먼저) */
+export const loadSeen = (t: TermData): Promise<Seen[]> => (t.all ? get<Seen[]>(t.all) : Promise.resolve(t.seen || []));
 
 const asking = new Set<string>();
 /** 하루치 받기 (이미 최신이면 아무것도 안 해요) */
