@@ -14,7 +14,7 @@ const TERMS = 5;
 
 export function Today({ b, onPrefs, onTerms, onOpen }: { b: Briefing; onPrefs: () => void; onTerms: () => void; onOpen: (p: Pick, list: Pick[]) => void }) {
   const mine = useMine(), d = b.date;
-  const cats = useMemo(() => catsOf(b), [b]);
+  const cats = useMemo(() => catsOf(b, mine.order), [b, mine.order]);
   const every = news(b);
   const shown = useMemo(() => news(b).filter((i) => !hidden(i, mine.hide)), [b, mine.hide]);
   const sections = useMemo(() => {

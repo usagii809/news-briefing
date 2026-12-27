@@ -10,6 +10,7 @@ export interface Release {
 }
 
 export const CHANGELOG: Release[] = [
+  { version: "v1.3.46", date: "12/27", title: "분야 순서를 내 마음대로", items: [{ tag: "신규", text: "설정에서 오른쪽 손잡이를 끌어 분야 순서를 바꿀 수 있어요. 브리핑과 용어집에 같이 바뀌어요" }] },
   { version: "v1.3.45", date: "12/27", title: "용어집을 더 깔끔하게", items: [{ tag: "변경", text: "‘알아요’와 ‘나온 기사’를 한 줄에 두고, 정렬과 기간을 작은 글자로 줄였어요" }] },
   {
     version: "v1.3.44",

@@ -142,7 +142,7 @@ export default function App() {
   const isArt = (p: Pick) => !!art && p.date === art.date && kid(p.date, p.item) === art.id;
   const artDay = art ? n.days.get(art.date) : undefined;
   const seq: Pick[] = !art ? [] : queue.some(isArt) ? queue
-    : inOrder(news(artDay).filter((i) => !hidden(i, mine.hide) || isArt({ date: art.date, item: i })), catsOf(artDay)).map((item) => ({ date: art.date, item }));
+    : inOrder(news(artDay).filter((i) => !hidden(i, mine.hide) || isArt({ date: art.date, item: i })), catsOf(artDay, mine.order)).map((item) => ({ date: art.date, item }));
   const pos = seq.findIndex(isArt), one: Pick | undefined = art ? seq[pos] || mine.saved[art.id] : undefined;
   const waiting = !!art && !one && !n.lost.has(art.date) && !n.stale && (!n.index || (!artDay && days.some((d) => d.date === art.date)));
   return (

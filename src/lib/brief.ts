@@ -5,6 +5,17 @@ import type { Briefing, Item, Term, TermData } from "./types";
 export { termName };
 
 export const ORDER = ["AI", "경제", "정치·사회", "국제", "과학·기술", "생활·건강", "일반", "보안"];
+/** 설정에서 옮길 수 있는 분야. "일반"은 정한 분야에 안 맞는 뉴스 자리라 빼요 */
+export const MOVABLE = ORDER.filter((c) => c !== "일반");
+/** 옮긴 순서(mine)를 전체 순서로. 안 옮겼으면 처음 순서, 나중에 생긴 분야는 처음 순서의 바로 앞 분야 뒤에 끼워요 */
+export function orderOf(mine: string[]): string[] {
+  const out = MOVABLE.filter((c) => mine.includes(c)).sort((x, y) => mine.indexOf(x) - mine.indexOf(y));
+  if (!out.length) return ORDER;
+  MOVABLE.forEach((c, k) => { if (!out.includes(c)) out.splice(k ? out.indexOf(MOVABLE[k - 1]) + 1 : 0, 0, c); });
+  return [...out, "일반"];
+}
+/** k번째를 to번째로 */
+export const moved = (list: string[], k: number, to: number) => { const out = [...list]; out.splice(to, 0, ...out.splice(k, 1)); return out; };
 const HEAD: Record<string, string> = { AI: "AI 소식", 일반: "일반 뉴스", 보안: "보안 소식" };
 export const headOf = (cat: string) => HEAD[cat] || cat;
 
@@ -34,9 +45,13 @@ export const hidden = (i: Item, words: string[]) => {
 export const matches = (i: Item, word: string) => [i.title, i.brief, i.body, i.why, i.source].join(" ").toLowerCase().includes(word);
 export const briefOf = (i: Item) => i.brief || (i.body.match(/^.*?[.](?=\s|$)/) || [i.body])[0];
 
-const rank = (c: string) => (ORDER.includes(c) ? ORDER.indexOf(c) : ORDER.length - 1.5);
+/** 순서에 없는 분야는 "일반" 바로 뒤 */
+const byOrder = (order: string[]) => {
+  const at = (c: string) => (order.includes(c) ? order.indexOf(c) : order.indexOf("일반") + 0.5);
+  return (x: string, y: string) => at(x) - at(y);
+};
 /** 그날 있는 분야, 정한 순서대로 */
-export const catsOf = (b?: Briefing) => [...new Set(news(b).map((i) => i.cat))].sort((x, y) => rank(x) - rank(y));
+export const catsOf = (b?: Briefing, mine: string[] = []) => [...new Set(news(b).map((i) => i.cat))].sort(byOrder(orderOf(mine)));
 
 /** 꼭 볼 소식: 번호가 있는 것. 하나도 없으면 분야마다 맨 앞 하나씩 다섯까지 */
 export function topOf(items: Item[], cats: string[]) {
@@ -67,13 +82,9 @@ export function glossary(list: TermData[]): Term[] {
   return [...m.values()].sort((a, b) => a.name.localeCompare(b.name, "ko"));
 }
 
-/** 비트코인은 뉴스에선 경제 안에 있지만 용어집에선 따로 봐요 */
-const FIELDS = ORDER.flatMap((c) => (c === "경제" ? [c, "비트코인"] : [c]));
-/** 용어가 하나라도 있는 분야, 브리핑과 같은 순서로. 새 분야가 생기면 저절로 들어가요 */
-export const fieldsOf = (list: Term[]) => {
-  const at = (c: string) => (FIELDS.includes(c) ? FIELDS.indexOf(c) : FIELDS.length - 1.5);
-  return [...new Set(list.flatMap((t) => t.fields || []))].sort((x, y) => at(x) - at(y));
-};
+/** 용어가 하나라도 있는 분야, 브리핑과 같은 순서로. 새 분야가 생기면 저절로 들어가요. 비트코인은 뉴스에선 경제 안에 있지만 여기선 경제 다음에 따로 봐요 */
+export const fieldsOf = (list: Term[], mine: string[] = []) =>
+  [...new Set(list.flatMap((t) => t.fields || []))].sort(byOrder(orderOf(mine).flatMap((c) => (c === "경제" ? [c, "비트코인"] : [c]))));
 
 /** 용어집 정렬. 맨 앞이 처음 보이는 순서 */
 export const SORTS = [["many", "많이 나온 순"], ["few", "적게 나온 순"], ["recent", "최근에 나온 순"], ["new", "새로 추가된 순"], ["rise", "요즘 급상승 순"], ["abc", "가나다·ABC순"]] as const;

@@ -188,6 +188,16 @@ body:has(.art){padding-bottom:env(safe-area-inset-bottom,0)}
 .row b{display:block;color:var(--acc)}
 .set{border-top:1px solid var(--line);padding:22px 0;max-width:720px}.set h2{margin:0 0 4px;font-size:19px}.set .chips,.set form{margin-top:12px}
 .set form{display:flex;gap:8px}.set form button{flex:none}
+/* 분야 순서: 오른쪽 손잡이만 잡혀서, 나머지를 밀면 화면이 그대로 내려가요 */
+.ord{list-style:none;margin:12px 0 0;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.ord li{display:flex;align-items:center;justify-content:space-between;height:48px;padding-left:16px;position:relative;background:var(--bg);user-select:none;-webkit-user-select:none}
+.ord li+li{box-shadow:0 -1px var(--line)}
+.ord.held li{transition:transform .15s}
+.ord.held .up{transition:none;z-index:1;background:var(--tint);box-shadow:0 2px 12px #0003;font-weight:700}
+.ord button{width:56px;height:48px;padding:0;border:0;display:grid;place-items:center;touch-action:none;-webkit-touch-callout:none;cursor:grab}
+.ord button:focus-visible{outline-offset:-3px}
+.ord.held button{cursor:grabbing}
+.ord button::before{content:'';width:18px;height:12px;border:solid var(--soft);border-width:2px 0;background:linear-gradient(var(--soft),var(--soft)) center/100% 2px no-repeat}
 .rel{margin-bottom:16px}.rel ul{margin:4px 0 0;padding-left:20px}
 dialog{border:0;border-radius:8px;background:var(--bg);color:var(--ink);padding:22px;width:min(520px,calc(100vw - 32px));max-height:80vh;overflow:auto}
 dialog::backdrop{background:#0009}

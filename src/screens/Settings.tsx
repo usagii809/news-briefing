@@ -4,6 +4,7 @@ import { CHANGELOG } from "../lib/changelog";
 import { setSize, showWord, useMine } from "../lib/store";
 import { APP_VERSION } from "../lib/version";
 import { HideForm } from "../ui/hide";
+import { OrderList } from "../ui/order";
 import { openSheet, toast } from "../ui/overlay";
 
 const SIZES: [string, number][] = [["작게", 15], ["보통", 16], ["크게", 19]];
@@ -25,6 +26,7 @@ export function Settings({ newer, onUpdate }: { newer: string | null; onUpdate: 
   return (
     <div className="first">
       <h2>설정</h2>
+      <OrderList />
       <section className="set">
         <h2>숨긴 주제</h2>
         <p className="note">이 기기에서만 숨겨요. 원래 브리핑에는 그대로 남아 있어 언제든 되돌릴 수 있어요.</p>

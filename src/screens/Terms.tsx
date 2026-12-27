@@ -15,7 +15,7 @@ export function Terms({ list, today, at, onAt }: { list: Term[]; today: string; 
   const mine = useMine(), w = at.q.trim().toLowerCase();
   const isKnown = (t: Term) => mine.known.includes(t.name);
   const side = list.filter((t) => isKnown(t) === at.known), knownN = list.filter(isKnown).length;
-  const fields = useMemo(() => fieldsOf(list), [list]);
+  const fields = useMemo(() => fieldsOf(list, mine.order), [list, mine.order]);
   // 분야를 바꾸면 그 목록의 처음부터 (내려가 있을 때만 올려요)
   const top = useRef<HTMLDivElement>(null);
   const pick = (field: string) => {

@@ -48,7 +48,7 @@
 | `scripts/terms.mjs` | 용어 이름 · 본문에서 용어를 찾는 규칙 (앱과 `news.mjs`가 같이 써요) |
 | `src/lib/brief.ts` | 날짜 · 기사 번호 · 분야 순서 · 꼭 볼 소식 · 숨긴 주제 · 용어 줄긋기. 테스트 있음 |
 | `src/lib/newsData.ts` | 뉴스 받아오기 (목록은 열 때마다, 하루치 · 한 달치는 볼 때만) |
-| `src/lib/store.ts` | 이 기기 기록: 읽음 · 스크랩 · 숨긴 주제 · 아는 용어 · 글자 크기. 테스트 있음 |
+| `src/lib/store.ts` | 이 기기 기록: 읽음 · 스크랩 · 숨긴 주제 · 분야 순서 · 아는 용어 · 글자 크기. 테스트 있음 |
 | `src/lib/rail.ts` | 오른쪽 끝 표시의 자리 계산. 테스트 있음 |
 | `src/lib/version.ts` · `changelog.ts` | 새 버전 확인 · 앱 안 업데이트 내역 (쓰는 사람 말로) |
 | `src/screens/` | 브리핑(Today) · 지난 뉴스(Archive) · 스크랩(Saved) · 기사(Article) · 용어집(Terms) · 설정(Settings) |

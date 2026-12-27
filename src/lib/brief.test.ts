@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { catsOf, countIn, fieldsOf, fullTitle, glossary, hidden, inOrder, kid, label, linkTerms, sortTerms, termKeys, topOf, trailTo } from "./brief";
+import { MOVABLE, ORDER, catsOf, countIn, fieldsOf, fullTitle, glossary, hidden, inOrder, kid, label, linkTerms, moved, orderOf, sortTerms, termKeys, topOf, trailTo } from "./brief";
 import type { Item } from "./types";
 
 const item = (title: string, more: Partial<Item> = {}): Item => ({ cat: "AI", title, body: "본문", ...more });
@@ -22,6 +22,16 @@ describe("브리핑 계산", () => {
   });
   it("분야는 정한 순서대로, 모르는 분야는 보안 앞에", () => {
     expect(catsOf(brief([item("1", { cat: "보안" }), item("2", { cat: "문화" }), item("3"), item("4", { cat: "용어" })]))).toEqual(["AI", "문화", "보안"]);
+  });
+  it("설정에서 옮긴 분야 순서를 따라요", () => {
+    const b = brief([item("1"), item("2", { cat: "보안" }), item("3", { cat: "경제" }), item("4", { cat: "문화" })]);
+    expect(catsOf(b, moved(MOVABLE, MOVABLE.indexOf("보안"), 0))).toEqual(["보안", "AI", "경제", "문화"]);
+    expect(moved(["가", "나", "다"], 0, 2)).toEqual(["나", "다", "가"]);
+  });
+  it("안 옮겼으면 처음 순서, 저장된 순서에 없는 분야도 안 빠져요", () => {
+    expect(orderOf([])).toEqual(ORDER);
+    expect(orderOf(["없는 분야"])).toEqual(ORDER);
+    expect(orderOf(["보안", "AI", "보안"])).toEqual(["보안", "AI", "경제", "정치·사회", "국제", "과학·기술", "생활·건강", "일반"]);
   });
   it("꼭 볼 소식은 번호 순서, 없으면 분야마다 하나", () => {
     const a = item("a", { top: 2 }), b = item("b", { top: 1 }), c = item("c"), d = item("d", { cat: "경제" });
@@ -90,6 +100,7 @@ describe("용어", () => {
   it("용어집 분야는 브리핑 순서대로, 비트코인은 경제 다음, 새 분야도 저절로", () => {
     const f = (...fields: string[]) => ({ ...t(fields.join()), fields });
     expect(fieldsOf(glossary([f("보안", "비트코인"), f("문화"), f("경제"), f("AI")]))).toEqual(["AI", "경제", "비트코인", "문화", "보안"]);
+    expect(fieldsOf(glossary([f("보안", "비트코인"), f("경제"), f("AI")]), ["경제", "보안", "AI"])).toEqual(["경제", "비트코인", "보안", "AI"]);
   });
 });
 

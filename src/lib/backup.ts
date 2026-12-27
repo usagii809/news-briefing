@@ -7,7 +7,7 @@ export async function downloadBackup(): Promise<number | null> {
   if (!(await loadAll())) return null;
   const briefings = [...getNews().days.values()].sort((a, b) => (a.date < b.date ? 1 : -1));
   const m = getMine();
-  const text = JSON.stringify({ version: 3, briefings, saved: Object.values(m.saved), read: m.read, hide: m.hide, known: m.known, size: m.size }, null, 1);
+  const text = JSON.stringify({ version: 3, briefings, saved: Object.values(m.saved), read: m.read, hide: m.hide, order: m.order, known: m.known, size: m.size }, null, 1);
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
   a.download = `news-backup-${dayOf(new Date())}.json`;

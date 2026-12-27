@@ -1,7 +1,7 @@
 // 이 기기에만 남는 기록: 읽음 · 스크랩 · 설정 (localStorage). 로그인이 없어서 서버로는 아무것도 안 보내요
 import { useSyncExternalStore } from "react";
 import { nowName } from "../../scripts/terms.mjs";
-import { kid, sortOf, type Sort } from "./brief";
+import { MOVABLE, kid, sortOf, type Sort } from "./brief";
 import type { Item, Saved } from "./types";
 
 export interface Mine {
@@ -12,6 +12,8 @@ export interface Mine {
   hide: string[];
   /** 브리핑에서 접어둔 분야 (용어는 "용어") */
   folded: string[];
+  /** 설정에서 옮긴 분야 순서. 처음 순서 그대로면 비어 있어요 */
+  order: string[];
   /** 아는 용어 이름들 */
   known: string[];
   /** 용어집 정렬 */
@@ -33,6 +35,7 @@ export function clean(raw: string | null): Mine {
     saved: Object.fromEntries(obj(v?.saved).filter(([, s]) => (s as Saved)?.item?.title && (s as Saved).date)),
     hide: words(v?.hide),
     folded: words(v?.folded),
+    order: words(v?.order),
     known: [...new Set(words(v?.known).map((w): string => nowName(w)))],
     sort: sortOf(v?.sort),
     size: Number(v?.size) || 16
@@ -81,6 +84,7 @@ export function toggleSaved(date: string, item: Item): { on: boolean; ok: boolea
 export const hideWord = (w: string) => change((m) => ({ ...m, hide: m.hide.includes(w) ? m.hide : [...m.hide, w] }));
 export const showWord = (w: string) => change((m) => ({ ...m, hide: m.hide.filter((x) => x !== w) }));
 export const toggleFold = (cat: string) => change((m) => ({ ...m, folded: m.folded.includes(cat) ? m.folded.filter((c) => c !== cat) : [...m.folded, cat] }));
+export const setOrder = (order: string[]) => change((m) => ({ ...m, order: order.join() === MOVABLE.join() ? [] : order }));
 export const toggleKnown = (name: string) => change((m) => ({ ...m, known: m.known.includes(name) ? m.known.filter((x) => x !== name) : [...m.known, name] }));
 export const setSort = (sort: Sort) => change((m) => ({ ...m, sort }));
 export const setSize = (size: number) => change((m) => ({ ...m, size }));
