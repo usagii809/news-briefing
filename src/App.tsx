@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { DAY, catsOf, dayOf, glossary, hidden, inOrder, kid, label, news, p2, termKeys } from "./lib/brief";
 import { loadDay, retry, useNews } from "./lib/newsData";
 import { isRead, useMine } from "./lib/store";
@@ -79,7 +79,14 @@ export default function App() {
   const first = useRef(true);
   useEffect(() => { if (first.current) { first.current = !day; return; } if (!art) scrollTo(0, 0); }, [view, day?.date]);
 
-  const show = useCallback((v: View) => { setAt({ view: v, cur: null, art: null }); setHash(v); scrollTo(0, 0); }, []);
+  // 다른 메뉴에 다녀와도 보던 날 그대로. 브리핑에서 브리핑을 한 번 더 누르면 오늘로
+  const show = (v: View) => {
+    const keep = v === "today" && view === "today" ? null : cur;
+    if (cur && !keep) opened.clear();
+    setAt({ view: v, cur: keep, art: null });
+    setHash((v === "today" && keep) || v);
+    scrollTo(0, 0);
+  };
   const go = (d: string) => { opened.clear(); setAt({ view: "today", cur: d === days[0]?.date ? null : d, art: null }); setHash(d); };
 
   // 기사 열기: 뒤로 가기로 돌아올 수 있게 주소를 하나 쌓고, 보던 자리를 적어둬요

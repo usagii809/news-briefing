@@ -11,6 +11,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.3.49",
+    date: "12/27",
+    title: "보던 날짜 그대로",
+    items: [
+      { tag: "변경", text: "다른 메뉴에 다녀와도 브리핑에서 보던 날짜가 그대로예요" },
+      { tag: "신규", text: "브리핑을 한 번 더 누르면 오늘로 돌아가요" }
+    ]
+  },
+  {
     version: "v1.3.48",
     date: "12/27",
     title: "창 닫기 버튼을 위에",
