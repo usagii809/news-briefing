@@ -11,6 +11,12 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.3.50",
+    date: "12/27",
+    title: "분야 순서 초기화",
+    items: [{ tag: "변경", text: "분야 순서의 \"처음 순서로\" 버튼 이름을 \"초기화\"로 바꿨어요" }]
+  },
+  {
     version: "v1.3.49",
     date: "12/27",
     title: "보던 날짜 그대로",

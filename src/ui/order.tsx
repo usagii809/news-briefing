@@ -61,7 +61,7 @@ export function OrderList() {
           </li>
         ))}
       </ol>
-      {mine.order.length > 0 && <div className="chips"><button onClick={() => save(MOVABLE)}>처음 순서로</button></div>}
+      {mine.order.length > 0 && <div className="chips"><button onClick={() => save(MOVABLE)}>초기화</button></div>}
     </section>
   );
 }
