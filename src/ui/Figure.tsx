@@ -1,0 +1,172 @@
+// 기사 속 그림. 뉴스 파일의 figs를 앱 색과 글꼴로 그려요. 형식은 docs/figures.md
+import { useId, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { barScale, digits, gap, show, ticks } from "../lib/fig";
+import type { Fig, Step } from "../lib/types";
+
+type Of<T extends Fig["type"]> = Extract<Fig, { type: T }>;
+const css = (o: Record<string, string | number>) => o as CSSProperties;
+
+export function Figure({ fig: f }: { fig: Fig }) {
+  const id = useId(), body = draw(f);
+  // 나중에 새 그림이 생겨도 예전 앱이 깨지지 않게, 모르는 그림은 건너뛰어요
+  if (!body) return null;
+  return (
+    <figure className="fig" aria-labelledby={id}>
+      <b className="ft" id={id}>{f.title}</b>
+      {f.note && <small className="fn">{f.note}</small>}
+      {body}
+      <figcaption>자료: {f.source}</figcaption>
+    </figure>
+  );
+}
+
+function draw(f: Fig): ReactNode {
+  switch (f.type) {
+    case "bars": return <Bars f={f} />;
+    case "cols": return <Cols f={f} />;
+    case "line": return <Line f={f} />;
+    case "share": return <Share f={f} />;
+    case "change": return <Change f={f} />;
+    case "timeline": return <ol className="f-time">{f.rows.map((r) => <li key={r.when + r.what} className={STATE[r.state]}><b>{r.when}{r.state !== "지남" && <em>{r.state}</em>}</b><span>{r.what}</span></li>)}</ol>;
+    case "flow": return <Flow f={f} />;
+    case "route": return <Route f={f} />;
+    case "table": return (
+      <table className="f-table">
+        <thead><tr><td />{f.cols.map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
+        <tbody>{f.rows.map((r) => <tr key={r.name}><th scope="row">{r.name}</th>{r.cells.map((c, k) => <td key={k}>{c}</td>)}</tr>)}</tbody>
+      </table>
+    );
+    default: return null;
+  }
+}
+const STATE = { 지남: "was", 지금: "now", 예정: "will", 운행: "was", 공사: "now", 계획: "will" };
+
+const Legend = ({ list }: { list: [cls: string, name: string][] }) => <div className="f-key" aria-hidden="true">{list.map(([c, n]) => <span key={c}><i className={c} />{n}</span>)}</div>;
+/** 오르내림이 섞여 있을 때만 색을 나눠요 */
+const mixed = (rows: { value: number }[]) => rows.some((r) => r.value < 0) && rows.some((r) => r.value > 0);
+
+function Bars({ f }: { f: Of<"bars"> }) {
+  // 0~100% 사이의 비율이면 막대 바탕이 100%예요 (96%가 꽉 찬 것처럼 보이지 않게)
+  const whole = f.unit === "%" && !f.sign && f.rows.every((r) => r.value >= 0 && r.value <= 100) && f.rows.some((r) => r.value > 50);
+  const { zero, box, at } = barScale(f.rows, [...(f.base ? [f.base.value] : []), ...(whole ? [100] : [])]), two = mixed(f.rows);
+  const d = digits([...f.rows, ...(f.base ? [f.base] : [])].map((r) => r.value)), line = f.base && at(f.base.value);
+  return (
+    <>
+      {f.base && <div className="f-key"><span><i className="dash" />{f.base.name} {show(f.base.value, f.unit, d, f.sign)}</span></div>}
+      <ul className={f.rows.length > 8 ? "f-bars many" : "f-bars"}>
+        {f.rows.map((r) => {
+          const b = box(r.value);
+          return (
+            <li key={r.name}>
+              <span>{r.name}</span><b>{show(r.value, f.unit, d, f.sign)}</b>
+              <div aria-hidden="true" className={whole ? "track" : ""}>
+                {r.value !== 0 && <i className={r.value < 0 ? "neg" : two ? "pos up" : "pos"} style={css({ left: `${b.from}%`, width: `${b.size}%` })} />}
+                {zero > 0 && <u style={css({ left: `${zero}%` })} />}
+                {line !== undefined && <s style={css({ left: `${line}%` })} />}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}
+
+function Cols({ f }: { f: Of<"cols"> }) {
+  const { zero, box } = barScale(f.rows), two = mixed(f.rows), d = digits(f.rows.map((r) => r.value));
+  // 값 글자는 막대 끝 바깥에: 위 막대는 위, 아래 막대는 아래
+  return (
+    <ul className="f-cols" style={css({ "--n": f.rows.length })}>
+      {f.rows.map((r) => {
+        const b = box(r.value), neg = r.value < 0;
+        return (
+          <li key={r.name}>
+            <div className={`${zero > 0 ? "hasneg" : ""} ${zero < 100 ? "haspos" : ""}`}>
+              <p>
+                {r.value !== 0 && <i className={neg ? "neg" : two ? "pos up" : "pos"} style={css({ bottom: `${b.from}%`, height: `${b.size}%` })} />}
+                <u style={css({ bottom: `${zero}%` })} />
+                <b style={css(neg ? { top: `${100 - b.from}%` } : { bottom: `${b.from + b.size}%` })}>{show(r.value, f.unit, d, f.sign)}</b>
+              </p>
+            </div>
+            <span>{r.name}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function Line({ f }: { f: Of<"line"> }) {
+  const [on, setOn] = useState<number>();
+  const all = f.lines.flatMap((l) => l.values), t = ticks(all), lo = t[0], hi = t[t.length - 1], d = digits(all), end = f.x.length - 1;
+  const x = (k: number) => (k / end) * 100, y = (v: number) => 100 - ((v - lo) / (hi - lo)) * 100, k = on ?? end;
+  const move = (e: PointerEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    setOn(Math.max(0, Math.min(end, Math.round(((e.clientX - r.left) / r.width) * end))));
+  };
+  const say = f.lines.map((l) => `${l.name}: ${f.x[0]} ${show(l.values[0], f.unit, d)}, ${f.x[end]} ${show(l.values[end], f.unit, d)}, 가장 낮을 때 ${show(Math.min(...l.values), f.unit, d)}, 가장 높을 때 ${show(Math.max(...l.values), f.unit, d)}`).join(". ");
+  return (
+    <div className="f-line">
+      <div className="read"><small>{f.x[k]}</small>{f.lines.map((l, n) => <span key={l.name}>{f.lines.length > 1 && <i className={`c${n}`} />}{f.lines.length > 1 && l.name} <b>{show(l.values[k], f.unit, d)}</b></span>)}</div>
+      <div className="plot">
+        <div className="area" role="img" aria-label={say} onPointerDown={move} onPointerMove={move} onPointerLeave={() => setOn(undefined)} onPointerCancel={() => setOn(undefined)}>
+          {t.map((v) => <hr key={v} style={css({ top: `${y(v)}%` })} />)}
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            {f.lines.map((l, n) => <polyline key={l.name} className={`c${n}`} points={l.values.map((v, i) => `${x(i)},${y(v)}`).join(" ")} />)}
+          </svg>
+          {on !== undefined && <u style={css({ left: `${x(k)}%` })} />}
+          {f.lines.map((l, n) => <em key={l.name} className={`c${n}`} style={css({ left: `${x(k)}%`, top: `${y(l.values[k])}%` })} />)}
+        </div>
+        <div className="ty" aria-hidden="true">{t.map((v) => <span key={v} style={css({ top: `${y(v)}%` })}>{show(v, "", digits(t))}</span>)}</div>
+      </div>
+      <div className="tx" aria-hidden="true"><span>{f.x[0]}</span><span>{f.x[end]}</span></div>
+    </div>
+  );
+}
+
+function Share({ f }: { f: Of<"share"> }) {
+  const sum = f.rows.reduce((s, r) => s + r.value, 0), d = digits(f.rows.map((r) => r.value));
+  return (
+    <div className="f-share">
+      <div className="parts" aria-hidden="true">{f.rows.map((r, n) => r.value > 0 && <i key={r.name} className={`c${n}`} style={css({ flexGrow: r.value / sum })} />)}</div>
+      <ul>{f.rows.map((r, n) => <li key={r.name}><i className={`c${n}`} aria-hidden="true" /><span>{r.name}</span><b>{show(r.value, f.unit, d)}{f.unit !== "%" && <small>{((r.value / sum) * 100).toFixed(1)}%</small>}</b></li>)}</ul>
+    </div>
+  );
+}
+
+function Change({ f }: { f: Of<"change"> }) {
+  const g = gap(f.from.value, f.to.value, f.unit);
+  return (
+    <div className="f-change">
+      <p><small>{f.from.name}</small><b>{show(f.from.value, f.unit, digits([f.from.value]))}</b></p>
+      <i aria-hidden="true" />
+      <p><small>{f.to.name}</small><b>{show(f.to.value, f.unit, digits([f.to.value]))}</b></p>
+      <span>{g.diff ? `${show(g.diff, g.unit, digits([g.diff]), true)}${g.rate !== undefined ? ` (${show(g.rate, "%", 1, true)})` : ""}` : "변화 없음"}</span>
+    </div>
+  );
+}
+
+const Steps = ({ list }: { list: Step[] }) => <ol>{list.map((s) => <li key={s.title} className={s.now ? "now" : ""}><b>{s.title}</b>{s.sub && <span>{s.sub}</span>}</li>)}</ol>;
+function Flow({ f }: { f: Of<"flow"> }) {
+  return (
+    <div className="f-flow">
+      {f.steps && <Steps list={f.steps} />}
+      {f.cases && <div className={f.steps ? "cases then" : "cases"}>{f.cases.map((c) => <section key={c.when} aria-label={c.when}><b className="when">{c.when}</b><Steps list={c.steps} /></section>)}</div>}
+    </div>
+  );
+}
+
+function Route({ f }: { f: Of<"route"> }) {
+  const used = (["운행", "공사", "계획"] as const).filter((s) => f.stops.some((x) => x.state === s));
+  return (
+    <>
+      <Legend list={used.map((s) => [`stop ${STATE[s]}`, s === "운행" ? "운행 중" : s === "공사" ? "공사 중" : "계획"])} />
+      <ol className="f-route">{f.stops.map((s, n) => {
+        // 두 역 사이의 줄은 덜 된 쪽 상태를 따라요 (공사 중인 역까지 운행하는 것처럼 보이지 않게)
+        const next = f.stops[n + 1], rank = ["운행", "공사", "계획"];
+        const seg = next && STATE[rank[Math.max(rank.indexOf(s.state), rank.indexOf(next.state))] as "운행"];
+        return <li key={s.name} className={`${STATE[s.state]} ${seg ? `to-${seg}` : ""}`}><b>{s.name}</b>{s.sub && <span>{s.sub}</span>}<small className="sr">{s.state}</small></li>;
+      })}</ol>
+    </>
+  );
+}

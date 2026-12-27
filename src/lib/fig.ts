@@ -1,0 +1,31 @@
+// 그림 계산: 숫자 쓰기 · 막대 자리 · 눈금. 화면 없이 테스트할 수 있게 여기 모아요
+import type { Row } from "./types";
+
+const round = (n: number, d = 6) => Math.round(n * 10 ** d) / 10 ** d;
+/** 이 그림에서 쓸 소수 자리: 가장 자세한 값에 맞춰요 (0.1과 0.11이면 0.10과 0.11) */
+export const digits = (list: number[]) => Math.min(4, Math.max(0, ...list.map((v) => (String(round(v)).split(".")[1] || "").length)));
+/** 숫자 + 단위. %처럼 기호인 단위와 "억 원" 모두 숫자에 바로 붙여요. sign이면 오른 값에 + */
+export const show = (v: number, unit = "", d = 0, sign = false) =>
+  `${v < 0 ? "-" : sign && v > 0 ? "+" : ""}${Math.abs(v).toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d })}${unit}`;
+
+/** 막대 자리(%): 0은 늘 끼워요. 막대 길이가 값의 비율과 같아야 해서 */
+export function barScale(rows: Row[], extra: number[] = []) {
+  const all = [0, ...rows.map((r) => r.value), ...extra], lo = Math.min(...all), hi = Math.max(...all), span = hi - lo || 1;
+  const at = (v: number) => round(((v - lo) / span) * 100, 3);
+  return { zero: at(0), at, box: (v: number) => ({ from: Math.min(at(0), at(v)), size: round(Math.abs(at(v) - at(0)), 3) }) };
+}
+
+/** 선 그래프 눈금: 1 · 2 · 5로 끊어지는 숫자 3~5개. 추이를 보는 그림이라 0부터 시작하지 않아요 */
+export function ticks(values: number[]): number[] {
+  const lo = Math.min(...values), hi = Math.max(...values), span = hi - lo || Math.abs(hi) || 1;
+  const raw = span / 3, pow = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].find((m) => m * pow >= raw)! * pow;
+  const out: number[] = [];
+  for (let k = Math.floor(round(lo / step)); ; k++) { out.push(round(k * step)); if (k * step >= hi - step * 1e-6) break; }
+  return out.length > 1 ? out : [out[0], round(out[0] + step)];
+}
+
+/** 전후 비교의 차이. 처음 값이 0이거나 부호가 바뀌면 비율은 뜻이 없어서 빼요. %끼리는 %포인트 */
+export function gap(from: number, to: number, unit = "") {
+  const diff = round(to - from), rate = unit !== "%" && from > 0 && to >= 0 ? round((diff / from) * 100, 1) : undefined;
+  return { diff, unit: unit === "%" ? "%포인트" : unit, rate };
+}

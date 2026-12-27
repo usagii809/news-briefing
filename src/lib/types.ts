@@ -17,6 +17,8 @@ export interface Item {
   terms?: string[];
   /** 이어진 소식: 같은 사건을 다룬 다른 날 기사 (최신이 먼저, 배포할 때 찾아둬요) */
   rel?: Seen[];
+  /** 본문 사이에 넣는 그림 */
+  figs?: Fig[];
   /** 용어만: 영어를 읽는 법 */
   say?: string;
   /** 용어만: 한자 (한자어가 아닌 부분은 한글 그대로) */
@@ -28,6 +30,21 @@ export interface Item {
   /** 꼭 볼 소식 순서 (1부터) */
   top?: number;
 }
+
+export interface Row { name: string; value: number }
+export interface Step { title: string; sub?: string; now?: boolean }
+/** 기사 속 그림. after = 몇 번째 문단 뒤에 넣을지 (1부터). 모양 검사는 scripts/figs.mjs, 설명은 docs/figures.md */
+export type Fig = { title: string; note?: string; source: string; after: number } & (
+  | { type: "bars"; unit?: string; sign?: boolean; rows: Row[]; base?: Row }
+  | { type: "cols"; unit?: string; sign?: boolean; rows: Row[] }
+  | { type: "line"; unit?: string; x: string[]; lines: { name: string; values: number[] }[] }
+  | { type: "share"; unit?: string; rows: Row[] }
+  | { type: "change"; unit?: string; from: Row; to: Row }
+  | { type: "timeline"; rows: { when: string; what: string; state: "지남" | "지금" | "예정" }[] }
+  | { type: "flow"; steps?: Step[]; cases?: { when: string; steps: Step[] }[] }
+  | { type: "route"; stops: { name: string; sub?: string; state: "운행" | "공사" | "계획" }[] }
+  | { type: "table"; cols: string[]; rows: { name: string; cells: string[] }[] }
+);
 
 /** 하루치 브리핑 = news/날짜.json */
 export interface Briefing { date: string; headline: string; updatedAt: string; items: Item[] }

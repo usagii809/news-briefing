@@ -1,8 +1,10 @@
 // 기사 화면. 목록에서 누르면 이 기사만 보여줘요
-import { useContext, useEffect, useMemo, useRef } from "react";
+import { Fragment, useContext, useEffect, useMemo, useRef } from "react";
+import { parasOf } from "../../scripts/figs.mjs";
 import { DAY, briefOf, hidden, kid, label, linkTerms, type Key } from "../lib/brief";
 import { markRead, toggleSaved, useMine } from "../lib/store";
-import type { Item, Pick, Seen } from "../lib/types";
+import type { Fig, Item, Pick, Seen } from "../lib/types";
+import { Figure } from "../ui/Figure";
 import { askHide } from "../ui/hide";
 import { toast } from "../ui/overlay";
 import { OpenSeen, Text } from "../ui/term";
@@ -18,7 +20,7 @@ export function Article({ date, item: i, rel, keys, next, place, onNext, onBack 
   // 점선은 기사 하나에서 처음 나올 때만. 배경은 접혀 있어서 따로 세요
   const text = useMemo(() => {
     const used = new Set<string>(), link = (s = "", seen = used) => linkTerms(s, keys, seen, mine.known, i.terms);
-    return { lead: link(briefOf(i)), body: link(i.body), why: link(i.why), unv: link(i.unverified), bg: link(i.bg, new Set()) };
+    return { lead: link(briefOf(i)), body: partsOf(i).map((p) => ({ bits: link(p.text), figs: p.figs })), why: link(i.why), unv: link(i.unverified), bg: link(i.bg, new Set()) };
   }, [i, keys, mine.known]);
   const title = useRef<HTMLHeadingElement>(null);
   // 새 기사가 열리면 맨 위에서 시작하고, 읽음으로 적어요
@@ -42,7 +44,7 @@ export function Article({ date, item: i, rel, keys, next, place, onNext, onBack 
           <p className="lead"><Text bits={text.lead} /></p>
           {i.bg && <details key={id} className="bg"><summary>배경지식</summary><p><Text bits={text.bg} /></p></details>}
           <div className="full">
-            <p><Text bits={text.body} /></p>
+            {text.body.map((p, n) => <Fragment key={n}><p><Text bits={p.bits} /></p>{p.figs.map((f) => <Figure key={f.title} fig={f} />)}</Fragment>)}
             {i.why && <p className="why"><b>눈여겨볼 점</b><Text bits={text.why} /></p>}
             {i.unverified && <p className="unv"><b>확인되지 않은 점</b><Text bits={text.unv} /></p>}
             <div className="act">
@@ -59,6 +61,17 @@ export function Article({ date, item: i, rel, keys, next, place, onNext, onBack 
       </main>
     </>
   );
+}
+
+/** 그림이 들어갈 자리에서만 본문을 나눠요 */
+function partsOf(i: Item): { text: string; figs: Fig[] }[] {
+  const out: { text: string; figs: Fig[] }[] = [], paras = parasOf(i.body);
+  let from = 0;
+  paras.forEach((_, k) => {
+    const last = k === paras.length - 1, figs = (i.figs || []).filter((f) => f.after === k + 1 || (last && f.after > k + 1));
+    if (figs.length || last) { out.push({ text: paras.slice(from, k + 1).join("\n\n"), figs }); from = k + 1; }
+  });
+  return out;
 }
 
 const short = (date: string) => label(date).replace(/ \S+요일$/, "");

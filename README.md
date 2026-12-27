@@ -46,6 +46,7 @@
 |---|---|
 | `news/` | 브리핑 원본. 하루에 파일 하나 |
 | `scripts/news.mjs` | 뉴스 파일 검사 · 앱이 받을 묶음(목록 · 하루치 · 한 달치 · 용어) 만들기. 테스트는 `src/lib/news.test.ts` |
+| `scripts/figs.mjs` | 기사 속 그림(`figs`)의 모양 검사. 형식은 [docs/figures.md](docs/figures.md) |
 | `scripts/terms.mjs` | 용어 이름 · 본문에서 용어를 찾는 규칙 (앱과 `news.mjs`가 같이 써요) |
 | `src/lib/brief.ts` | 날짜 · 기사 번호 · 분야 순서 · 꼭 볼 소식 · 숨긴 주제 · 용어 줄긋기. 테스트 있음 |
 | `src/lib/newsData.ts` | 뉴스 받아오기 (목록은 열 때마다, 하루치 · 한 달치는 볼 때만) |
@@ -54,6 +55,7 @@
 | `index.html` · `src/lib/splash.ts` | 로딩 화면의 모양 · 켜고 끄기 |
 | `src/lib/version.ts` · `changelog.ts` | 새 버전 확인 · 업데이트 · 앱 안 업데이트 내역 (쓰는 사람 말로) |
 | `src/screens/` | 브리핑(Today) · 지난 뉴스(Archive) · 스크랩(Saved) · 기사(Article) · 용어집(Terms) · 설정(Settings) |
+| `src/lib/fig.ts` · `src/ui/Figure.tsx` | 기사 속 그림의 계산 · 그리기. 계산은 테스트 있음 |
 | `src/ui/` | 목록의 기사 한 줄 · 용어 · 옆 목록 · 오른쪽 점 · 맨 위로 버튼 · 창과 알림 |
 | `docs/CHANGELOG.md` · `docs/decisions.md` | 버전별 내역 · 정한 규칙과 이유 |
 | `.github/check-layout.mjs` | 배포 전 파일 위치 확인 |

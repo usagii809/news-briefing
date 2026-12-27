@@ -3,6 +3,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { badFigs } from "./figs.mjs";
 import { findWord, nowName, termName, termWords } from "./terms.mjs";
 
 export const CATS = ["AI", "경제", "정치·사회", "국제", "과학·기술", "생활·건강", "보안", "용어"];
@@ -41,6 +42,7 @@ export function validate(b, date) {
     if (i.fields !== undefined && !(Array.isArray(i.fields) && i.fields.length && i.fields.every((f) => FIELDS.includes(f)))) bad.push(`${at}: 모르는 용어집 분야예요: ${i.fields}`);
     if (i.hanja !== undefined && !(i.cat === "용어" && str(i.hanja) && /\p{Script=Han}/u.test(i.hanja))) bad.push(`${at}: hanja는 용어에만, 한자가 든 글자로 써요`);
     if (i.top !== undefined && !(Number.isInteger(i.top) && i.top > 0)) bad.push(`${at}: top은 1부터 시작하는 숫자예요`);
+    bad.push(...badFigs(i).map((m) => `${at}: ${m}`));
     for (const k of ["brief", "why", "source", "unverified", "bg", "say"]) if (i[k] !== undefined && !str(i[k])) bad.push(`${at}: ${k}는 글자여야 해요`);
   });
   if (!b.items.some((i) => i?.cat !== "용어")) bad.push("뉴스가 한 건도 없어요");

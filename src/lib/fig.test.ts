@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import { badFigs } from "../../scripts/figs.mjs";
+import { barScale, digits, gap, show, ticks } from "./fig";
+
+describe("그림 계산", () => {
+  it("소수 자리를 맞추고 부호를 붙여요", () => {
+    expect(digits([-0.1, -0.11])).toBe(2);
+    expect(show(-0.1, "%", 2)).toBe("-0.10%");
+    expect(show(0.12, "%", 2, true)).toBe("+0.12%");
+    expect(show(0, "%", 2, true)).toBe("0.00%");
+    expect(show(5246.43, "", 2)).toBe("5,246.43");
+  });
+  it("막대 길이는 값에 비례하고, 0에서 시작해요", () => {
+    const s = barScale([{ name: "가", value: -75 }, { name: "나", value: 25 }]);
+    expect(s.zero).toBe(75);
+    expect(s.box(-75)).toEqual({ from: 0, size: 75 });
+    expect(s.box(25)).toEqual({ from: 75, size: 25 });
+    expect(barScale([{ name: "가", value: 96 }, { name: "나", value: 48 }]).box(48)).toEqual({ from: 0, size: 50 });
+  });
+  it("눈금은 값을 모두 감싸고 3~5개예요", () => {
+    for (const list of [[1432.1, 1478.9], [0.5, 3.75], [5246, 4010], [-0.3, 0.2], [7, 7]]) {
+      const t = ticks(list);
+      expect(t[0]).toBeLessThanOrEqual(Math.min(...list));
+      expect(t[t.length - 1]).toBeGreaterThanOrEqual(Math.max(...list));
+      expect(t.length).toBeGreaterThanOrEqual(2);
+      expect(t.length).toBeLessThanOrEqual(5);
+    }
+  });
+  it("전후 차이: %끼리는 %포인트, 뜻 없는 비율은 빼요", () => {
+    expect(gap(38, 28.1, "억 원")).toEqual({ diff: -9.9, unit: "억 원", rate: -26.1 });
+    expect(gap(2.5, 2.75, "%")).toEqual({ diff: 0.25, unit: "%포인트", rate: undefined });
+    expect(gap(-5, 10, "조 원").rate).toBeUndefined();
+  });
+});
+
+describe("그림 검사", () => {
+  const item = (fig: object) => ({ cat: "경제", title: "가", body: "하나\n\n둘", figs: [{ title: "제목", source: "자료", after: 1, ...fig }] });
+  const rows = [{ name: "가", value: 60 }, { name: "나", value: 40 }];
+  it("아홉 가지 모두 받아요", () => {
+    const good = [
+      { type: "bars", rows, base: { name: "평균", value: 50 } }, { type: "cols", rows, unit: "%", sign: true }, { type: "share", unit: "%", rows },
+      { type: "line", x: ["1월", "2월", "3월"], lines: [{ name: "가", values: [1, 2, 3] }] }, { type: "change", from: rows[0], to: rows[1] },
+      { type: "timeline", rows: [{ when: "1일", what: "가", state: "지남" }, { when: "2일", what: "나", state: "예정" }] },
+      { type: "flow", steps: [{ title: "가", now: true }], cases: [{ when: "가", steps: [{ title: "나" }] }, { when: "나", steps: [{ title: "다" }] }] },
+      { type: "route", stops: [{ name: "가", state: "운행" }, { name: "나", state: "계획" }] }, { type: "table", cols: ["가", "나"], rows: [{ name: "입장", cells: ["찬성", "반대"] }] }
+    ];
+    for (const f of good) expect(badFigs(item(f))).toEqual([]);
+  });
+  it("틀린 그림을 짚어줘요", () => {
+    const bad = [
+      { type: "pie", rows }, { type: "bars", rows, after: 3 }, { type: "bars", rows, source: "" }, { type: "bars", rows: [{ name: "가", value: "60" }, rows[1]] }, { type: "bars", rows, 메모: "x" },
+      { type: "share", unit: "%", rows: [rows[0], { name: "나", value: 20 }] }, { type: "line", x: ["1월", "2월", "3월"], lines: [{ name: "가", values: [1, 2] }] },
+      { type: "timeline", rows: [{ when: "1일", what: "가", state: "예정" }, { when: "2일", what: "나", state: "지남" }] }, { type: "table", cols: ["가", "나"], rows: [{ name: "입장", cells: ["찬성"] }] }
+    ];
+    for (const f of bad) expect(badFigs(item(f)).length, JSON.stringify(f)).toBeGreaterThan(0);
+    expect(badFigs({ cat: "용어", title: "가", body: "나", figs: [] })).toHaveLength(1);
+    for (const f of [null, { type: "bars" }, { type: "flow" }, { type: "route" }, { type: "table" }, { type: "line" }]) expect(() => badFigs({ cat: "AI", body: "가", figs: [f] })).not.toThrow();
+  });
+});

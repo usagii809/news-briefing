@@ -11,6 +11,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.5.54",
+    date: "12/27",
+    title: "그림으로 보는 뉴스",
+    items: [
+      { tag: "신규", text: "기사 중간에서 그래프, 타임라인, 흐름도, 노선도, 비교표를 볼 수 있어요" },
+      { tag: "신규", text: "선 그래프를 만지면 그때의 값이 보여요" }
+    ]
+  },
+  {
     version: "v1.4.53",
     date: "12/27",
     title: "이어진 소식",

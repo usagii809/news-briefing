@@ -27,6 +27,7 @@ try {
     const plain = termsIn(b).filter((t) => !t.hanja && /[가-힣]/.test(t.title)).map((t) => termName(t.title));
     const nofield = termsIn(b).filter((t) => !t.fields).map((t) => termName(t.title));
     console.error(`이어진 소식이 있는 기사: ${b.items.filter((i) => i.prev).length}건`);
+    console.error(`그림이 있는 기사: ${b.items.filter((i) => i.figs).length}건 (${b.items.flatMap((i) => i.figs || []).map((f) => f.type).join(", ")})`);
     if (again.length) console.error(`이미 용어집에 있어요: ${again.join(", ")}`);
     if (miss.length) console.error(`용어집에 없는 영어 약자: ${miss.join(", ")}`);
     if (nofield.length) console.error(`용어집 분야(fields)가 없는 용어: ${nofield.join(", ")}`);
