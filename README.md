@@ -60,7 +60,7 @@
 | `src/lib/version.ts` · `changelog.ts` | 새 버전 확인 · 업데이트 · 앱 안 업데이트 내역 (쓰는 사람 말로) |
 | `src/screens/` | 브리핑(Today) · 지난 뉴스(Archive) · 스크랩(Saved) · 기사(Article) · 용어집(Terms) · 통합 검색(Search) · 오늘 날씨(WeatherDay) · 설정(Settings) |
 | `src/lib/fig.ts` · `src/ui/Figure.tsx` | 기사 속 그림의 계산 · 그리기. 계산은 테스트 있음 |
-| `src/ui/` | 목록의 기사 한 줄 · 달라진 내용 칸 · 용어 · 옆 목록 · 오른쪽 점 · 맨 위로 버튼 · 돋보기 · 창과 알림 |
+| `src/ui/` | 목록의 기사 한 줄 · 변경 사항 칸 · 용어 · 옆 목록 · 오른쪽 점 · 맨 위로 버튼 · 돋보기 · 창과 알림 |
 | `docs/CHANGELOG.md` · `docs/decisions.md` | 버전별 내역 · 정한 규칙과 이유 |
 | `.github/check-layout.mjs` | 배포 전 파일 위치 확인 |
 | `docs/icon.svg` · `scripts/make-icons.sh` | 앱 아이콘 원본 · PNG 만들기 |

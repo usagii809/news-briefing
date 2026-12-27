@@ -1,4 +1,4 @@
-// 브리핑의 "달라진 내용" 칸: 가장 최근에 확인한 하루치만, 바뀐 내용을 바로 읽을 수 있게 짧게
+// 브리핑의 "변경 사항" 칸: 가장 최근에 확인한 하루치만, 바뀐 내용을 바로 읽을 수 있게 짧게
 import { useContext, useState } from "react";
 import { hidden, kid, label } from "../lib/brief";
 import { useMine } from "../lib/store";
@@ -14,8 +14,8 @@ export function Changed({ on, list }: Changes) {
   const show = list.filter((c) => !hidden({ cat: "", body: "", title: c.title }, hide));
   if (!show.length) return null;
   return (
-    <section className="chg" aria-label="달라진 내용">
-      <h2>달라진 내용<small>{short(on)} 확인 · {show.length}건</small></h2>
+    <section className="chg" aria-label="변경 사항">
+      <h2>변경 사항<small>{short(on)} 확인 · {show.length}건</small></h2>
       {(all ? show : show.slice(0, MAX)).map((c) => (
         <a key={`${c.date}/${c.title}`} href={`#${c.date}/${kid(c.date, c)}`} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); open(c); }}>
           <b>{c.title}</b>

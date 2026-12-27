@@ -11,6 +11,12 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.9.64",
+    date: "12/28",
+    title: "변경 사항으로 이름 바꿈",
+    items: [{ tag: "변경", text: "'달라진 내용' 칸과 표시를 '변경 사항', '변경 있음'으로 바꿨어요" }]
+  },
+  {
     version: "v1.9.63",
     date: "12/27",
     title: "달라진 내용 모아 보기",
