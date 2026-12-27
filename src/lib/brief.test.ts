@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MOVABLE, ORDER, catsOf, countIn, fieldsOf, fullTitle, glossary, has, hidden, inOrder, kid, label, linkTerms, moved, newsText, orderOf, sortTerms, termKeys, termText, topOf, trailTo, wordsOf } from "./brief";
+import { MOVABLE, ORDER, catsOf, countIn, fieldsOf, fullTitle, glossary, has, hidden, inOrder, kid, label, linkTerms, moved, newsText, orderOf, partsOf, sortTerms, termKeys, termText, topOf, trailTo, wordsOf } from "./brief";
 import type { Item } from "./types";
 
 const item = (title: string, more: Partial<Item> = {}): Item => ({ cat: "AI", title, body: "본문", ...more });
@@ -120,6 +120,21 @@ describe("용어", () => {
     expect(fieldsOf(glossary([f("보안", "비트코인"), f("문화"), f("경제"), f("AI")]))).toEqual(["AI", "경제", "비트코인", "문화", "보안"]);
     expect(fieldsOf(glossary([f("보안", "비트코인"), f("경제"), f("AI")]), ["경제", "보안", "AI"])).toEqual(["경제", "비트코인", "보안", "AI"]);
   });
+});
+
+describe("본문 나누기", () => {
+  const body = "가. 나.\n\n다. 라.\n\n마.", up = (at: string) => ({ at, date: "2026-12-27", text: `${at} 새로`, source: "자료" });
+  const fig = (after: number) => ({ type: "bars" as const, title: `그림${after}`, source: "자료", after, rows: [] });
+  const view = (more: Partial<Item>) => partsOf(item("제목", { body, ...more })).map((p) => [p.text.join("*"), p.notes.map((u) => u.at).join(), p.figs.map((f) => f.title).join()]);
+  it("넣을 것이 없으면 한 덩어리예요", () => { expect(view({})).toEqual([[body, "", ""]]); });
+  it("그 문장 끝에 표시하고, 그 문단 바로 밑에서 나눠요", () => {
+    expect(view({ updates: [up("다.")] })).toEqual([["가. 나.\n\n다.* 라.", "다.", ""], ["마.", "", ""]]);
+    expect(view({ updates: [up("마.")] })).toEqual([["가. 나.\n\n다. 라.\n\n마.*", "마.", ""]]);
+  });
+  it("한 문단에 둘이면 글 순서대로, 그림과 같은 문단이어도 돼요", () => {
+    expect(view({ updates: [up("라."), up("다.")], figs: [fig(2), fig(9)] })).toEqual([["가. 나.\n\n다.* 라.*", "다.,라.", "그림2"], ["마.", "", "그림9"]]);
+  });
+  it("본문에 없는 문장이면 건너뛰어요", () => { expect(view({ updates: [up("없음.")] })).toEqual([[body, "", ""]]); });
 });
 
 describe("용어집 정렬", () => {

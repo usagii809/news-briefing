@@ -1,6 +1,7 @@
 // 브리핑 계산: 날짜 말로 바꾸기 · 기사 번호 · 분야 순서 · 숨긴 주제 · 용어. 화면 없이 테스트할 수 있게 여기 모아요
 import { findWord, nowName, termName, termWords } from "../../scripts/terms.mjs";
-import type { Briefing, Item, Term, TermData } from "./types";
+import { parasOf } from "../../scripts/figs.mjs";
+import type { Briefing, Fig, Item, Term, TermData, Update } from "./types";
 
 export { termName };
 
@@ -47,9 +48,29 @@ export const wordsOf = (q: string) => q.normalize("NFC").toLowerCase().split(/\s
 /** 낱말이 모두 들어 있는지 (순서와 붙어 있는지는 안 봐요) */
 export const has = (text: string, words: string[]) => words.every((w) => text.includes(w));
 /** 검색할 때 보는 글 */
-export const newsText = (i: Item) => [i.title, i.brief, i.body, i.why, i.source].join(" ").toLowerCase();
+export const newsText = (i: Item) => [i.title, i.brief, i.body, i.why, i.source, ...(i.updates || []).map((u) => u.text)].join(" ").toLowerCase();
 export const termText = (t: Item) => [t.title, t.body, t.say, t.hanja, ...(t.aka || [])].join(" ").toLowerCase();
 export const briefOf = (i: Item) => i.brief || (i.body.match(/^.*?[.](?=\s|$)/) || [i.body])[0];
+
+/**
+ * 본문을 그림이나 달라진 내용이 들어갈 자리에서만 나눠요 (둘 다 그 문단 바로 밑, 달라진 내용이 먼저).
+ * text: *가 붙는 자리에서 자른 글. 조각 사이마다 notes가 하나씩 차례대로 붙어요
+ */
+export function partsOf(i: Item): { text: string[]; notes: Update[]; figs: Fig[] }[] {
+  const out: { text: string[]; notes: Update[]; figs: Fig[] }[] = [], paras = parasOf(i.body);
+  let from = 0;
+  paras.forEach((p, k) => {
+    const last = k === paras.length - 1, figs = (i.figs || []).filter((f) => f.after === k + 1 || (last && f.after > k + 1));
+    const notes = (i.updates || []).filter((u) => p.includes(u.at)).sort((a, b) => p.indexOf(a.at) - p.indexOf(b.at));
+    if (!figs.length && !notes.length && !last) return;
+    const s = paras.slice(from, k + 1).join("\n\n"), text: string[] = [];
+    let cut = 0;
+    for (const u of notes) { const end = s.length - p.length + p.indexOf(u.at) + u.at.length; text.push(s.slice(cut, end)); cut = end; }
+    out.push({ text: [...text, s.slice(cut)], notes, figs });
+    from = k + 1;
+  });
+  return out;
+}
 
 /** 순서에 없는 분야는 "일반" 바로 뒤 */
 const byOrder = (order: string[]) => {

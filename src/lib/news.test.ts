@@ -64,6 +64,26 @@ describe("뉴스 파일", () => {
     news.hanja = "金利";
     expect(validate(b, "2026-12-26")).toHaveLength(1);
   });
+  it("달라진 내용은 본문의 문장을 그대로 가리켜야 해요", () => {
+    const u = { at: "11명이 다쳤어요.", date: "2026-12-27", text: "13명이 다쳤어요", source: "자료" };
+    const check = (more: object, body = "불이 났어요. 11명이 다쳤어요.\n\n지금은 꺼졌어요.") => {
+      const b = ok();
+      Object.assign(b.items[0], { body, updates: [{ ...u, ...more }] });
+      return validate(b, "2026-12-26");
+    };
+    expect(check({})).toEqual([]);
+    expect(check({ date: "2026-12-26" })).toEqual([]);
+    for (const more of [{ at: "12명이 다쳤어요." }, { at: "1명이 다쳤어요." }, { at: "11명이" }, { at: "11명이 다쳤어요.\n\n지금은 꺼졌어요." }, { at: "" }, { date: "2026-12-25" }, { date: "12월 27일" }, { text: "" }, { text: "13명이 다쳤어요." }, { text: "가".repeat(151) }, { source: "" }, { url: "https://a.kr" }]) expect([more, check(more).length]).toEqual([more, 1]);
+    expect(check({}, "11명이 다쳤어요. 11명이 다쳤어요.")).toHaveLength(1);
+    const b = ok(), [news, term] = b.items as { updates?: unknown }[];
+    news.updates = [];
+    expect(validate(b, "2026-12-26")).toHaveLength(1);
+    news.updates = [null];
+    expect(validate(b, "2026-12-26")).toHaveLength(1);
+    delete news.updates;
+    term.updates = [u];
+    expect(validate(b, "2026-12-26")).toHaveLength(1);
+  });
   it("내용이 바뀐 날만 주소 번호가 바뀌어요", () => {
     const a = ok("2027-01-01"), b = ok("2026-12-31");
     const index = (l: unknown[]) => JSON.parse((bundle(l as never) as Record<string, string>)["index.json"]);

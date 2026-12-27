@@ -188,6 +188,7 @@ body:has(.art,.find){padding-bottom:env(safe-area-inset-bottom,0)}
 .why{background:var(--tint);padding:10px 14px;border-radius:4px}
 .why b{color:var(--acc);margin-right:6px}
 .full .why{background:none;border-top:1px solid var(--line);border-radius:0;margin-top:22px;padding:18px 0 0;max-width:none;font-size:calc(var(--fs) - 1px);line-height:1.7}
+.full .ast{color:var(--acc);font-weight:600}.full .upd{margin:-4px 0 calc(var(--fs)*1.5);font-size:13px;line-height:1.6;color:var(--soft)}
 .full .unv{font-size:14px;color:var(--soft)}.unv b{font-weight:500;margin-right:6px}
 .act{display:flex;gap:8px;flex-wrap:wrap;font-size:15px}
 .act a{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:4px;background:var(--ink);color:var(--bg);text-decoration:none}

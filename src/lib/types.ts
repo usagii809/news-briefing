@@ -19,6 +19,8 @@ export interface Item {
   rel?: Seen[];
   /** 본문 사이에 넣는 그림 */
   figs?: Fig[];
+  /** 올린 뒤에 달라진 내용. 본문은 그대로 두고 그 문장에 *를 붙여요 (docs/updates.md) */
+  updates?: Update[];
   /** 용어만: 영어를 읽는 법 */
   say?: string;
   /** 용어만: 한자 (한자어가 아닌 부분은 한글 그대로) */
@@ -30,6 +32,9 @@ export interface Item {
   /** 꼭 볼 소식 순서 (1부터) */
   top?: number;
 }
+
+/** 나중에 달라진 내용. at = 본문의 그 문장 그대로, date = 확인한 날 */
+export interface Update { at: string; date: string; text: string; source: string }
 
 export interface Row { name: string; value: number }
 export interface Step { title: string; sub?: string; now?: boolean }

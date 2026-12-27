@@ -14,6 +14,29 @@ const DAY = /^\d{4}-\d\d-\d\d$/;
 const str = (v) => typeof v === "string" && v.trim() !== "";
 const realDay = (s) => DAY.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s;
 
+/** 한 기사의 달라진 내용(updates)에서 잘못된 점. 형식은 docs/updates.md */
+function badUpdates(i, day) {
+  if (i.updates === undefined) return [];
+  if (i.cat === "용어") return ["updates는 뉴스에만 넣어요"];
+  if (!Array.isArray(i.updates) || !i.updates.length) return ["updates는 달라진 내용의 목록이에요"];
+  const body = String(i.body ?? ""), bad = [], seen = new Set();
+  i.updates.forEach((u, n) => {
+    const need = (ok, msg) => { if (!ok) bad.push(`달라진 내용 ${n + 1}: ${msg}`); };
+    if (!u || typeof u !== "object" || Array.isArray(u)) { need(false, "모양이 { }가 아니에요"); return; }
+    const odd = Object.keys(u).filter((k) => !["at", "date", "text", "source"].includes(k));
+    need(!odd.length, `모르는 칸이에요: ${odd.join(", ")}`);
+    need(str(u.text) && u.text.length <= 150 && !/[.\n]$/.test(u.text), "text는 150자까지, 마침표 없이 끝나는 글자예요");
+    need(str(u.source), "source(출처)가 비었어요");
+    need(realDay(String(u.date)) && u.date >= day, "date는 확인한 날이고, 기사 날짜보다 앞설 수 없어요");
+    // 앞뒤가 빈칸이나 줄바꿈이어야 문장이 통째로예요. 두 번 나오면 어디에 *를 붙일지 몰라요
+    const k = str(u.at) ? body.indexOf(u.at) : -1, edge = (c) => c === undefined || /\s/.test(c);
+    need(k >= 0 && body.indexOf(u.at, k + 1) < 0 && edge(body[k - 1]) && edge(body[k + u.at.length]) && /^\S[^\n]*[.?!][’”'")]?$/.test(u.at), "at은 본문에 한 번만 나오는 문장을 그대로 옮겨 적어요");
+    need(!seen.has(u.at), "같은 문장이 또 있어요. 문장마다 최신 것 하나만 남겨요");
+    seen.add(u.at);
+  });
+  return bad;
+}
+
 /** 잘못된 점 목록 (비어 있으면 올려도 돼요) */
 export function validate(b, date) {
   const bad = [];
@@ -42,6 +65,7 @@ export function validate(b, date) {
     if (i.fields !== undefined && !(Array.isArray(i.fields) && i.fields.length && i.fields.every((f) => FIELDS.includes(f)))) bad.push(`${at}: 모르는 용어집 분야예요: ${i.fields}`);
     if (i.hanja !== undefined && !(i.cat === "용어" && str(i.hanja) && /\p{Script=Han}/u.test(i.hanja))) bad.push(`${at}: hanja는 용어에만, 한자가 든 글자로 써요`);
     if (i.top !== undefined && !(Number.isInteger(i.top) && i.top > 0)) bad.push(`${at}: top은 1부터 시작하는 숫자예요`);
+    bad.push(...badUpdates(i, b.date).map((m) => `${at}: ${m}`));
     bad.push(...badFigs(i).map((m) => `${at}: ${m}`));
     for (const k of ["brief", "why", "source", "unverified", "bg", "say"]) if (i[k] !== undefined && !str(i[k])) bad.push(`${at}: ${k}는 글자여야 해요`);
   });
