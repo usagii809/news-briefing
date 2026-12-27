@@ -10,6 +10,7 @@ export interface Release {
 }
 
 export const CHANGELOG: Release[] = [
+  { version: "v1.2.43", date: "12/27", title: "맨 위로 버튼을 더 빨리", items: [{ tag: "변경", text: "조금만 내려가도 맨 위로 가는 버튼이 보여요" }] },
   { version: "v1.2.42", date: "12/27", title: "맨 위로 버튼", items: [{ tag: "신규", text: "길게 내려간 뒤 위로 살짝 올리면 오른쪽 아래에 맨 위로 가는 버튼이 나와요" }] },
   { version: "v1.2.41", date: "12/27", title: "문맥에 맞는 용어에만 밑줄", items: [{ tag: "수정", text: "‘한 발의 값’에 법안 ‘발의’ 설명이 나오는 것처럼, 글자만 같고 뜻이 다른 말에 밑줄이 그어지던 것을 고쳤어요" }] },
   { version: "v1.2.40", date: "12/27", title: "현업에서 쓰는 용어로", items: [{ tag: "변경", text: "‘주입 취약점’을 ‘인젝션’으로 바꾸는 등 용어 13개를 실제로 많이 쓰는 이름으로 바꿨어요" }] },

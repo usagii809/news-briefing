@@ -1,21 +1,17 @@
-// 오른쪽 아래의 "맨 위로" 버튼. 보이는 때는 src/lib/upward.ts
+// 오른쪽 아래의 "맨 위로" 버튼. 조금만 내려가도 보여요
 import { useEffect, useState } from "react";
-import { startAt, upward } from "../lib/upward";
 
-/** off: 기사가 열려 있어요 · view: 화면이나 날짜가 바뀌면 숨긴 채 다시 시작해요 */
-export function ToTop({ off, view }: { off: boolean; view: string }) {
+/** 이만큼 내려가면 보여요 (px) */
+const FROM = 120;
+
+export function ToTop() {
   const [on, setOn] = useState(false);
   useEffect(() => {
-    setOn(false);
-    if (off) return;
-    let s = startAt(scrollY);
-    const f = () => {
-      s = upward(s, scrollY, document.documentElement.scrollHeight - innerHeight, innerHeight);
-      setOn(s.on);
-    };
+    const f = () => setOn(scrollY > FROM);
+    f();
     addEventListener("scroll", f, { passive: true });
     return () => removeEventListener("scroll", f);
-  }, [off, view]);
+  }, []);
   const go = () => scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
   return (
     <button id="totop" className={on ? "on" : undefined} aria-label="맨 위로" onClick={go}>

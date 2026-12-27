@@ -184,7 +184,7 @@ export default function App() {
           : view === "terms" ? <Terms list={list} at={termsAt} onAt={setTermsAt} onSeen={openSeen} />
           : <Settings newer={newer} onUpdate={update} />}
       </main>
-      <ToTop off={!!art} view={`${view}|${day?.date}`} />
+      <ToTop />
       </div>
       <Overlay />
       <Updating busy={busy} />
