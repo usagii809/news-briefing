@@ -25,7 +25,7 @@
 | `node scripts/check-news.mjs --terms` | 용어집에 있는 용어 모두 보기 |
 | `node scripts/link-terms.mjs 2026-12-26` | 밑줄 그을 용어(`terms`)를 채우고 앞뒤 글 보기. `12:-발의`를 붙이면 12번에서 빼기 |
 | `node scripts/link-prev.mjs 2026-12-26` | 이어진 소식 후보 보기. `3:2026-12-24#5`를 붙이면 3번을 그 기사에 잇기, `3:-`는 빼기 |
-| `node scripts/add-update.mjs` | 지난 7일 기사 보기. `2026-12-26#23`을 붙이면 본문 보기, 그 뒤에 `'문장' '달라진 내용' '출처'`까지 붙이면 달라진 내용 넣기 |
+| `node scripts/add-update.mjs` | 오늘과 지난 7일 기사 보기. `2026-12-26#23`을 붙이면 본문 보기, 그 뒤에 `'문장' '달라진 내용' '출처'`까지 붙이면 달라진 내용 넣기 |
 | `sh scripts/publish-news.sh 2026-12-26` | 하루치 뉴스를 검사해서 `main`에 올리기 |
 
 `main`에 올라가면 GitHub Actions가 테스트 → 빌드 → GitHub Pages 배포까지 자동으로 해요. 뉴스 파일이 잘못되면 배포가 멈추고 전날 화면이 그대로 남아요.

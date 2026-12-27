@@ -40,6 +40,7 @@ export function Card({ date, item: i, onOpen, showCat, showDate }: { date: strin
         {showDate && <span>{label(date)}</span>}
         {i.source && <span>{i.source}</span>}
         {i.unverified && <span>일부 확인 안 됨</span>}
+        {!!i.updates?.length && <b>달라진 내용 있음</b>}
       </div>
     </a>
   );

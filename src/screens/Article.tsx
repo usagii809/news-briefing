@@ -39,6 +39,7 @@ export function Article({ date, item: i, rel, keys, next, place, onNext, onBack 
             {i.source && <span>{i.source}</span>}
             {i.kind && <span>{i.kind}</span>}
             {DAY.test(i.published || "") && <span>{short(i.published!)} 발행</span>}
+            {!!i.updates?.length && <b>달라진 내용 있음</b>}
           </div>
           <p className="lead"><Text bits={text.lead} /></p>
           {i.bg && <details key={id} className="bg"><summary>배경지식</summary><p><Text bits={text.bg} /></p></details>}

@@ -11,6 +11,12 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.8.62",
+    date: "12/27",
+    title: "달라진 내용 표시",
+    items: [{ tag: "신규", text: "나중에 달라진 내용이 있는 기사는 목록에서도 '달라진 내용 있음'이라고 보여요" }]
+  },
+  {
     version: "v1.8.61",
     date: "12/27",
     title: "시간별 날씨의 날짜",
