@@ -5,6 +5,7 @@ import { loadDay, retry, useNews } from "./lib/newsData";
 import { isRead, useMine } from "./lib/store";
 import type { DayRef, Pick, Seen } from "./lib/types";
 import { updateToLatest, useNewer, writing } from "./lib/version";
+import { deg, nameOf, skyOf, useWeather, watchWeather } from "./lib/weather";
 import { Archive } from "./screens/Archive";
 import { Article, ArticleBar } from "./screens/Article";
 import { SavedList } from "./screens/Saved";
@@ -12,25 +13,29 @@ import { Search } from "./screens/Search";
 import { Settings } from "./screens/Settings";
 import { Terms, type TermsAt } from "./screens/Terms";
 import { Today } from "./screens/Today";
+import { WeatherDay } from "./screens/WeatherDay";
 import { hrefOf, opened } from "./ui/Card";
 import { Glass } from "./ui/Glass";
 import { Overlay } from "./ui/overlay";
+import { SkyIcon } from "./ui/Sky";
 import { Keys, OpenSeen } from "./ui/term";
 import { ToTop } from "./ui/ToTop";
 
 const VIEWS = [["today", "브리핑"], ["archive", "지난 뉴스"], ["saved", "스크랩"], ["terms", "용어집"], ["prefs", "설정"]] as const;
 type View = (typeof VIEWS)[number][0];
 
-/** 보는 곳: 화면 · 날짜 · 검색을 열었는지 · 열어둔 기사 (목록 → 검색 → 기사 순서로 겹치고, 뒤의 것은 그대로 숨겨둬요) */
-interface At { view: View; cur: string | null; find: boolean; art: { date: string; id: string } | null }
+/** 브리핑 위에 겹쳐 여는 화면 */
+type Over = "" | "search" | "weather";
+/** 보는 곳: 화면 · 날짜 · 겹쳐 연 검색이나 날씨 · 열어둔 기사 (목록 → 검색 → 기사 순서로 겹치고, 뒤의 것은 그대로 숨겨둬요) */
+interface At { view: View; cur: string | null; over: Over; art: { date: string; id: string } | null }
 
-/** 주소 뒤 #2026-12-26 · #2026-12-26/기사번호 · #archive · #search 로 바로 열어요 (뉴스를 가족에게 보낼 때도) */
+/** 주소 뒤 #2026-12-26 · #2026-12-26/기사번호 · #archive · #search · #weather 로 바로 열어요 (뉴스를 가족에게 보낼 때도) */
 function fromHash(): At {
   const h = decodeURIComponent(location.hash.slice(1));
   const [date, id] = h.split("/");
-  if (id && DAY.test(date)) return { view: "today", cur: date, find: false, art: { date, id } };
-  if (DAY.test(h)) return { view: "today", cur: h, find: false, art: null };
-  return { view: VIEWS.find((v) => v[0] === h)?.[0] || "today", cur: null, find: h === "search", art: null };
+  if (id && DAY.test(date)) return { view: "today", cur: date, over: "", art: { date, id } };
+  if (DAY.test(h)) return { view: "today", cur: h, over: "", art: null };
+  return { view: VIEWS.find((v) => v[0] === h)?.[0] || "today", cur: null, over: h === "search" || h === "weather" ? h : "", art: null };
 }
 /** 다른 화면을 열기 전에 보던 곳. id: 눌러 연 기사 */
 interface Left { hash: string; y: number; day?: string; id?: string }
@@ -47,7 +52,7 @@ export function stampOf(latest: DayRef, stale: boolean, now = new Date()) {
 
 export default function App() {
   const n = useNews(), mine = useMine();
-  const [{ view, cur, find, art }, setAt] = useState(fromHash);
+  const [{ view, cur, over, art }, setAt] = useState(fromHash);
   const [queue, setQueue] = useState<Pick[]>([]);
   const [termsAt, setTermsAt] = useState<TermsAt>({ q: "", known: false, field: "", span: 0 });
 
@@ -69,12 +74,12 @@ export default function App() {
   const keys = useMemo(() => termKeys(list), [list]);
 
   useEffect(() => {
-    // 뒤로 가기(화면 밀기)로 기사나 검색을 닫으면 보던 목록 그대로 돌아가요
+    // 뒤로 가기(화면 밀기)로 기사 · 검색 · 날씨를 닫으면 보던 목록 그대로 돌아가요
     const f = () => {
       const to = fromHash(), here = location.hash;
       setAt((was) => (to.art ? { ...was, art: to.art }
-        : to.find ? { ...was, find: true, art: null }
-        : was.find && home.current?.hash === here ? { ...was, find: false, art: null }
+        : to.over ? { ...was, over: to.over, art: null }
+        : was.over && home.current?.hash === here ? { ...was, over: "", art: null }
         : was.art && left.current?.hash === here ? { ...was, art: null } : to));
     };
     addEventListener("hashchange", f);
@@ -82,21 +87,24 @@ export default function App() {
   }, []);
   useEffect(() => { document.documentElement.style.setProperty("--fs", `${mine.size}px`); }, [mine.size]);
 
+  const sky = useWeather();
+  useEffect(() => watchWeather(mine.city), [mine.city]);
+
   // 화면이나 날짜가 바뀌면 맨 위부터 (밤새 켜둔 앱에 새 브리핑이 왔을 때도)
-  // left: 기사를 열기 전의 목록(검색 결과일 수도) · home: 검색을 열기 전의 브리핑
+  // left: 기사를 열기 전의 목록(검색 결과일 수도) · home: 검색이나 날씨를 열기 전의 브리핑
   const left = useRef<Left | null>(null), home = useRef<Left | null>(null);
   const first = useRef(true);
-  useEffect(() => { if (first.current) { first.current = !day; return; } if (!art && !find) scrollTo(0, 0); }, [view, day?.date]);
+  useEffect(() => { if (first.current) { first.current = !day; return; } if (!art && !over) scrollTo(0, 0); }, [view, day?.date]);
 
   // 다른 메뉴에 다녀와도 보던 날 그대로. 브리핑에서 브리핑을 한 번 더 누르면 오늘로
   const show = (v: View) => {
     const keep = v === "today" && view === "today" ? null : cur;
     if (cur && !keep) opened.clear();
-    setAt({ view: v, cur: keep, find: false, art: null });
+    setAt({ view: v, cur: keep, over: "", art: null });
     setHash((v === "today" && keep) || v);
     scrollTo(0, 0);
   };
-  const go = (d: string) => { opened.clear(); setAt({ view: "today", cur: d === days[0]?.date ? null : d, find: false, art: null }); setHash(d); };
+  const go = (d: string) => { opened.clear(); setAt({ view: "today", cur: d === days[0]?.date ? null : d, over: "", art: null }); setHash(d); };
 
   /** 뒤로 가기로 돌아올 수 있게 주소를 하나 쌓아요 */
   const push = (hash: string) => {
@@ -107,11 +115,14 @@ export default function App() {
     } catch { /* 주소를 못 바꿔도 화면은 열려요 */ }
   };
   // 검색 열기. 아이폰은 누른 그 순간에 초점을 줘야 자판이 올라와서, 검색창을 바로 그리고(flushSync) 초점을 줘요
-  const openFind = () => {
+  const openOver = (to: "search" | "weather") => {
     home.current = { hash: location.hash, y: scrollY, day: day?.date };
-    push("#search");
-    flushSync(() => setAt((was) => ({ ...was, find: true })));
+    push(`#${to}`);
+    flushSync(() => setAt((was) => ({ ...was, over: to })));
     scrollTo(0, 0);
+  };
+  const openFind = () => {
+    openOver("search");
     document.getElementById("q")?.focus({ preventScroll: true });
   };
 
@@ -134,29 +145,29 @@ export default function App() {
   };
   const back = () => {
     if ((history.state as { list?: boolean } | null)?.list) { history.back(); return; }
-    setHash(art ? art.date : view); // 받은 주소로 바로 연 기사나 검색
-    setAt((was) => ({ ...was, find: false, art: null }));
+    setHash(art ? art.date : view); // 받은 주소로 바로 연 기사 · 검색 · 날씨
+    setAt((was) => ({ ...was, over: "", art: null }));
   };
   // 목록으로 돌아오면 보던 자리로. 다음 뉴스로 멀리 갔으면 마지막에 읽은 기사가 보이게
-  const was = useRef({ art, find });
+  const was = useRef({ art, over });
   useLayoutEffect(() => {
-    const { art: last, find: had } = was.current, l = had && !find ? home.current : left.current;
-    was.current = { art, find };
-    if (art || !(last || (had && !find))) return;
+    const { art: last, over: had } = was.current, l = had && !over ? home.current : left.current;
+    was.current = { art, over };
+    if (art || !(last || (had && !over))) return;
     // 브리핑은 그사이 다른 날로 바뀌었으면 맨 위부터
-    const same = !!l && (find || l.day === day?.date);
+    const same = !!l && (!!over || l.day === day?.date);
     scrollTo(0, same ? l.y : 0);
-    if (!last || (had && !find)) return;
+    if (!last || (had && !over)) return;
     // 검색 뒤에 숨은 브리핑에도 같은 기사가 있을 수 있어서, 보이는 것만 찾아요
     const row = [...document.querySelectorAll<HTMLElement>("a.it")].find((a) => a.getAttribute("href") === `#${last.date}/${last.id}` && a.offsetParent);
     if (!row) return;
     const r = row.getBoundingClientRect();
     if (!(same && last.id === l.id) && (r.top < 70 || r.bottom > innerHeight - 80)) row.scrollIntoView({ block: "center" });
     row.focus({ preventScroll: true });
-  }, [art, find]);
+  }, [art, over]);
 
-  // 읽는 중(기사나 검색을 열었거나 내려가 있거나 글자를 쓰는 중)이면 새 버전으로 저절로 바꾸지 않아요
-  const newer = useNewer(() => !writing() && !art && !find && scrollY < 100 && !opened.size);
+  // 읽는 중(기사 · 검색 · 날씨를 열었거나 내려가 있거나 글자를 쓰는 중)이면 새 버전으로 저절로 바꾸지 않아요
+  const newer = useNewer(() => !writing() && !art && !over && scrollY < 100 && !opened.size);
   const update = () => {
     if (!newer) return;
     (document.activeElement as HTMLElement | null)?.blur(); // 아이폰은 버튼을 눌러도 입력칸에 초점이 남아요
@@ -180,10 +191,12 @@ export default function App() {
       {art && (one
         ? <Article date={one.date} item={item || one.item} rel={item?.rel} keys={keys} place={pos >= 0 ? `${pos + 1} / ${seq.length}` : ""} next={pos < 0 ? undefined : seq.slice(pos + 1).find((p) => !hidden(p.item, mine.hide))} onNext={openNext} onBack={back} />
         : <><ArticleBar onBack={back} /><main className="wrap art"><p className="msg">{waiting ? "기사를 불러오고 있어요." : "이 기사를 불러오지 못했어요."}</p></main></>)}
-      {find && <div hidden={!!art}><Search list={list} onOpen={openNews} onBack={back} /></div>}
-      <div hidden={!!art || find}>
+      {over === "search" && <div hidden={!!art}><Search list={list} onOpen={openNews} onBack={back} /></div>}
+      {over === "weather" && !art && <WeatherDay city={mine.city} s={sky} onBack={back} />}
+      <div hidden={!!art || !!over}>
       <header><div className="wrap">
         <div className="bar"><b>뉴스 브리핑</b>
+          {view === "today" && !empty && sky.w && <button id="sky" aria-label={`${mine.city} ${nameOf(sky.w.code)} ${deg(sky.w.temp)}, 오늘 날씨 보기`} onClick={() => openOver("weather")}><SkyIcon sky={skyOf(sky.w.code, sky.w.day)} size={20} />{deg(sky.w.temp)}</button>}
           {view === "today" && !empty && <button id="find" aria-label="뉴스와 용어 검색" onClick={openFind}><Glass /></button>}
           <nav id="tabs" aria-label="메뉴">{VIEWS.map(([k, name]) => <button key={k} aria-current={k === view ? "page" : undefined} onClick={() => show(k)}>{name}{k === "prefs" && newer && <i className="new" role="img" aria-label="새 버전 있음" />}</button>)}</nav>
         </div>

@@ -1,8 +1,9 @@
-// 이 기기에만 남는 기록: 읽음 · 스크랩 · 설정 (localStorage). 로그인이 없어서 서버로는 아무것도 안 보내요
+// 이 기기에만 남는 기록: 읽음 · 스크랩 · 설정 (localStorage). 로그인이 없어서 어디로도 안 보내요 (날씨는 고른 도시의 좌표만: weather.ts)
 import { useSyncExternalStore } from "react";
 import { nowName } from "../../scripts/terms.mjs";
 import { MOVABLE, kid, sortOf, type Sort } from "./brief";
 import type { Item, Saved } from "./types";
+import { cityOf } from "./weather";
 
 export interface Mine {
   /** 날짜 → 읽은 기사 번호들. 최근 90일만 */
@@ -19,6 +20,8 @@ export interface Mine {
   /** 용어집 정렬 */
   sort: Sort;
   size: number;
+  /** 날씨를 볼 도시 */
+  city: string;
 }
 
 const KEY = "news-briefing:mine";
@@ -38,7 +41,8 @@ export function clean(raw: string | null): Mine {
     order: words(v?.order),
     known: [...new Set(words(v?.known).map((w): string => nowName(w)))],
     sort: sortOf(v?.sort),
-    size: Number(v?.size) || 16
+    size: Number(v?.size) || 16,
+    city: cityOf(v?.city)
   };
 }
 
@@ -88,6 +92,7 @@ export const setOrder = (order: string[]) => change((m) => ({ ...m, order: order
 export const toggleKnown = (name: string) => change((m) => ({ ...m, known: m.known.includes(name) ? m.known.filter((x) => x !== name) : [...m.known, name] }));
 export const setSort = (sort: Sort) => change((m) => ({ ...m, sort }));
 export const setSize = (size: number) => change((m) => ({ ...m, size }));
+export const setCity = (city: string) => change((m) => ({ ...m, city }));
 
 // 다른 탭에서 바꾸면 따라가요
 if (typeof window !== "undefined") window.addEventListener("storage", (e) => { if (e.key === KEY || e.key === null) { mine = clean(load()); tell(); } });

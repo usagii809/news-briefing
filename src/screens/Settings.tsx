@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { downloadBackup } from "../lib/backup";
 import { CHANGELOG } from "../lib/changelog";
-import { setSize, showWord, useMine } from "../lib/store";
+import { setCity, setSize, showWord, useMine } from "../lib/store";
 import { APP_VERSION } from "../lib/version";
+import { CITIES } from "../lib/weather";
 import { HideForm } from "../ui/hide";
 import { OrderList } from "../ui/order";
 import { openSheet, toast } from "../ui/overlay";
@@ -36,6 +37,10 @@ export function Settings({ newer, onUpdate }: { newer: string | null; onUpdate: 
       <section className="set">
         <h2>본문 글자 크기</h2>
         <div className="chips">{SIZES.map(([n, s]) => <button key={n} aria-pressed={s === mine.size} onClick={() => setSize(s)}>{n}</button>)}</div>
+      </section>
+      <section className="set">
+        <h2>날씨 지역</h2>
+        <div className="chips">{CITIES.map(([n]) => <button key={n} aria-pressed={n === mine.city} onClick={() => setCity(n)}>{n}</button>)}</div>
       </section>
       <section className="set">
         <h2>백업</h2>

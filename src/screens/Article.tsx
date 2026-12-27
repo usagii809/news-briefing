@@ -89,6 +89,6 @@ function Related({ date, list }: { date: string; list?: Seen[] }) {
   );
 }
 
-export const ArticleBar = ({ onBack, place }: { onBack: () => void; place?: string }) => (
-  <div className="abar"><div className="wrap"><button onClick={onBack}>목록</button>{place && <span>{place}</span>}</div></div>
+export const ArticleBar = ({ onBack, place, name = "목록" }: { onBack: () => void; place?: string; name?: string }) => (
+  <div className="abar"><div className="wrap"><button onClick={onBack}>{name}</button>{place && <span>{place}</span>}</div></div>
 );

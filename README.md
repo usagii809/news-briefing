@@ -6,6 +6,7 @@
 - **기술:** TypeScript · React · Vite · PWA
 - **뉴스:** `news/날짜.json` 하루에 파일 하나. 예약 작업이 매일 아침 올려요
 - **저장:** 읽음 · 스크랩 · 아는 용어 · 설정은 보는 사람의 기기(localStorage)에만 남아요. 서버로 보내는 건 없어요
+- **날씨:** [Open-Meteo](https://open-meteo.com/)에서 받아요 (키 없음, 비상업용 무료). 설정에서 고른 도시의 좌표만 보내요
 
 ## 처음 한 번만
 
@@ -52,11 +53,12 @@
 | `scripts/terms.mjs` | 용어 이름 · 본문에서 용어를 찾는 규칙 (앱과 `news.mjs`가 같이 써요) |
 | `src/lib/brief.ts` | 날짜 · 기사 번호 · 분야 순서 · 꼭 볼 소식 · 숨긴 주제 · 용어 줄긋기 · 본문 나누기. 테스트 있음 |
 | `src/lib/newsData.ts` | 뉴스 받아오기 (목록은 열 때마다, 하루치 · 한 달치는 볼 때만) |
-| `src/lib/store.ts` | 이 기기 기록: 읽음 · 스크랩 · 숨긴 주제 · 분야 순서 · 아는 용어 · 글자 크기. 테스트 있음 |
+| `src/lib/store.ts` | 이 기기 기록: 읽음 · 스크랩 · 숨긴 주제 · 분야 순서 · 아는 용어 · 글자 크기 · 날씨 지역. 테스트 있음 |
+| `src/lib/weather.ts` · `src/ui/Sky.tsx` | 오늘 날씨 받아오기 · 읽기 · 아이콘. 테스트 있음 |
 | `src/lib/rail.ts` | 오른쪽 끝 표시의 자리 계산. 테스트 있음 |
 | `index.html` · `src/lib/splash.ts` | 로딩 화면의 모양 · 켜고 끄기 |
 | `src/lib/version.ts` · `changelog.ts` | 새 버전 확인 · 업데이트 · 앱 안 업데이트 내역 (쓰는 사람 말로) |
-| `src/screens/` | 브리핑(Today) · 지난 뉴스(Archive) · 스크랩(Saved) · 기사(Article) · 용어집(Terms) · 통합 검색(Search) · 설정(Settings) |
+| `src/screens/` | 브리핑(Today) · 지난 뉴스(Archive) · 스크랩(Saved) · 기사(Article) · 용어집(Terms) · 통합 검색(Search) · 오늘 날씨(WeatherDay) · 설정(Settings) |
 | `src/lib/fig.ts` · `src/ui/Figure.tsx` | 기사 속 그림의 계산 · 그리기. 계산은 테스트 있음 |
 | `src/ui/` | 목록의 기사 한 줄 · 용어 · 옆 목록 · 오른쪽 점 · 맨 위로 버튼 · 돋보기 · 창과 알림 |
 | `docs/CHANGELOG.md` · `docs/decisions.md` | 버전별 내역 · 정한 규칙과 이유 |

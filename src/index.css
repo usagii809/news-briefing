@@ -21,6 +21,9 @@ header{background:var(--band);color:var(--on);padding-top:env(safe-area-inset-to
 /* 돋보기: 메뉴 앞에 둬서, 다른 메뉴에서 없어져도 메뉴 자리가 안 움직여요 */
 #find{margin:0 -11px 0 auto;width:44px;padding:0;border:0;display:grid;place-items:center}
 @media(min-width:761px){#find{margin-right:-12px}}
+/* 날씨: 돋보기 바로 왼쪽에 작게. 못 받았으면 버튼이 없고, 다른 것의 자리는 그대로예요 */
+#sky{margin:0 -16px 0 auto;border:0;padding:0 8px;display:inline-flex;align-items:center;gap:5px;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#sky+#find{margin-left:0}
 #tabs button{border:0;border-radius:0;padding:6px 12px;border-bottom:3px solid transparent}
 #tabs [aria-current]{font-weight:700;border-color:var(--on)}
 /* 새 버전이 있으면 "설정" 옆에 빨간 점 */
@@ -172,6 +175,14 @@ body:has(.art,.find){padding-bottom:env(safe-area-inset-bottom,0)}
 .abar .x::after{transform:rotate(-45deg)}
 .find .two{margin-top:0}.find .two+section h2{margin-top:22px}.find .two+details{margin-top:14px}
 .abar span{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+/* 오늘 날씨 */
+.art.sky h1{font-size:16px;line-height:1.5;color:var(--acc)}
+.sky .now{display:flex;align-items:center;gap:14px;margin:4px 0 6px}.sky .now svg{color:var(--acc);flex:none}.sky .now b{font-size:46px;line-height:1.25}.sky .now span{font-size:15px;line-height:1.5;color:var(--soft)}
+.sky .soon{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-weight:600}
+.sky ul{list-style:none;margin:16px 0 0;padding:0;border-block:1px solid var(--line);font-variant-numeric:tabular-nums}
+.sky li{display:grid;grid-template-columns:86px 30px 54px 1fr;align-items:center;gap:8px;min-height:46px}.sky li+li{border-top:1px solid var(--line)}
+.sky li i{display:grid;color:var(--acc)}.sky li span:last-child{text-align:right;color:var(--soft);font-size:15px}
+.sky .src{margin:12px 0 32px;font-size:13px;color:var(--soft)}.sky .src a{color:inherit}
 .art{padding-top:26px}
 .art .cat{display:block;font-size:14px;color:var(--acc);margin-bottom:6px}
 .art h1{font-size:clamp(24px,3.4vw,30px);line-height:1.38;font-weight:700;outline:0}

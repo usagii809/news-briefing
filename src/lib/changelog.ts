@@ -11,6 +11,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.8.59",
+    date: "12/27",
+    title: "오늘 날씨",
+    items: [
+      { tag: "신규", text: "브리핑 위쪽에 지금 기온이 보이고, 누르면 오늘 날씨를 볼 수 있어요" },
+      { tag: "신규", text: "설정의 날씨 지역에서 도시를 고를 수 있어요" }
+    ]
+  },
+  {
     version: "v1.7.57",
     date: "12/27",
     title: "나중에 달라진 내용",
