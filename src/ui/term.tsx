@@ -1,5 +1,5 @@
 // 용어에 점선 긋기와 뜻 창. 기사 · 용어집 · 뜻 창 안에서 같이 써요
-import { createContext, useContext, useMemo, useState } from "react";
+import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import { fullTitle, kid, label, linkTerms, trailTo, type Bit, type Key } from "../lib/brief";
 import { loadSeen } from "../lib/newsData";
 import { toggleKnown, useMine } from "../lib/store";
@@ -15,12 +15,12 @@ export const OpenSeen = createContext<(s: Seen) => void>(() => {});
 /** 한 번에 보여주는 뉴스 수. "더 보기"를 누를 때마다 이만큼 더 */
 const PAGE = 20;
 
-/** "기사 12개에 나왔어요". 누르면 그 기사들이 펼쳐져요 */
-export function SeenNews({ name }: { name: string }) {
+/** "나온 기사 12개". 누르면 그 기사들이 펼쳐져요. children: 같은 줄 앞에 두는 버튼 (용어집의 "알아요") */
+export function SeenNews({ name, children }: { name: string; children?: ReactNode }) {
   const keys = useContext(Keys), open = useContext(OpenSeen);
   const t = useMemo(() => keys.find(([, x]) => x.name === name)?.[1], [keys, name]);
   const [list, setList] = useState<Seen[] | null>(null), [max, setMax] = useState(PAGE), [busy, setBusy] = useState(false);
-  if (!t?.n) return null;
+  if (!t?.n) return children ? <div className="act">{children}</div> : null;
   const toggle = async () => {
     if (list) { setList(null); setMax(PAGE); return; }
     setBusy(true);
@@ -29,9 +29,12 @@ export function SeenNews({ name }: { name: string }) {
   };
   return (
     <div className="seen">
-      <button className="count" aria-expanded={!!list} disabled={busy} onClick={() => void toggle()}>기사 {t.n.toLocaleString()}개에 나왔어요</button>
+      <div className="act">
+        {children}
+        <button className="count" aria-expanded={!!list} disabled={busy} onClick={() => void toggle()}>나온 기사 {t.n.toLocaleString()}개</button>
+      </div>
       {list?.slice(0, max).map((s) => (
-        <a key={`${s.date}/${kid(s.date, s)}`} href={`#${s.date}/${kid(s.date, s)}`} onClick={(e) => { e.preventDefault(); closeSheet(); open(s); }}>
+        <a className="hit" key={`${s.date}/${kid(s.date, s)}`} href={`#${s.date}/${kid(s.date, s)}`} onClick={(e) => { e.preventDefault(); closeSheet(); open(s); }}>
           <span>{s.title}<small>{label(s.date)}</small></span>
         </a>
       ))}
@@ -45,8 +48,8 @@ export const Text = ({ bits, trail = [] }: { bits: Bit[]; trail?: Term[] }) => (
   <>{bits.map((x, n) => (typeof x === "string" ? x : <button key={n} type="button" className="term" aria-haspopup="dialog" onClick={() => showTerm(trailTo(trail, x.term))}>{x.text}</button>))}</>
 );
 
-/** 용어 설명: 읽는 법 · 뜻 · 알아두면 좋은 점. 설명 안의 다른 용어도 눌러요 (자기 자신과 아는 용어는 빼고) */
-export function TermBody({ item: t, name, trail }: { item: Item; name: string; trail?: Term[] }) {
+/** 용어 설명: 읽는 법 · 뜻 · 알아두면 좋은 점. 설명 안의 다른 용어도 눌러요 (자기 자신과 아는 용어는 빼고). children: 나온 기사와 같은 줄에 두는 버튼 */
+export function TermBody({ item: t, name, trail, children }: { item: Item; name: string; trail?: Term[]; children?: ReactNode }) {
   const keys = useContext(Keys), { known } = useMine();
   const [body, why] = useMemo(() => {
     const used = new Set([name]);
@@ -57,7 +60,7 @@ export function TermBody({ item: t, name, trail }: { item: Item; name: string; t
       {t.say && <p className="note">읽는 법: {t.say}</p>}
       <p><Text bits={body} trail={trail} /></p>
       {t.why && <p className="why"><b>알아두면 좋은 점</b><Text bits={why} trail={trail} /></p>}
-      <SeenNews key={name} name={name} />
+      <SeenNews key={name} name={name}>{children}</SeenNews>
     </>
   );
 }

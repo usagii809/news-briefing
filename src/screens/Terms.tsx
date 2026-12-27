@@ -30,7 +30,7 @@ export function Terms({ list, today, at, onAt }: { list: Term[]; today: string; 
   // 급상승 순은 최근 7일로 견주니까 옆의 숫자도 7일 것을 보여줘요. 검색할 땐 기간을 안 봐요
   const span = w ? 0 : at.span, week = mine.sort === "rise";
   const found = sortTerms(rows, mine.sort, (t) => countIn(t, span, today));
-  const num = (t: Term) => { const n = countIn(t, week ? 7 : span, today); return n ? `${week ? "7일 " : ""}${n.toLocaleString()}개` : undefined; };
+  const num = (t: Term) => { const n = countIn(t, week ? 7 : span, today); return n ? `${week ? "7일 " : ""}기사 ${n.toLocaleString()}` : undefined; };
   return (
     <div className="first">
       <h2>용어집<small>{list.length}개</small></h2>
@@ -46,8 +46,8 @@ export function Terms({ list, today, at, onAt }: { list: Term[]; today: string; 
             {["", ...fields].map((f) => <button key={f} aria-pressed={f === at.field} onClick={() => pick(f)}>{f || "전체"}</button>)}
           </ChipRow>
           <div className="pick">
-            <select aria-label="정렬" value={mine.sort} onChange={(e) => { setSort(sortOf(e.target.value)); e.target.blur(); }}>{SORTS.map(([k, name]) => <option key={k} value={k}>{name}</option>)}</select>
-            <select aria-label="기간" value={at.span} onChange={(e) => { onAt({ ...at, span: Number(e.target.value) }); e.target.blur(); }}>{SPANS.map(([k, name]) => <option key={k} value={k}>{name}</option>)}</select>
+            <label><span>{SORTS.find(([k]) => k === mine.sort)![1]}</span><select aria-label="정렬" value={mine.sort} onChange={(e) => { setSort(sortOf(e.target.value)); e.target.blur(); }}>{SORTS.map(([k, name]) => <option key={k} value={k}>{name}</option>)}</select></label>
+            <label><span>{SPANS.find(([k]) => k === at.span)![1]}</span><select aria-label="기간" value={at.span} onChange={(e) => { onAt({ ...at, span: Number(e.target.value) }); e.target.blur(); }}>{SPANS.map(([k, name]) => <option key={k} value={k}>{name}</option>)}</select></label>
           </div>
         </>
       )}

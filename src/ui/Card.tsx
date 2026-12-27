@@ -56,11 +56,10 @@ export function TermCard({ date, item: i, count }: { date: string; item: Item; c
       <summary><h3>{open ? fullTitle(i) : i.title}{count && <small className="num">{count}</small>}</h3></summary>
       {open && (
         <div className="full">
-          <TermBody item={i} name={name} />
-          <div className="act">
+          <TermBody item={i} name={name}>
             <button className={known ? undefined : "yes"} onClick={know}>{known ? "되돌리기" : "알아요"}</button>
             {/^https:\/\//.test(i.url || "") && <a href={i.url} target="_blank" rel="noopener noreferrer">원문 보기</a>}
-          </div>
+          </TermBody>
         </div>
       )}
     </details>
