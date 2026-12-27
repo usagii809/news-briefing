@@ -5,7 +5,7 @@
 - **주소:** https://usagii809.github.io/news-briefing/
 - **기술:** TypeScript · React · Vite · PWA
 - **뉴스:** `news/날짜.json` 하루에 파일 하나. 예약 작업이 매일 아침 올려요
-- **저장:** 읽음 · 스크랩 · 설정은 보는 사람의 기기(localStorage)에만 남아요. 서버로 보내는 건 없어요
+- **저장:** 읽음 · 스크랩 · 아는 용어 · 설정은 보는 사람의 기기(localStorage)에만 남아요. 서버로 보내는 건 없어요
 
 ## 처음 한 번만
 
@@ -21,6 +21,7 @@
 | `npm test` | 계산 · 뉴스 파일 자동 테스트 |
 | `npm run build` | 배포용 파일 만들기 (`dist/`) |
 | `node scripts/check-news.mjs 2026-12-26` | 하루치 뉴스 파일 검사 (설치 없이 돼요) |
+| `node scripts/check-news.mjs --terms` | 용어집에 있는 용어 모두 보기 |
 | `sh scripts/publish-news.sh 2026-12-26` | 하루치 뉴스를 검사해서 `main`에 올리기 |
 
 `main`에 올라가면 GitHub Actions가 테스트 → 빌드 → GitHub Pages 배포까지 자동으로 해요. 뉴스 파일이 잘못되면 배포가 멈추고 전날 화면이 그대로 남아요.
@@ -43,9 +44,10 @@
 |---|---|
 | `news/` | 브리핑 원본. 하루에 파일 하나 |
 | `scripts/news.mjs` | 뉴스 파일 검사 · 앱이 받을 묶음(목록 · 하루치 · 한 달치 · 용어) 만들기. 테스트는 `src/lib/news.test.ts` |
+| `scripts/terms.mjs` | 용어 이름 · 본문에서 용어를 찾는 규칙 (앱과 `news.mjs`가 같이 써요) |
 | `src/lib/brief.ts` | 날짜 · 기사 번호 · 분야 순서 · 꼭 볼 소식 · 숨긴 주제 · 용어 줄긋기. 테스트 있음 |
 | `src/lib/newsData.ts` | 뉴스 받아오기 (목록은 열 때마다, 하루치 · 한 달치는 볼 때만) |
-| `src/lib/store.ts` | 이 기기 기록: 읽음 · 스크랩 · 숨긴 주제 · 글자 크기. 테스트 있음 |
+| `src/lib/store.ts` | 이 기기 기록: 읽음 · 스크랩 · 숨긴 주제 · 아는 용어 · 글자 크기. 테스트 있음 |
 | `src/lib/rail.ts` | 오른쪽 끝 표시의 자리 계산. 테스트 있음 |
 | `src/lib/version.ts` · `changelog.ts` | 새 버전 확인 · 앱 안 업데이트 내역 (쓰는 사람 말로) |
 | `src/screens/` | 브리핑(Today) · 지난 뉴스(Archive) · 스크랩(Saved) · 기사(Article) · 용어집(Terms) · 설정(Settings) |

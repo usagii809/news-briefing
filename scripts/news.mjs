@@ -3,8 +3,11 @@
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { findWord, termName, termWords } from "./terms.mjs";
 
 export const CATS = ["AI", "경제", "정치·사회", "국제", "과학·기술", "생활·건강", "보안", "용어"];
+/** 용어집 분야 (비트코인은 뉴스에선 경제 안에 있어요) */
+export const FIELDS = [...CATS.filter((c) => c !== "용어"), "비트코인"];
 export const KINDS = ["공식 발표", "언론 보도", "분석 자료"];
 const DAY = /^\d{4}-\d\d-\d\d$/;
 const str = (v) => typeof v === "string" && v.trim() !== "";
@@ -32,8 +35,10 @@ export function validate(b, date) {
     if (i.published !== undefined && !realDay(String(i.published))) bad.push(`${at}: published가 날짜가 아니에요`);
     if (i.kind !== undefined && !KINDS.includes(i.kind)) bad.push(`${at}: 모르는 kind예요: ${i.kind}`);
     if (i.tags !== undefined && !(Array.isArray(i.tags) && i.tags.every(str))) bad.push(`${at}: tags는 글자 목록이어야 해요`);
+    if (i.aka !== undefined && !(Array.isArray(i.aka) && i.aka.every(str))) bad.push(`${at}: aka는 글자 목록이어야 해요`);
+    if (i.fields !== undefined && !(Array.isArray(i.fields) && i.fields.length && i.fields.every((f) => FIELDS.includes(f)))) bad.push(`${at}: 모르는 용어집 분야예요: ${i.fields}`);
     if (i.top !== undefined && !(Number.isInteger(i.top) && i.top > 0)) bad.push(`${at}: top은 1부터 시작하는 숫자예요`);
-    for (const k of ["brief", "why", "source", "unverified"]) if (i[k] !== undefined && !str(i[k])) bad.push(`${at}: ${k}는 글자여야 해요`);
+    for (const k of ["brief", "why", "source", "unverified", "bg", "say"]) if (i[k] !== undefined && !str(i[k])) bad.push(`${at}: ${k}는 글자여야 해요`);
   });
   if (!b.items.some((i) => i?.cat !== "용어")) bad.push("뉴스가 한 건도 없어요");
   return bad;
@@ -50,6 +55,36 @@ export function readNews(dir) {
   });
 }
 
+const textOf = (i) => [i.title, i.brief, i.bg, i.body, i.why, i.unverified].filter(Boolean).join("\n");
+const inText = (t, s) => termWords(t).some((w) => findWord(s, w) >= 0);
+/** 뉴스에서 분야 이름: 분야 + 비트코인 소식이면 비트코인도 */
+const fieldsIn = (i) => [i.cat, ...((i.tags || []).includes("비트코인") ? ["비트코인"] : [])];
+
+/** 용어집: 같은 이름은 최신 것 하나만. 그 용어가 나온 뉴스(최신 3건)와 분야를 붙여요 */
+const SEEN = 3;
+export function termsOf(all) {
+  const news = all.flatMap((b) => b.items.filter((i) => i.cat !== "용어").map((i) => ({ i, date: b.date, text: textOf(i) })));
+  const names = new Set(), out = [];
+  for (const b of all) for (const t of b.items) {
+    if (t.cat !== "용어" || names.has(termName(t.title))) continue;
+    names.add(termName(t.title));
+    const hit = [];
+    for (const n of news) { if (hit.length === SEEN) break; if (inText(t, n.text)) hit.push(n); }
+    const fields = t.fields || [...new Set(hit.flatMap((n) => fieldsIn(n.i)))];
+    out.push({ ...t, date: b.date, ...(fields.length && { fields }), seen: hit.map((n) => ({ date: n.date, title: n.i.title })) });
+  }
+  return out;
+}
+
+/** 설명이 필요 없는 영어 */
+const PLAIN = new Set(["AI", "IT", "PC", "TV", "ID"]);
+/** 그날 뉴스에 나왔는데 용어집에 없는 영어 약자 (회사 · 제품 이름도 섞여 나와요) */
+export function missingAbbr(b, all) {
+  const words = new Set(all.flatMap((x) => x.items.filter((i) => i.cat === "용어").flatMap(termWords)));
+  const text = b.items.filter((i) => i.cat !== "용어").map(textOf).join("\n");
+  return [...new Set(text.match(/(?<![A-Za-z0-9.\-_/%])[A-Z][A-Z0-9]{1,}(?![A-Za-z0-9\-_/.]*[A-Za-z0-9])/g) || [])].filter((w) => !words.has(w) && !PLAIN.has(w));
+}
+
 const hash = (s) => createHash("sha256").update(s).digest("hex").slice(0, 10);
 
 /**
@@ -63,7 +98,7 @@ export function bundle(all) {
   const put = (name, value) => { const s = JSON.stringify(value); out[name] = s; return hash(s); };
   const days = all.map((b) => ({ date: b.date, headline: b.headline, updatedAt: b.updatedAt, v: put(`d/${b.date}.json`, b) }));
   const months = [...new Set(all.map((b) => b.date.slice(0, 7)))].map((m) => ({ m, v: put(`m/${m}.json`, all.filter((b) => b.date.startsWith(m))) }));
-  const terms = put("terms.json", all.flatMap((b) => b.items.filter((i) => i.cat === "용어").map((i) => ({ ...i, date: b.date }))));
+  const terms = put("terms.json", termsOf(all));
   put("index.json", { days, months, terms });
   return out;
 }

@@ -3,17 +3,17 @@ import { clean, withRead } from "./store";
 
 describe("이 기기 기록", () => {
   it("비었거나 깨졌으면 새로 시작해요", () => {
-    const empty = { read: {}, saved: {}, hide: [], folded: [], size: 16 };
+    const empty = { read: {}, saved: {}, hide: [], folded: [], known: [], size: 16 };
     expect(clean(null)).toEqual(empty);
     expect(clean("{깨짐")).toEqual(empty);
     expect(clean('{"read":[1],"saved":{"a":{}},"hide":"x","folded":[1,""],"size":"큼"}')).toEqual(empty);
   });
   it("제대로 된 것은 그대로 읽어요", () => {
-    const v = { read: { "2026-12-26": ["a"] }, saved: { a: { date: "2026-12-26", item: { cat: "AI", title: "가", body: "나" }, at: "x" } }, hide: ["코인"], folded: ["경제"], size: 19 };
+    const v = { read: { "2026-12-26": ["a"] }, saved: { a: { date: "2026-12-26", item: { cat: "AI", title: "가", body: "나" }, at: "x" } }, hide: ["코인"], folded: ["경제"], known: ["패치"], size: 19 };
     expect(clean(JSON.stringify(v))).toEqual(v);
   });
-  it("접기가 없던 때의 기록은 모두 펼친 걸로 읽어요", () => {
-    expect(clean('{"read":{"2026-12-26":["a"]},"hide":["코인"],"size":19}')).toEqual({ read: { "2026-12-26": ["a"] }, saved: {}, hide: ["코인"], folded: [], size: 19 });
+  it("접기 · 아는 용어가 없던 때의 기록은 모두 펼친 걸로 읽어요", () => {
+    expect(clean('{"read":{"2026-12-26":["a"]},"hide":["코인"],"size":19}')).toEqual({ read: { "2026-12-26": ["a"] }, saved: {}, hide: ["코인"], folded: [], known: [], size: 19 });
   });
   it("읽음은 겹치지 않게 더하고 최근 90일만 남겨요", () => {
     let m = withRead(withRead(clean(null), "2026-01-01", ["a"]), "2026-01-01", ["a", "b"]);

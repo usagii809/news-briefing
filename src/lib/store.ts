@@ -11,6 +11,8 @@ export interface Mine {
   hide: string[];
   /** 브리핑에서 접어둔 분야 (용어는 "용어") */
   folded: string[];
+  /** 아는 용어 이름들 */
+  known: string[];
   size: number;
 }
 
@@ -28,6 +30,7 @@ export function clean(raw: string | null): Mine {
     saved: Object.fromEntries(obj(v?.saved).filter(([, s]) => (s as Saved)?.item?.title && (s as Saved).date)),
     hide: words(v?.hide),
     folded: words(v?.folded),
+    known: words(v?.known),
     size: Number(v?.size) || 16
   };
 }
@@ -74,6 +77,7 @@ export function toggleSaved(date: string, item: Item): { on: boolean; ok: boolea
 export const hideWord = (w: string) => change((m) => ({ ...m, hide: m.hide.includes(w) ? m.hide : [...m.hide, w] }));
 export const showWord = (w: string) => change((m) => ({ ...m, hide: m.hide.filter((x) => x !== w) }));
 export const toggleFold = (cat: string) => change((m) => ({ ...m, folded: m.folded.includes(cat) ? m.folded.filter((c) => c !== cat) : [...m.folded, cat] }));
+export const toggleKnown = (name: string) => change((m) => ({ ...m, known: m.known.includes(name) ? m.known.filter((x) => x !== name) : [...m.known, name] }));
 export const setSize = (size: number) => change((m) => ({ ...m, size }));
 
 // 다른 탭에서 바꾸면 따라가요

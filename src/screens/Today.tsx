@@ -1,16 +1,18 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { flushSync } from "react-dom";
-import { catsOf, headOf, hidden, news, terms, topOf } from "../lib/brief";
+import { catsOf, headOf, hidden, news, termName, terms, topOf } from "../lib/brief";
 import { isRead, toggleFold, useMine } from "../lib/store";
 import type { Briefing, Item, Pick } from "../lib/types";
 import { Card, TermCard } from "../ui/Card";
+import { ChipRow } from "../ui/ChipRow";
 import { Dots, jumpTo } from "../ui/Dots";
 import { Side, type Section } from "../ui/Side";
 import { noteRead } from "./Article";
 
-const calm = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
+/** 브리핑에 보여주는 용어 수. 나머지는 용어집에서 */
+const TERMS = 5;
 
-export function Today({ b, onPrefs, onOpen }: { b: Briefing; onPrefs: () => void; onOpen: (p: Pick, list: Pick[]) => void }) {
+export function Today({ b, onPrefs, onTerms, onOpen }: { b: Briefing; onPrefs: () => void; onTerms: () => void; onOpen: (p: Pick, list: Pick[]) => void }) {
   const mine = useMine(), d = b.date;
   const cats = useMemo(() => catsOf(b), [b]);
   const every = news(b);
@@ -22,10 +24,10 @@ export function Today({ b, onPrefs, onOpen }: { b: Briefing; onPrefs: () => void
       const items = shown.filter((i) => i.cat === c && !top.includes(i));
       if (items.length) out.push({ id: `sec-${c}`, name: headOf(c), items, cat: c });
     }
-    const t = terms(b);
+    const t = terms(b).filter((i) => !mine.known.includes(termName(i.title))).slice(0, TERMS);
     if (t.length) out.push({ id: "sec-terms", name: "오늘의 용어", items: t, cat: "용어" });
     return out;
-  }, [b, cats, shown]);
+  }, [b, cats, shown, mine.known]);
 
   const shut = (s: Section) => !!s.cat && mine.folded.includes(s.cat);
 
@@ -42,44 +44,13 @@ export function Today({ b, onPrefs, onOpen }: { b: Briefing; onPrefs: () => void
   // 읽는 분야의 버튼을 칠하고, 숨어 있으면 가운데로 데려와요
   const [sec, setSec] = useState("");
   const here = sections.find((s) => s.id === sec) || sections[0];
-  const chips = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const e = chips.current, on = e?.querySelector<HTMLElement>("[aria-current]");
-    if (e && on) e.scrollTo({ left: on.offsetLeft - (e.clientWidth - on.offsetWidth) / 2, behavior: calm() ? "auto" : "smooth" });
-  }, [here?.id, d]);
-  // 버튼이 더 숨어 있는 쪽 끝만 흐리게 하고 화살표를 보여줘요. 끝에 가까워질수록 흐린 폭이 줄어서 사라져요
-  const fade = () => {
-    const e = chips.current;
-    if (!e) return;
-    const set = (side: "l" | "r", rest: number) => {
-      e.style.setProperty(`--f${side}`, `${Math.min(72, Math.max(0, rest))}px`);
-      e.parentElement!.classList.toggle(`more-${side}`, rest > 8);
-    };
-    set("l", e.scrollLeft);
-    set("r", e.scrollWidth - e.clientWidth - e.scrollLeft);
-  };
-  const slide = (to: 1 | -1) => {
-    const e = chips.current!;
-    e.scrollBy({ left: to * e.clientWidth * 0.65, behavior: calm() ? "auto" : "smooth" });
-  };
-  useEffect(() => {
-    fade();
-    const size = new ResizeObserver(fade); // 화면을 돌리거나 글꼴이 늦게 와도 맞게
-    size.observe(chips.current!);
-    for (const b of chips.current!.children) size.observe(b);
-    return () => size.disconnect();
-  }, [sections]);
-
   const read = shown.filter((i) => isRead(mine, d, i)).length, off = every.length - shown.length;
   return (
     <div className="cols first">
       <div>
-        <div className="filt"><div className="chips" ref={chips} onScroll={fade}>
+        <ChipRow at={`${here?.id}|${d}`}>
           {sections.map((s) => <button key={s.id} aria-current={s === here ? "location" : undefined} onClick={() => pick(s)}>{s.cat || "꼭 볼 소식"}</button>)}
-        </div>
-          <button className="slide l" tabIndex={-1} aria-hidden="true" onClick={() => slide(-1)} />
-          <button className="slide r" tabIndex={-1} aria-hidden="true" onClick={() => slide(1)} />
-        </div>
+        </ChipRow>
         {sections.map((s) => {
           const head = <>{s.name}{s.id !== "sec-top" && <small>{s.items.length}{s.id === "sec-terms" ? "개" : "건"}</small>}</>;
           return (
@@ -88,6 +59,7 @@ export function Today({ b, onPrefs, onOpen }: { b: Briefing; onPrefs: () => void
             {!shut(s) && s.items.map((i) => (s.id === "sec-terms"
               ? <TermCard key={`${d}|${i.title}`} date={d} item={i} />
               : <Card key={`${d}|${i.title}`} date={d} item={i} onOpen={open} showCat={s.id === "sec-top"} />))}
+            {!shut(s) && s.id === "sec-terms" && <div className="act more"><button onClick={onTerms}>용어집 보기</button></div>}
           </section>
           );
         })}

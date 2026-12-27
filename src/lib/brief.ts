@@ -1,5 +1,8 @@
 // 브리핑 계산: 날짜 말로 바꾸기 · 기사 번호 · 분야 순서 · 숨긴 주제 · 용어. 화면 없이 테스트할 수 있게 여기 모아요
-import type { Briefing, Item, Term } from "./types";
+import { findWord, termName, termWords } from "../../scripts/terms.mjs";
+import type { Briefing, Item, Seen, Term } from "./types";
+
+export { termName };
 
 export const ORDER = ["AI", "경제", "정치·사회", "국제", "과학·기술", "생활·건강", "일반", "보안"];
 const HEAD: Record<string, string> = { AI: "AI 소식", 일반: "일반 뉴스", 보안: "보안 소식" };
@@ -48,39 +51,48 @@ export function inOrder(items: Item[], cats: string[]) {
 }
 
 /** 용어집: 같은 이름은 최신 것 하나만 (list는 최신이 먼저) */
-export function glossary(list: (Item & { date: string })[]): Term[] {
+export function glossary(list: (Item & { date: string; seen?: Seen[] })[]): Term[] {
   const m = new Map<string, Term>();
   for (const t of list) {
-    const name = t.title.split("(")[0].trim();
+    const name = termName(t.title);
     if (!m.has(name)) m.set(name, { ...t, name });
   }
   return [...m.values()].sort((a, b) => a.name.localeCompare(b.name, "ko"));
 }
 
-export type Key = [word: string, term: Term];
-/** 본문에서 찾을 말: 용어 이름과 영문 약어(대문자 세 글자부터). 긴 말이 먼저 */
-export function termKeys(list: Term[]): Key[] {
-  const keys: Key[] = [];
-  for (const t of list) {
-    const abbr = (t.title.match(/\(([^,)]+)/) || [])[1]?.trim();
-    for (const w of new Set([t.name, ...(abbr && /^[A-Z]{3,}$/.test(abbr) ? [abbr] : [])])) if (w.length > 1) keys.push([w, t]);
-  }
-  return keys.sort((a, b) => b[0].length - a[0].length);
-}
+/** 비트코인은 뉴스에선 경제 안에 있지만 용어집에선 따로 봐요 */
+const FIELDS = ORDER.flatMap((c) => (c === "경제" ? [c, "비트코인"] : [c]));
+/** 용어가 하나라도 있는 분야, 브리핑과 같은 순서로. 새 분야가 생기면 저절로 들어가요 */
+export const fieldsOf = (list: Term[]) => {
+  const at = (c: string) => (FIELDS.includes(c) ? FIELDS.indexOf(c) : FIELDS.length - 1.5);
+  return [...new Set(list.flatMap((t) => t.fields || []))].sort((x, y) => at(x) - at(y));
+};
 
-/** 본문을 글자와 용어로 나눠요. 용어마다 처음 나온 곳 하나만 */
-export function linkTerms(s: string, keys: Key[]): (string | { text: string; term: Term })[] {
-  const hits: { a: number; b: number; t: Term }[] = [], used = new Set<Term>();
+export type Key = [word: string, term: Term];
+/** 본문에서 찾을 말. 긴 말이 먼저 */
+export const termKeys = (list: Term[]): Key[] =>
+  list.flatMap((t) => (termWords(t) as string[]).map((w): Key => [w, t])).sort((a, b) => b[0].length - a[0].length);
+
+export type Bit = string | { text: string; term: Term };
+/**
+ * 글을 글자와 용어로 나눠요. 용어마다 처음 나온 곳 하나만.
+ * used를 이어서 넘기면 요약 · 본문 · 눈여겨볼 점을 통틀어 한 번만 그어요. 아는 용어(known)는 안 그어요
+ */
+export function linkTerms(s: string, keys: Key[], used = new Set<string>(), known: string[] = []): Bit[] {
+  const hits: { a: number; b: number; t: Term }[] = [];
   for (const [w, t] of keys) {
-    if (used.has(t)) continue;
-    let k = s.indexOf(w);
-    while (k >= 0 && /^[A-Z]/.test(w) && /[A-Za-z]/.test((s[k - 1] || "") + (s[k + w.length] || ""))) k = s.indexOf(w, k + 1);
-    if (k >= 0 && !hits.some((h) => k < h.b && k + w.length > h.a)) { hits.push({ a: k, b: k + w.length, t }); used.add(t); }
+    // 긴 용어 안에 든 짧은 용어는 건너뛰고 그다음 자리를 찾아요 ("배당락" 안의 "배당")
+    for (let k = findWord(s, w); k >= 0; k = findWord(s, w, k + 1)) if (!hits.some((h) => k < h.b && k + w.length > h.a)) hits.push({ a: k, b: k + w.length, t });
   }
   hits.sort((x, y) => x.a - y.a);
-  const out: (string | { text: string; term: Term })[] = [];
+  const out: Bit[] = [];
   let p = 0;
-  for (const h of hits) { out.push(s.slice(p, h.a), { text: s.slice(h.a, h.b), term: h.t }); p = h.b; }
+  for (const h of hits) {
+    if (used.has(h.t.name) || known.includes(h.t.name)) continue;
+    used.add(h.t.name);
+    out.push(s.slice(p, h.a), { text: s.slice(h.a, h.b), term: h.t });
+    p = h.b;
+  }
   out.push(s.slice(p));
   return out;
 }

@@ -11,6 +11,17 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.2.33",
+    date: "12/27",
+    title: "쉬워진 용어집",
+    items: [
+      { tag: "신규", text: "뜻을 보고 ‘알아요’를 누르면 아는 용어로 옮겨지고 기사 점선도 사라져요" },
+      { tag: "신규", text: "용어집을 분야별로 보고, 그 용어가 나온 뉴스로 바로 갈 수 있어요" },
+      { tag: "신규", text: "어려운 소식은 ‘배경부터 보기’를 펼쳐 볼 수 있어요" },
+      { tag: "변경", text: "요약과 눈여겨볼 점의 용어도 눌러서 뜻을 볼 수 있어요. 점선은 처음 나올 때 한 번만 보여요" }
+    ]
+  },
+  {
     version: "v1.1.31",
     date: "12/27",
     title: "업데이트 중 표시",

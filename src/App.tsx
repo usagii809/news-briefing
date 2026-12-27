@@ -2,13 +2,13 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { DAY, catsOf, dayOf, glossary, hidden, inOrder, kid, label, news, p2, termKeys } from "./lib/brief";
 import { loadDay, retry, useNews } from "./lib/newsData";
 import { isRead, useMine } from "./lib/store";
-import type { DayRef, Pick } from "./lib/types";
+import type { DayRef, Pick, Seen } from "./lib/types";
 import { updateToLatest, useUpdateAvailable } from "./lib/version";
 import { Archive } from "./screens/Archive";
 import { Article, ArticleBar } from "./screens/Article";
 import { SavedList } from "./screens/Saved";
 import { Settings } from "./screens/Settings";
-import { Terms } from "./screens/Terms";
+import { Terms, type TermsAt } from "./screens/Terms";
 import { Today } from "./screens/Today";
 import { hrefOf, opened } from "./ui/Card";
 import { Overlay, sheetOpen } from "./ui/overlay";
@@ -43,7 +43,7 @@ export default function App() {
   const n = useNews(), mine = useMine();
   const [{ view, cur, art }, setAt] = useState(fromHash);
   const [queue, setQueue] = useState<Pick[]>([]);
-  const [q, setQ] = useState(""), [tq, setTq] = useState("");
+  const [q, setQ] = useState(""), [termsAt, setTermsAt] = useState<TermsAt>({ q: "", known: false, field: "" });
 
   const days = n.index?.days || [];
   const at = Math.max(0, days.findIndex((d) => d.date === cur));
@@ -82,15 +82,18 @@ export default function App() {
   const go = (d: string) => { opened.clear(); setAt({ view: "today", cur: d === days[0]?.date ? null : d, art: null }); setHash(d); };
 
   // 기사 열기: 뒤로 가기로 돌아올 수 있게 주소를 하나 쌓고, 보던 자리를 적어둬요
-  const openNews = (p: Pick, list: Pick[]) => {
+  const openNews = (p: Pick, list: Pick[]) => openAt(p.date, p.item, list);
+  /** 용어집에서 그 용어가 나온 뉴스로. 그날 뉴스는 열면서 받아요 */
+  const openSeen = (s: Seen) => openAt(s.date, s, []);
+  const openAt = (date: string, i: { title: string }, list: Pick[]) => {
     left.current = { hash: location.hash, y: scrollY, day: day?.date };
     setQueue(list);
     try {
       history.scrollRestoration = "manual"; // 목록 자리는 아래에서 직접 되돌려요
-      history.pushState({ list: true }, "", hrefOf(p.date, p.item));
+      history.pushState({ list: true }, "", hrefOf(date, i));
       history.scrollRestoration = "auto";
     } catch { /* 주소를 못 바꿔도 기사는 열려요 */ }
-    setAt((was) => ({ ...was, art: { date: p.date, id: kid(p.date, p.item) } }));
+    setAt((was) => ({ ...was, art: { date, id: kid(date, i) } }));
   };
   // 다음 뉴스는 주소를 쌓지 않아서, 몇 개를 읽어도 뒤로 가기 한 번이면 목록이에요
   const openNext = (p: Pick) => {
@@ -173,10 +176,10 @@ export default function App() {
           empty && n.index && !n.stale ? <p className="msg">아직 저장된 브리핑이 없어요. 첫 브리핑이 올라오면 여기에 나타나요.</p>
           : lost || (empty && n.stale) ? <div className="msg"><p>뉴스를 불러오지 못했어요. 인터넷 연결을 확인해주세요.</p><button style={{ marginTop: 16 }} onClick={retry}>다시 불러오기</button></div>
           : <p className="msg">브리핑을 불러오고 있어요.</p>
-        ) : view === "today" ? <Today b={b!} onPrefs={() => show("prefs")} onOpen={openNews} />
+        ) : view === "today" ? <Today b={b!} onPrefs={() => show("prefs")} onTerms={() => show("terms")} onOpen={openNews} />
           : view === "archive" ? <Archive q={q} onQ={setQ} go={go} onOpen={openNews} />
           : view === "saved" ? <SavedList onOpen={openNews} />
-          : view === "terms" ? <Terms list={list} q={tq} onQ={setTq} />
+          : view === "terms" ? <Terms list={list} at={termsAt} onAt={setTermsAt} onSeen={openSeen} />
           : <Settings newer={newer} onUpdate={update} />}
       </main>
       </div>

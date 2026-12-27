@@ -56,6 +56,8 @@ main{padding-block:22px 56px}
 #side li button{min-height:0;font-size:14px;line-height:1.5;padding:7px 18px;color:var(--soft)}
 #side li button:hover{color:var(--ink);background:var(--bg)}
 .filt,#dots{display:none}
+.filt.show{display:block;padding-block:10px}
+@media(min-width:761px){.filt .slide{display:none}}
 /* 휴대폰 오른쪽 끝의 표시. 머리띠 · 분야 버튼 아래부터 아래 메뉴 위까지, 표시가 많으면 촘촘해져요. 잡는 폭은 24px */
 #dots{position:fixed;right:env(safe-area-inset-right,0);top:calc(254px + env(safe-area-inset-top,0px));bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:2;flex-direction:column;justify-content:center;pointer-events:none}
 #dots>div{position:relative;max-height:100%;width:24px;display:flex;flex-direction:column;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
@@ -82,7 +84,7 @@ body:has(.cols):not(:has(.art)){background:var(--page)}
 .cols section.shut{border:0}.cols section.shut h2{margin-bottom:6px}
 .cols .end{border-top:0;margin-top:20px}
 .cols #side{background:var(--card)}
-.cols .filt{background:var(--page)}.filt .chips button:not([aria-current]){background:var(--card)}
+.cols .filt{background:var(--page)}.filt .chips button:not([aria-current],[aria-pressed=true]){background:var(--card)}
 #dots .held::before{background:var(--card)}
 /* 분야 버튼 줄 양 끝의 화살표. 그쪽에 숨은 버튼이 있을 때만 */
 .slide{position:absolute;top:10px;width:40px;height:44px;padding:0;border:0;opacity:0;visibility:hidden;transition:opacity .15s,visibility .15s}
@@ -122,6 +124,20 @@ summary::-webkit-details-marker{display:none}
 summary::after{content:'';position:absolute;right:6px;top:25px;width:9px;height:9px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg)}
 [open]>summary::after{transform:rotate(225deg);top:30px}
 summary h3{font-size:18px;line-height:1.45;font-weight:700}
+/* 용어: 나온 뉴스 · 알아요 */
+.seen{margin-bottom:16px;font-size:15px}.seen b{color:var(--acc);font-size:14px}
+.seen a{display:flex;align-items:center;min-height:44px;padding:7px 0;border-bottom:1px solid var(--line);color:inherit;line-height:1.5;text-decoration:none}
+.act .yes{border-color:var(--acc);color:var(--acc);font-weight:700}
+.more{padding:14px 0 18px;border-top:1px solid var(--line)}
+/* 용어집: 배울 용어 · 아는 용어 */
+.two{display:grid;grid-template-columns:1fr 1fr;max-width:420px;margin:14px 0 4px;padding:3px;background:var(--tint);border-radius:8px}
+.two button{border:0;border-radius:6px;min-height:42px;color:var(--soft)}
+.two [aria-pressed=true]{background:var(--acc);color:var(--bg);font-weight:700}
+/* 기사의 배경: 접어두고, 모르는 소식일 때만 펼쳐요 */
+.bg{background:var(--tint);border:0;border-radius:6px;margin-bottom:20px;font-size:var(--fs);line-height:1.7}
+.bg summary{padding:12px 40px 12px 16px;color:var(--acc);font-weight:600;font-size:15px}
+.bg summary::after{right:18px;top:17px}.bg[open]>summary::after{top:22px}
+.bg p{padding:0 16px 14px}
 /* 기사 화면: 분야 → 제목 → 출처 → 도톰한 요약 → 보통 굵기 본문. 본문 · 요약 크기는 설정의 글자 크기를 따라가요 */
 body:has(.art){padding-bottom:env(safe-area-inset-bottom,0)}
 .abar{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0)}
@@ -168,7 +184,7 @@ body:has(.art){padding-bottom:env(safe-area-inset-bottom,0)}
 .rel{margin-bottom:16px}.rel ul{margin:4px 0 0;padding-left:20px}
 dialog{border:0;border-radius:8px;background:var(--bg);color:var(--ink);padding:22px;width:min(520px,calc(100vw - 32px));max-height:80vh;overflow:auto}
 dialog::backdrop{background:#0009}
-dialog h2{margin:0 0 10px}dialog p{margin-bottom:12px;white-space:pre-line}dialog .chips{margin:12px 0}
+dialog h2{margin:0 0 10px;outline:0}dialog p{margin-bottom:12px;white-space:pre-line}dialog .chips{margin:12px 0}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:4px;z-index:9;width:max-content;max-width:90vw}
 /* 새 버전을 받는 동안. 뒤는 살짝 흐리게 */
 .upd{position:fixed;inset:0;z-index:10;display:grid;place-items:center;touch-action:none;background:#0002;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
@@ -178,4 +194,5 @@ dialog h2{margin:0 0 10px}dialog p{margin-bottom:12px;white-space:pre-line}dialo
 @media(max-width:860px){.split{grid-template-columns:minmax(0,1fr);gap:0}}
 @media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}#side{display:none}#dots{display:flex}
  .cols section,.cols .end{margin-right:8px} /* 오른쪽 끝 표시와 붙어 보이지 않게 */
+.filt.show{margin-top:0}
  .filt{display:block;position:sticky;top:0;z-index:3;background:var(--bg);padding-block:10px;margin-top:-10px}.filt .chips{--l:max(16px,4vw,env(safe-area-inset-left));--r:max(16px,4vw,env(safe-area-inset-right));margin-inline:calc(-1*var(--l)) calc(-1*var(--r));padding-inline:var(--l) var(--r);position:relative;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.filt .chips::-webkit-scrollbar{display:none}.filt .chips{--m:linear-gradient(to right,transparent calc(var(--fl,0px)*.45),#000 var(--fl,0px),#000 calc(100% - var(--fr,0px)),transparent calc(100% - var(--fr,0px)*.45));-webkit-mask-image:var(--m);mask-image:var(--m)}.filt button{flex:none}section,details{scroll-margin-top:76px}}

@@ -11,6 +11,14 @@ export interface Item {
   kind?: string;
   unverified?: string;
   tags?: string[];
+  /** 어려운 소식의 배경 설명 */
+  bg?: string;
+  /** 용어만: 영어를 읽는 법 */
+  say?: string;
+  /** 용어만: 본문에서 같은 뜻으로 쓰는 다른 표기 */
+  aka?: string[];
+  /** 용어만: 용어집 분야. 없으면 그 용어가 나온 기사의 분야 */
+  fields?: string[];
   /** 꼭 볼 소식 순서 (1부터) */
   top?: number;
 }
@@ -25,4 +33,6 @@ export interface DayRef { date: string; headline: string; updatedAt: string; v: 
 export interface NewsIndex { days: DayRef[]; months: { m: string; v: string }[]; terms: string }
 
 export interface Saved { date: string; item: Item; at: string }
-export interface Term extends Item { date: string; name: string }
+/** 용어가 나온 기사 (최신이 먼저, 배포할 때 찾아둬요) */
+export interface Seen { date: string; title: string }
+export interface Term extends Item { date: string; name: string; seen?: Seen[] }

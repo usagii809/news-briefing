@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { bundle, readNews, validate } from "../../scripts/news.mjs";
+import { bundle, missingAbbr, readNews, termsOf, validate } from "../../scripts/news.mjs";
 
 const dir = fileURLToPath(new URL("../../news", import.meta.url));
 const ok = (date = "2026-12-26") => ({ date, headline: "제목", updatedAt: `${date}T00:00:00Z`, items: [{ cat: "AI", title: "가", body: "나", url: "https://a.kr/1" }, { cat: "용어", title: "다(ABC)", body: "라" }] });
@@ -16,6 +16,25 @@ describe("뉴스 파일", () => {
     expect(validate(bad, "2026-12-26")).toHaveLength(3);
     expect(validate(null)).toHaveLength(1);
     expect(validate({ ...ok("2026-02-30") })).toContain("date가 날짜가 아니에요: 2026-02-30");
+  });
+  it("용어에 나온 뉴스와 분야를 붙여요 (최신이 먼저, 비트코인 소식은 비트코인도)", () => {
+    const day = (date: string, items: object[]) => ({ date, items });
+    const all = [
+      day("2026-12-27", [{ cat: "경제", title: "나", body: "ETF 자금", tags: ["비트코인"] }]),
+      day("2026-12-26", [{ cat: "보안", title: "가", body: "ETF와 RCE" }, { cat: "용어", title: "ETF(Fund)", body: "뜻" }, { cat: "용어", title: "안 나온 말", body: "뜻" }])
+    ];
+    const [etf, none] = termsOf(all as never);
+    expect(etf.seen).toEqual([{ date: "2026-12-27", title: "나" }, { date: "2026-12-26", title: "가" }]);
+    expect(etf.fields).toEqual(["경제", "비트코인", "보안"]);
+    expect(none.seen).toEqual([]);
+    expect(missingAbbr(all[1] as never, all as never)).toEqual(["RCE"]);
+  });
+  it("용어집 분야가 잘못되면 짚어줘요", () => {
+    const b = ok(), t = b.items[1] as { fields?: string[] };
+    t.fields = ["경제", "비트코인"];
+    expect(validate(b, "2026-12-26")).toEqual([]);
+    t.fields = ["코인"];
+    expect(validate(b, "2026-12-26")).toHaveLength(1);
   });
   it("내용이 바뀐 날만 주소 번호가 바뀌어요", () => {
     const a = ok("2027-01-01"), b = ok("2026-12-31");

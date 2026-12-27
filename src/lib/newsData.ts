@@ -1,11 +1,11 @@
 // 뉴스 받아오기. 목록(index.json)은 열 때마다 새로, 하루치 · 한 달치는 볼 때만 받아요
 import { useSyncExternalStore } from "react";
-import type { Briefing, Item, NewsIndex } from "./types";
+import type { Briefing, Item, NewsIndex, Seen } from "./types";
 
 export interface NewsState {
   index: NewsIndex | null;
   days: ReadonlyMap<string, Briefing>;
-  terms: (Item & { date: string })[];
+  terms: (Item & { date: string; seen?: Seen[] })[];
   /** 마지막으로 목록을 받으려다 실패했어요 (저장해 둔 목록으로 보여주는 중) */
   stale: boolean;
   /** 이 날짜는 받지 못했어요 */

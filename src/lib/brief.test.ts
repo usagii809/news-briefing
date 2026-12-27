@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { catsOf, glossary, hidden, inOrder, kid, label, linkTerms, termKeys, topOf } from "./brief";
+import { catsOf, fieldsOf, glossary, hidden, inOrder, kid, label, linkTerms, termKeys, topOf } from "./brief";
 import type { Item } from "./types";
 
 const item = (title: string, more: Partial<Item> = {}): Item => ({ cat: "AI", title, body: "본문", ...more });
@@ -44,7 +44,27 @@ describe("용어", () => {
     const body = "XPQCX와 PQC는 달라요. 양자내성암호는 PQC예요.";
     const out = linkTerms(body, keys);
     expect(out.map((x) => (typeof x === "string" ? x : x.text)).join("")).toBe(body);
-    expect(out.filter((x) => typeof x !== "string").map((x) => (x as { text: string }).text)).toEqual(["양자내성암호"]);
+    expect(out.filter((x) => typeof x !== "string").map((x) => (x as { text: string }).text)).toEqual(["PQC"]);
     expect(linkTerms("XPQCX 다음 PQC", keys)[0]).toBe("XPQCX 다음 ");
+  });
+  const cut = (s: string, titles: string[], used?: Set<string>, known?: string[]) =>
+    linkTerms(s, termKeys(glossary(titles.map((x) => t(x)))), used, known).flatMap((x) => (typeof x === "string" ? [] : [x.text]));
+  it("낱말로 쓰인 자리에만 그어요", () => {
+    expect(cut("로그인 뒤 디스패치", ["로그(Log)", "패치(Patch)"])).toEqual([]);
+    expect(cut("로그를 보고 패치하세요", ["로그(Log)", "패치(Patch)"])).toEqual(["로그", "패치"]);
+    expect(cut("CVE-2026-1과 20MW, 8기가와트급", ["CVE(Common)", "메가와트(MWH)", "기가와트(GW)"])).toEqual(["CVE", "기가와트"]);
+  });
+  it("요약에서 그은 용어는 본문에서 다시 안 긋고, 아는 용어는 아예 안 그어요", () => {
+    const used = new Set<string>();
+    expect(cut("패치 소식", ["패치(Patch)", "취약점(V)"], used)).toEqual(["패치"]);
+    expect(cut("취약점 패치", ["패치(Patch)", "취약점(V)"], used)).toEqual(["취약점"]);
+    expect(cut("취약점 패치", ["패치(Patch)", "취약점(V)"], undefined, ["패치"])).toEqual(["취약점"]);
+  });
+  it("아는 긴 용어 안의 짧은 용어도 안 그어요", () => {
+    expect(cut("현물 ETF와 ETF", ["현물 ETF(Spot)", "ETF(Fund)"], undefined, ["현물 ETF"])).toEqual(["ETF"]);
+  });
+  it("용어집 분야는 브리핑 순서대로, 비트코인은 경제 다음, 새 분야도 저절로", () => {
+    const f = (...fields: string[]) => ({ ...t(fields.join()), fields });
+    expect(fieldsOf(glossary([f("보안", "비트코인"), f("문화"), f("경제"), f("AI")]))).toEqual(["AI", "경제", "비트코인", "문화", "보안"]);
   });
 });
