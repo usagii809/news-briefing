@@ -11,6 +11,12 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.3.51",
+    date: "12/27",
+    title: "용어집 문구 줄이기",
+    items: [{ tag: "변경", text: "용어집의 정렬 이름과 급상승순의 기사 수를 짧게 바꿨어요" }]
+  },
+  {
     version: "v1.3.50",
     date: "12/27",
     title: "분야 순서 초기화",

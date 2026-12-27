@@ -30,7 +30,7 @@ export function Terms({ list, today, at, onAt }: { list: Term[]; today: string; 
   // 급상승 순은 최근 7일로 견주니까 옆의 숫자도 7일 것을 보여줘요. 검색할 땐 기간을 안 봐요
   const span = w ? 0 : at.span, week = mine.sort === "rise";
   const found = sortTerms(rows, mine.sort, (t) => countIn(t, span, today));
-  const num = (t: Term) => { const n = countIn(t, week ? 7 : span, today); return n ? `${week ? "7일 " : ""}기사 ${n.toLocaleString()}` : undefined; };
+  const num = (t: Term) => { const n = countIn(t, week ? 7 : span, today); return n ? week ? `최근 7일 ${n.toLocaleString()}건` : `기사 ${n.toLocaleString()}` : undefined; };
   return (
     <div className="first">
       <h2>용어집<small>{list.length}개</small></h2>

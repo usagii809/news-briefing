@@ -87,7 +87,7 @@ export const fieldsOf = (list: Term[], mine: string[] = []) =>
   [...new Set(list.flatMap((t) => t.fields || []))].sort(byOrder(orderOf(mine).flatMap((c) => (c === "경제" ? [c, "비트코인"] : [c]))));
 
 /** 용어집 정렬. 맨 앞이 처음 보이는 순서 */
-export const SORTS = [["many", "많이 나온 순"], ["few", "적게 나온 순"], ["recent", "최근에 나온 순"], ["new", "새로 추가된 순"], ["rise", "요즘 급상승 순"], ["abc", "가나다·ABC순"]] as const;
+export const SORTS = [["many", "많은 순"], ["few", "적은 순"], ["recent", "최근 등장순"], ["new", "최근 추가순"], ["rise", "급상승순"], ["abc", "가나다순"]] as const;
 export type Sort = (typeof SORTS)[number][0];
 export const sortOf = (s: unknown): Sort => SORTS.find(([k]) => k === s)?.[0] || "many";
 
