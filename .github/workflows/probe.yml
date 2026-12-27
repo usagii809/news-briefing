@@ -1,0 +1,10 @@
+name: weather probe
+on: { push: { branches: [weather-probe] } }
+permissions: { contents: read }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node probe.mjs
+        env: { KEY: "${{ secrets.DATA_GO_KR_KEY }}" }
