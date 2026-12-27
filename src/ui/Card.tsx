@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { briefOf, fullTitle, kid, label, termName } from "../lib/brief";
+import { marksOf } from "../lib/fig";
 import { isRead, toggleKnown, useMine } from "../lib/store";
 import type { Item } from "../lib/types";
 import { toast } from "./overlay";
@@ -7,6 +8,17 @@ import { TermBody } from "./term";
 
 /** 기사 화면 주소. 가족에게 보내면 그 기사가 바로 열려요 */
 export const hrefOf = (date: string, i: { title: string }) => `#${date}/${kid(date, i)}`;
+
+/** 제목 앞 작은 아이콘. 글자(이모티콘)는 휴대폰마다 모양이 달라서 선으로 직접 그려요 */
+function Marks({ figs }: { figs: Item["figs"] }) {
+  const { chart, picture } = marksOf(figs);
+  return (
+    <>
+      {chart && <svg className="mark" viewBox="0 0 20 20" role="img" aria-label="도표 있음"><path d="M2.5 17.5h15M5 14.5V10M10 14.5V3M15 14.5V7" /></svg>}
+      {picture && <svg className="mark" viewBox="0 0 20 20" role="img" aria-label="그림 있음"><rect x="2" y="3" width="16" height="14" rx="2.5" /><path d="m2.5 14.5 4.5-4.5 3.5 3.5 2.5-2.5 4.5 4" /><circle cx="13.2" cy="7" r="1" /></svg>}
+    </>
+  );
+}
 
 /** 목록의 기사 한 줄. 누르면 기사 화면으로 들어가요 */
 export function Card({ date, item: i, onOpen, showCat, showDate }: { date: string; item: Item; onOpen: (date: string, i: Item) => void; showCat?: boolean; showDate?: boolean }) {
@@ -21,7 +33,7 @@ export function Card({ date, item: i, onOpen, showCat, showDate }: { date: strin
         onOpen(date, i);
       }}
     >
-      <h3>{i.title}</h3>
+      <h3><Marks figs={i.figs} />{i.title}</h3>
       <p>{briefOf(i)}</p>
       <div className="meta">
         {showCat && <b>{i.cat}</b>}

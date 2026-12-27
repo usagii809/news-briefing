@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { badFigs } from "../../scripts/figs.mjs";
-import { barScale, digits, gap, show, ticks } from "./fig";
+import { barScale, digits, gap, marksOf, show, ticks } from "./fig";
 
 describe("그림 계산", () => {
   it("소수 자리를 맞추고 부호를 붙여요", () => {
@@ -33,6 +33,16 @@ describe("그림 계산", () => {
   });
 });
 
+describe("목록 아이콘", () => {
+  it("도표와 그림을 나눠요", () => {
+    const of = (...types: string[]) => marksOf(types.map((type) => ({ type })) as never);
+    expect(marksOf(undefined)).toEqual({ chart: false, picture: false });
+    expect(of("bars", "table")).toEqual({ chart: true, picture: false });
+    expect(of("route")).toEqual({ chart: false, picture: true });
+    expect(of("line", "timeline")).toEqual({ chart: true, picture: true });
+  });
+});
+
 describe("그림 검사", () => {
   const item = (fig: object) => ({ cat: "경제", title: "가", body: "하나\n\n둘", figs: [{ title: "제목", source: "자료", after: 1, ...fig }] });
   const rows = [{ name: "가", value: 60 }, { name: "나", value: 40 }];
@@ -48,7 +58,7 @@ describe("그림 검사", () => {
   });
   it("틀린 그림을 짚어줘요", () => {
     const bad = [
-      { type: "pie", rows }, { type: "bars", rows, after: 3 }, { type: "bars", rows, source: "" }, { type: "bars", rows: [{ name: "가", value: "60" }, rows[1]] }, { type: "bars", rows, 메모: "x" },
+      { type: "pie", rows }, { type: "bars", rows, after: 3 }, { type: "bars", rows, source: "" }, { type: "bars", rows, desc: "가".repeat(151) }, { type: "bars", rows: [{ name: "가", value: "60" }, rows[1]] }, { type: "bars", rows, 메모: "x" },
       { type: "share", unit: "%", rows: [rows[0], { name: "나", value: 20 }] }, { type: "line", x: ["1월", "2월", "3월"], lines: [{ name: "가", values: [1, 2] }] },
       { type: "timeline", rows: [{ when: "1일", what: "가", state: "예정" }, { when: "2일", what: "나", state: "지남" }] }, { type: "table", cols: ["가", "나"], rows: [{ name: "입장", cells: ["찬성"] }] }
     ];

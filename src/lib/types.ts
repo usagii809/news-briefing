@@ -34,7 +34,7 @@ export interface Item {
 export interface Row { name: string; value: number }
 export interface Step { title: string; sub?: string; now?: boolean }
 /** 기사 속 그림. after = 몇 번째 문단 뒤에 넣을지 (1부터). 모양 검사는 scripts/figs.mjs, 설명은 docs/figures.md */
-export type Fig = { title: string; note?: string; source: string; after: number } & (
+export type Fig = { title: string; note?: string; /** 그림 밑 설명 */ desc?: string; source: string; after: number } & (
   | { type: "bars"; unit?: string; sign?: boolean; rows: Row[]; base?: Row }
   | { type: "cols"; unit?: string; sign?: boolean; rows: Row[] }
   | { type: "line"; unit?: string; x: string[]; lines: { name: string; values: number[] }[] }

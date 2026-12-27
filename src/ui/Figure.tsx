@@ -15,6 +15,7 @@ export function Figure({ fig: f }: { fig: Fig }) {
       <b className="ft" id={id}>{f.title}</b>
       {f.note && <small className="fn">{f.note}</small>}
       {body}
+      {f.desc && <p className="fd">{f.desc}</p>}
       <figcaption>자료: {f.source}</figcaption>
     </figure>
   );

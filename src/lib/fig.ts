@@ -1,7 +1,10 @@
 // 그림 계산: 숫자 쓰기 · 막대 자리 · 눈금. 화면 없이 테스트할 수 있게 여기 모아요
-import type { Row } from "./types";
+import type { Fig, Row } from "./types";
 
 const round = (n: number, d = 6) => Math.round(n * 10 ** d) / 10 ** d;
+/** 목록 제목 앞 아이콘: 숫자나 표로 견주는 건 도표, 순서나 모양을 보여주는 건 그림 */
+const PICTURES = ["timeline", "flow", "route"];
+export const marksOf = (figs: Fig[] = []) => ({ chart: figs.some((f) => !PICTURES.includes(f.type)), picture: figs.some((f) => PICTURES.includes(f.type)) });
 /** 이 그림에서 쓸 소수 자리: 가장 자세한 값에 맞춰요 (0.1과 0.11이면 0.10과 0.11) */
 export const digits = (list: number[]) => Math.min(4, Math.max(0, ...list.map((v) => (String(round(v)).split(".")[1] || "").length)));
 /** 숫자 + 단위. %처럼 기호인 단위와 "억 원" 모두 숫자에 바로 붙여요. sign이면 오른 값에 + */

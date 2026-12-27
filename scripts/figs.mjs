@@ -4,7 +4,7 @@ export const FIGS = ["bars", "cols", "line", "share", "change", "timeline", "flo
 const str = (v) => typeof v === "string" && v.trim() !== "";
 const num = (v) => typeof v === "number" && Number.isFinite(v);
 const list = (v, min, max) => Array.isArray(v) && v.length >= min && v.length <= max;
-const COMMON = ["type", "title", "note", "source", "after"];
+const COMMON = ["type", "title", "note", "desc", "source", "after"];
 /** 종류마다 쓰는 칸 */
 const KEYS = {
   bars: ["unit", "sign", "rows", "base"], cols: ["unit", "sign", "rows"], line: ["unit", "x", "lines"], share: ["unit", "rows"], change: ["unit", "from", "to"],
@@ -27,6 +27,7 @@ function check(f, paras) {
   need(str(f.title), "title이 비었어요");
   need(str(f.source), "source(자료 출처)가 비었어요");
   need(f.note === undefined || str(f.note), "note는 글자여야 해요");
+  need(f.desc === undefined || (str(f.desc) && f.desc.length <= 150), "desc는 150자까지의 글자예요");
   need(f.unit === undefined || typeof f.unit === "string", "unit은 글자여야 해요");
   need(f.sign === undefined || typeof f.sign === "boolean", "sign은 true나 false예요");
   need(Number.isInteger(f.after) && f.after >= 1 && f.after <= paras, `after는 1부터 ${paras}까지의 문단 번호예요`);

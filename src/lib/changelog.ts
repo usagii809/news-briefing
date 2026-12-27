@@ -11,6 +11,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.5.55",
+    date: "12/27",
+    title: "도표 · 그림 아이콘",
+    items: [
+      { tag: "신규", text: "도표나 그림이 있는 기사는 목록의 제목 앞에 작은 아이콘이 보여요" },
+      { tag: "신규", text: "그림 밑에서 읽는 법을 볼 수 있어요" }
+    ]
+  },
+  {
     version: "v1.5.54",
     date: "12/27",
     title: "그림으로 보는 뉴스",
