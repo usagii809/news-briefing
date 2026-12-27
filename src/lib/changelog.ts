@@ -11,6 +11,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.3.48",
+    date: "12/27",
+    title: "창 닫기 버튼을 위에",
+    items: [
+      { tag: "변경", text: "창을 내려도 제목과 닫기(✕) 버튼이 위에 그대로 보여요" },
+      { tag: "수정", text: "창을 끌 때 뒤 화면이 같이 움직이지 않아요" }
+    ]
+  },
+  {
     version: "v1.3.47",
     date: "12/27",
     title: "로딩 화면",
