@@ -13,6 +13,7 @@ import { Today } from "./screens/Today";
 import { hrefOf, opened } from "./ui/Card";
 import { Overlay, sheetOpen } from "./ui/overlay";
 import { Keys } from "./ui/term";
+import { ToTop } from "./ui/ToTop";
 import { Updating } from "./ui/Updating";
 
 const VIEWS = [["today", "브리핑"], ["archive", "지난 뉴스"], ["saved", "스크랩"], ["terms", "용어집"], ["prefs", "설정"]] as const;
@@ -183,6 +184,7 @@ export default function App() {
           : view === "terms" ? <Terms list={list} at={termsAt} onAt={setTermsAt} onSeen={openSeen} />
           : <Settings newer={newer} onUpdate={update} />}
       </main>
+      <ToTop off={!!art} view={`${view}|${day?.date}`} />
       </div>
       <Overlay />
       <Updating busy={busy} />

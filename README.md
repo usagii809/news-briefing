@@ -50,9 +50,10 @@
 | `src/lib/newsData.ts` | 뉴스 받아오기 (목록은 열 때마다, 하루치 · 한 달치는 볼 때만) |
 | `src/lib/store.ts` | 이 기기 기록: 읽음 · 스크랩 · 숨긴 주제 · 아는 용어 · 글자 크기. 테스트 있음 |
 | `src/lib/rail.ts` | 오른쪽 끝 표시의 자리 계산. 테스트 있음 |
+| `src/lib/upward.ts` | "맨 위로" 버튼을 보여줄 때. 테스트 있음 |
 | `src/lib/version.ts` · `changelog.ts` | 새 버전 확인 · 앱 안 업데이트 내역 (쓰는 사람 말로) |
 | `src/screens/` | 브리핑(Today) · 지난 뉴스(Archive) · 스크랩(Saved) · 기사(Article) · 용어집(Terms) · 설정(Settings) |
-| `src/ui/` | 목록의 기사 한 줄 · 용어 · 옆 목록 · 오른쪽 점 · 창과 알림 |
+| `src/ui/` | 목록의 기사 한 줄 · 용어 · 옆 목록 · 오른쪽 점 · 맨 위로 버튼 · 창과 알림 |
 | `docs/CHANGELOG.md` · `docs/decisions.md` | 버전별 내역 · 정한 규칙과 이유 |
 | `.github/check-layout.mjs` | 배포 전 파일 위치 확인 |
 | `docs/icon.svg` · `scripts/make-icons.sh` | 앱 아이콘 원본 · PNG 만들기 |
