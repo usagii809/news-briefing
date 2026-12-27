@@ -10,6 +10,7 @@ export interface Release {
 }
 
 export const CHANGELOG: Release[] = [
+  { version: "v1.3.52", date: "12/27", title: "버튼 이름 다듬기", items: [{ tag: "변경", text: "‘나온 기사 N개’를 ‘관련 기사 N건’으로 바꿨어요" }] },
   {
     version: "v1.3.51",
     date: "12/27",

@@ -15,7 +15,7 @@ export const OpenSeen = createContext<(s: Seen) => void>(() => {});
 /** 한 번에 보여주는 뉴스 수. "더 보기"를 누를 때마다 이만큼 더 */
 const PAGE = 20;
 
-/** "나온 기사 12개". 누르면 그 기사들이 펼쳐져요. children: 같은 줄 앞에 두는 버튼 (용어집의 "알아요") */
+/** "관련 기사 12건". 누르면 그 기사들이 펼쳐져요. children: 같은 줄 앞에 두는 버튼 (용어집의 "알아요") */
 export function SeenNews({ name, children }: { name: string; children?: ReactNode }) {
   const keys = useContext(Keys), open = useContext(OpenSeen);
   const t = useMemo(() => keys.find(([, x]) => x.name === name)?.[1], [keys, name]);
@@ -31,7 +31,7 @@ export function SeenNews({ name, children }: { name: string; children?: ReactNod
     <div className="seen">
       <div className="act">
         {children}
-        <button className="count" aria-expanded={!!list} disabled={busy} onClick={() => void toggle()}>나온 기사 {t.n.toLocaleString()}개</button>
+        <button className="count" aria-expanded={!!list} disabled={busy} onClick={() => void toggle()}>관련 기사 {t.n.toLocaleString()}건</button>
       </div>
       {list?.slice(0, max).map((s) => (
         <a className="hit" key={`${s.date}/${kid(s.date, s)}`} href={`#${s.date}/${kid(s.date, s)}`} onClick={(e) => { e.preventDefault(); closeSheet(); open(s); }}>
