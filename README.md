@@ -6,7 +6,7 @@
 - **기술:** TypeScript · React · Vite · PWA
 - **뉴스:** `news/날짜.json` 하루에 파일 하나. 예약 작업이 매일 아침 올려요
 - **저장:** 읽음 · 스크랩 · 아는 용어 · 설정은 보는 사람의 기기(localStorage)에만 남아요. 서버로 보내는 건 없어요
-- **날씨:** [Open-Meteo](https://open-meteo.com/)에서 받아요 (키 없음, 비상업용 무료). 설정에서 고른 도시의 좌표만 보내요
+- **날씨:** [Open-Meteo](https://open-meteo.com/)에서 받아요 (키 없음, 비상업용 무료). 설정에서 고른 도시의 좌표만 보내요. 기상특보(기상청)와 대기질(에어코리아)은 GitHub Actions가 한 시간에 두 번 받아 `weather` 가지에 둔 파일을 읽어요 (공공데이터포털 인증키는 시크릿 `DATA_GO_KR_KEY`)
 
 ## 처음 한 번만
 
@@ -55,6 +55,7 @@
 | `src/lib/newsData.ts` | 뉴스 받아오기 (목록은 열 때마다, 하루치 · 한 달치는 볼 때만) |
 | `src/lib/store.ts` | 이 기기 기록: 읽음 · 스크랩 · 숨긴 주제 · 분야 순서 · 아는 용어 · 글자 크기 · 날씨 지역. 테스트 있음 |
 | `src/lib/weather.ts` · `src/ui/Sky.tsx` · `src/ui/Hours.tsx` | 날씨 받아오기 · 읽기 · 아이콘 · 시간별 꺾은선. 테스트 있음 |
+| `scripts/weather.mjs` · `.github/workflows/weather.yml` · `src/lib/air.ts` | 특보 · 대기질 받아서 도시별로 추리기 · 예약 · 앱에서 읽기. 테스트는 `src/lib/air.test.ts` |
 | `src/lib/rail.ts` | 오른쪽 끝 표시의 자리 계산. 테스트 있음 |
 | `index.html` · `src/lib/splash.ts` | 로딩 화면의 모양 · 켜고 끄기 |
 | `src/lib/version.ts` · `changelog.ts` | 새 버전 확인 · 업데이트 · 앱 안 업데이트 내역 (쓰는 사람 말로) |

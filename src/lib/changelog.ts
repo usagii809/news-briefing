@@ -11,6 +11,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.10.65",
+    date: "12/28",
+    title: "날씨에 특보와 대기질",
+    items: [
+      { tag: "신규", text: "날씨에서 기상특보와 미세먼지 · 초미세먼지를 볼 수 있어요. 특보가 있으면 첫 화면 기온 옆에 점이 보여요" },
+      { tag: "신규", text: "비와 눈의 양, 체감온도, 바람, 어제 이맘때와의 기온 차이도 보여요" }
+    ]
+  },
+  {
     version: "v1.9.64",
     date: "12/28",
     title: "변경 사항으로 이름 바꿈",

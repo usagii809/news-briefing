@@ -5,6 +5,7 @@ import { loadDay, retry, useNews } from "./lib/newsData";
 import { isRead, useMine } from "./lib/store";
 import type { DayRef, Pick, Seen } from "./lib/types";
 import { updateToLatest, useNewer, writing } from "./lib/version";
+import { readOutside, useOutside, watchOutside } from "./lib/air";
 import { deg, nameOf, skyOf, useWeather, watchWeather } from "./lib/weather";
 import { Archive } from "./screens/Archive";
 import { Article, ArticleBar } from "./screens/Article";
@@ -89,6 +90,8 @@ export default function App() {
 
   const sky = useWeather();
   useEffect(() => watchWeather(mine.city), [mine.city]);
+  const warns = readOutside(useOutside().raw, mine.city).warns || [];
+  useEffect(watchOutside, []);
 
   // 화면이나 날짜가 바뀌면 맨 위부터 (밤새 켜둔 앱에 새 브리핑이 왔을 때도)
   // left: 기사를 열기 전의 목록(검색 결과일 수도) · home: 검색이나 날씨를 열기 전의 브리핑
@@ -196,7 +199,7 @@ export default function App() {
       <div hidden={!!art || !!over}>
       <header><div className="wrap">
         <div className="bar"><b>뉴스 브리핑</b>
-          {view === "today" && !empty && sky.w && <button id="sky" aria-label={`${mine.city} ${nameOf(sky.w.code)} ${deg(sky.w.temp)}, 오늘 날씨 보기`} onClick={() => openOver("weather")}><SkyIcon sky={skyOf(sky.w.code, sky.w.day)} size={20} />{deg(sky.w.temp)}</button>}
+          {view === "today" && !empty && sky.w && <button id="sky" aria-label={`${mine.city} ${nameOf(sky.w.code)} ${deg(sky.w.temp)}${warns.map((x) => `, ${x.name}`).join("")}, 오늘 날씨 보기`} onClick={() => openOver("weather")}><SkyIcon sky={skyOf(sky.w.code, sky.w.day)} size={20} />{deg(sky.w.temp)}{warns.length > 0 && <i />}</button>}
           {view === "today" && !empty && <button id="find" aria-label="뉴스와 용어 검색" onClick={openFind}><Glass /></button>}
           <nav id="tabs" aria-label="메뉴">{VIEWS.map(([k, name]) => <button key={k} aria-current={k === view ? "page" : undefined} onClick={() => show(k)}>{name}{k === "prefs" && newer && <i className="new" role="img" aria-label="새 버전 있음" />}</button>)}</nav>
         </div>

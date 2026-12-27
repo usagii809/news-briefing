@@ -1,0 +1,37 @@
+name: 대기질 · 특보 받기
+
+# 받은 자료는 main이 아니라 weather 가지에 now.json 하나로 둬요 (매번 덮어써서 기록이 안 쌓여요). 앱은 그 파일만 읽어요
+on:
+  schedule:
+    - cron: "17,47 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/weather.mjs, .github/workflows/weather.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weather
+
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: 받기
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: |
+          mkdir out
+          if git fetch -q --depth 1 origin weather; then git show FETCH_HEAD:now.json > before.json || true; fi
+          node scripts/weather.mjs before.json out/now.json
+      - name: weather 가지에 올리기
+        run: |
+          cd out
+          git init -q -b weather
+          git add now.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "대기질 · 특보"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" weather
