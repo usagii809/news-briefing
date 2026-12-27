@@ -161,6 +161,9 @@ body:has(.art){padding-bottom:env(safe-area-inset-bottom,0)}
 .art h1{font-size:clamp(24px,3.4vw,30px);line-height:1.38;font-weight:700;outline:0}
 .art .meta{font-size:13px;margin-top:10px}
 .lead{margin:24px 0 20px;font-size:calc(var(--fs) + 2px);font-weight:600;line-height:1.65}
+.rel{margin-top:26px;font-size:14px}.rel>b{display:block;color:var(--acc);font-weight:600;margin-bottom:2px}
+.rel a{display:flex;align-items:center;min-height:44px;padding:7px 0;border-bottom:1px solid var(--line);color:inherit;line-height:1.5;text-decoration:none}
+.rel small{display:block;font-size:13px;color:var(--soft)}
 .next{display:block;width:100%;text-align:left;background:var(--tint);border:0;border-radius:6px;padding:18px 20px;margin-top:26px}
 .next small{display:block;font-size:14px;color:var(--acc);font-weight:600;margin-bottom:3px}
 .next b{display:block;font-size:18px;line-height:1.45}

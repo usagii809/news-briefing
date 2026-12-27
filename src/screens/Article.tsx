@@ -1,11 +1,11 @@
 // 기사 화면. 목록에서 누르면 이 기사만 보여줘요
-import { useEffect, useMemo, useRef } from "react";
-import { DAY, briefOf, kid, label, linkTerms, type Key } from "../lib/brief";
+import { useContext, useEffect, useMemo, useRef } from "react";
+import { DAY, briefOf, hidden, kid, label, linkTerms, type Key } from "../lib/brief";
 import { markRead, toggleSaved, useMine } from "../lib/store";
-import type { Item, Pick } from "../lib/types";
+import type { Item, Pick, Seen } from "../lib/types";
 import { askHide } from "../ui/hide";
 import { toast } from "../ui/overlay";
-import { Text } from "../ui/term";
+import { OpenSeen, Text } from "../ui/term";
 
 let warned = false;
 /** 읽음을 적지 못하는 화면이면 한 번만 알려줘요 */
@@ -13,7 +13,7 @@ export const noteRead = (date: string, items: Item[]) => {
   if (!markRead(date, items) && !warned) { warned = true; toast("이 화면에서는 읽음과 스크랩 기록이 남지 않아요."); }
 };
 
-export function Article({ date, item: i, keys, next, place, onNext, onBack }: { date: string; item: Item; keys: Key[]; next?: Pick; place: string; onNext: (p: Pick) => void; onBack: () => void }) {
+export function Article({ date, item: i, rel, keys, next, place, onNext, onBack }: { date: string; item: Item; rel?: Seen[]; keys: Key[]; next?: Pick; place: string; onNext: (p: Pick) => void; onBack: () => void }) {
   const mine = useMine(), id = kid(date, i), saved = !!mine.saved[id];
   // 점선은 기사 하나에서 처음 나올 때만. 배경은 접혀 있어서 따로 세요
   const text = useMemo(() => {
@@ -37,7 +37,7 @@ export function Article({ date, item: i, keys, next, place, onNext, onBack }: { 
           <div className="meta">
             {i.source && <span>{i.source}</span>}
             {i.kind && <span>{i.kind}</span>}
-            {DAY.test(i.published || "") && <span>{label(i.published!).replace(/ \S+요일$/, "")} 발행</span>}
+            {DAY.test(i.published || "") && <span>{short(i.published!)} 발행</span>}
           </div>
           <p className="lead"><Text bits={text.lead} /></p>
           {i.bg && <details key={id} className="bg"><summary>배경지식</summary><p><Text bits={text.bg} /></p></details>}
@@ -51,12 +51,32 @@ export function Article({ date, item: i, keys, next, place, onNext, onBack }: { 
               <button onClick={() => askHide(i)}>이 주제 숨기기</button>
             </div>
           </div>
+          <Related date={date} list={rel} />
         </article>
         {next
           ? <button className="next" onClick={() => onNext(next)}><small>다음 뉴스</small><b>{next.item.title}</b></button>
           : <button className="next" onClick={onBack}><small>마지막 소식이에요</small><b>목록으로 돌아가기</b></button>}
       </main>
     </>
+  );
+}
+
+const short = (date: string) => label(date).replace(/ \S+요일$/, "");
+
+/** 기사 맨 아래에 작게: 같은 사건의 이전 · 후속 기사. 숨긴 주제는 빼요 */
+function Related({ date, list }: { date: string; list?: Seen[] }) {
+  const open = useContext(OpenSeen), { hide } = useMine();
+  const show = (list || []).filter((s) => !hidden({ cat: "", body: "", title: s.title }, hide));
+  if (!show.length) return null;
+  return (
+    <section className="rel" aria-label="이어진 소식">
+      <b>이어진 소식</b>
+      {show.map((s) => (
+        <a key={`${s.date}/${s.title}`} href={`#${s.date}/${kid(s.date, s)}`} onClick={(e) => { e.preventDefault(); open(s); }}>
+          <span>{s.title}<small>{s.date > date ? "후속 · " : s.date < date ? "이전 · " : ""}{short(s.date)}</small></span>
+        </a>
+      ))}
+    </section>
   );
 }
 

@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { RENAMED, termName } from "../../scripts/terms.mjs";
-import { badLinks, bundle, missingAbbr, readNews, termsOf, validate } from "../../scripts/news.mjs";
+import { badLinks, badPrev, bundle, missingAbbr, readNews, relOf, termsOf, validate } from "../../scripts/news.mjs";
 
 const dir = fileURLToPath(new URL("../../news", import.meta.url));
 const ok = (date = "2026-12-26") => ({ date, headline: "제목", updatedAt: `${date}T00:00:00Z`, items: [{ cat: "AI", title: "가", body: "나", url: "https://a.kr/1" }, { cat: "용어", title: "다(ABC)", body: "라" }] });
@@ -87,5 +87,32 @@ describe("용어가 나온 기사 수", () => {
       expect(t.all ? JSON.parse(made[t.all.split("?")[0]]).length : t.seen.length).toBe(n);
       expect(t.since <= t.date).toBe(true);
     }
+  });
+});
+
+describe("이어진 소식", () => {
+  const day = (date: string, items: object[]) => ({ date, headline: "제목", updatedAt: `${date}T00:00:00Z`, items });
+  const item = (title: string, prev?: object[]) => ({ cat: "보안", title, body: "나", ...(prev && { prev }) });
+  const p = (date: string, title: string) => ({ date, title });
+  it("prev가 가리키는 기사가 모두 있어요", () => { const all = readNews(dir); expect(all.flatMap((b) => badPrev(b, all))).toEqual([]); });
+  it("바로 앞 기사만 적어도 양쪽에 이어지고, 최신 3건까지예요", () => {
+    const all = [
+      day("2026-12-05", [item("마", [p("2026-12-04", "라")])]), day("2026-12-04", [item("라", [p("2026-12-03", "다")])]),
+      day("2026-12-03", [item("다", [p("2026-12-02", "나")])]), day("2026-12-02", [item("나", [p("2026-12-01", "가")]), item("딴 소식")]), day("2026-12-01", [item("가")])
+    ];
+    const rel = relOf(all as never);
+    expect(rel.get("2026-12-01|가")).toEqual([p("2026-12-05", "마"), p("2026-12-04", "라"), p("2026-12-03", "다")]);
+    expect(rel.get("2026-12-05|마")).toEqual([p("2026-12-04", "라"), p("2026-12-03", "다"), p("2026-12-02", "나")]);
+    expect(rel.has("2026-12-02|딴 소식")).toBe(false);
+    const sent = JSON.parse((bundle(all as never) as Record<string, string>)["d/2026-12-05.json"]).items[0];
+    expect(sent.prev).toBeUndefined();
+    expect(sent.rel).toHaveLength(3);
+  });
+  it("앞선 날짜가 아니거나 없는 기사면 짚어줘요", () => {
+    const b = day("2026-12-05", [item("마", [p("2026-12-05", "바")])]);
+    expect(validate(b, "2026-12-05")).toHaveLength(1);
+    const c = day("2026-12-05", [item("마", [p("2026-12-04", "없는 기사")])]);
+    expect(validate(c, "2026-12-05")).toEqual([]);
+    expect(badPrev(c as never, [c] as never)).toHaveLength(1);
   });
 });

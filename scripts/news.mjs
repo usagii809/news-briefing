@@ -37,6 +37,7 @@ export function validate(b, date) {
     if (i.tags !== undefined && !(Array.isArray(i.tags) && i.tags.every(str))) bad.push(`${at}: tags는 글자 목록이어야 해요`);
     if (i.aka !== undefined && !(Array.isArray(i.aka) && i.aka.every(str))) bad.push(`${at}: aka는 글자 목록이어야 해요`);
     if (i.terms !== undefined && !(Array.isArray(i.terms) && i.terms.every(str))) bad.push(`${at}: terms는 글자 목록이어야 해요`);
+    if (i.prev !== undefined && !(i.cat !== "용어" && Array.isArray(i.prev) && i.prev.length && i.prev.every((p) => p && str(p.title) && realDay(String(p.date)) && p.date < b.date))) bad.push(`${at}: prev는 앞선 날짜 기사의 { date, title } 목록이에요`);
     if (i.fields !== undefined && !(Array.isArray(i.fields) && i.fields.length && i.fields.every((f) => FIELDS.includes(f)))) bad.push(`${at}: 모르는 용어집 분야예요: ${i.fields}`);
     if (i.hanja !== undefined && !(i.cat === "용어" && str(i.hanja) && /\p{Script=Han}/u.test(i.hanja))) bad.push(`${at}: hanja는 용어에만, 한자가 든 글자로 써요`);
     if (i.top !== undefined && !(Number.isInteger(i.top) && i.top > 0)) bad.push(`${at}: top은 1부터 시작하는 숫자예요`);
@@ -79,6 +80,36 @@ export function badLinks(b, all) {
     return odd.length ? [`${n}번 (${i.title}): terms에 글에서 찾을 수 없는 용어가 있어요: ${odd.join(", ")}`] : [];
   });
 }
+
+const keyOf = (date, title) => `${date}|${title}`;
+/** 그날 prev의 잘못된 점: 가리키는 기사가 없어요 (그 기사 제목을 고쳤으면 prev도 고쳐요) */
+export function badPrev(b, all) {
+  const has = new Set(all.flatMap((x) => x.items.filter((i) => i.cat !== "용어").map((i) => keyOf(x.date, i.title))));
+  return b.items.flatMap((i, n) => (i.prev || []).filter((p) => !has.has(keyOf(p.date, p.title))).map((p) => `${n}번 (${i.title}): prev의 기사를 찾을 수 없어요: ${p.date} ${p.title}`));
+}
+/**
+ * 기사마다 이어진 소식 { "날짜|제목": [{ date, title }] } (최신이 먼저, REL건까지)
+ * 새 기사의 prev(같은 사건의 바로 앞 기사)만 적어두면, 이어진 기사를 한 묶음으로 모아서 예전 기사에도 후속이 떠요
+ */
+const REL = 3;
+export function relOf(all) {
+  const group = new Map(); // 기사 → 같은 사건 묶음 (한 묶음을 여러 기사가 같이 가리켜요)
+  for (const b of all) for (const i of b.items) if (i.cat !== "용어") group.set(keyOf(b.date, i.title), [{ date: b.date, title: i.title }]);
+  for (const b of all) for (const i of b.items) for (const p of i.prev || []) {
+    const mine = group.get(keyOf(b.date, i.title)), other = group.get(keyOf(p.date, p.title));
+    if (!mine || !other || mine === other) continue;
+    mine.push(...other);
+    for (const x of other) group.set(keyOf(x.date, x.title), mine);
+  }
+  const out = new Map();
+  for (const [key, list] of group) if (list.length > 1) {
+    out.set(key, list.filter((x) => keyOf(x.date, x.title) !== key).sort((x, y) => (x.date < y.date ? 1 : x.date > y.date ? -1 : 0)).slice(0, REL));
+  }
+  return out;
+}
+/** 앱이 받는 하루치: prev 대신 이어진 소식(rel)을 붙여요 */
+const withRel = (b, rel) => ({ ...b, items: b.items.map(({ prev, ...i }) => { const r = i.cat !== "용어" && rel.get(keyOf(b.date, i.title)); return r ? { ...i, rel: r } : i; }) });
+
 /** 뉴스에서 분야 이름: 분야 + 비트코인 소식이면 비트코인도 */
 const fieldsIn = (i) => [i.cat, ...((i.tags || []).includes("비트코인") ? ["비트코인"] : [])];
 
@@ -148,10 +179,10 @@ const hash = (s) => createHash("sha256").update(s).digest("hex").slice(0, 10);
  * v = 내용으로 만든 번호. 내용이 그대로면 주소도 그대로라 휴대폰에 저장해 둔 걸 다시 써요
  */
 export function bundle(all) {
-  const out = {};
+  const out = {}, rel = relOf(all), sent = all.map((b) => withRel(b, rel));
   const put = (name, value) => { const s = JSON.stringify(value); out[name] = s; return hash(s); };
-  const days = all.map((b) => ({ date: b.date, headline: b.headline, updatedAt: b.updatedAt, v: put(`d/${b.date}.json`, b) }));
-  const months = [...new Set(all.map((b) => b.date.slice(0, 7)))].map((m) => ({ m, v: put(`m/${m}.json`, all.filter((b) => b.date.startsWith(m))) }));
+  const days = sent.map((b) => ({ date: b.date, headline: b.headline, updatedAt: b.updatedAt, v: put(`d/${b.date}.json`, b) }));
+  const months = [...new Set(all.map((b) => b.date.slice(0, 7)))].map((m) => ({ m, v: put(`m/${m}.json`, sent.filter((b) => b.date.startsWith(m))) }));
   const hits = hitsOf(all);
   const terms = put("terms.json", termsOf(all, hits).map((t) => {
     if (t.n <= SEEN) return t;

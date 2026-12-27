@@ -146,11 +146,13 @@ export default function App() {
   const seq: Pick[] = !art ? [] : queue.some(isArt) ? queue
     : inOrder(news(artDay).filter((i) => !hidden(i, mine.hide) || isArt({ date: art.date, item: i })), catsOf(artDay, mine.order)).map((item) => ({ date: art.date, item }));
   const pos = seq.findIndex(isArt), one: Pick | undefined = art ? seq[pos] || mine.saved[art.id] : undefined;
+  // 이어진 소식은 그날 브리핑에서 봐요 (스크랩에 담아둔 기사에는 나중에 나온 후속이 없어서)
+  const rel = art ? (news(artDay).find((i) => kid(art.date, i) === art.id) || one?.item)?.rel : undefined;
   const waiting = !!art && !one && !n.lost.has(art.date) && !n.stale && (!n.index || (!artDay && days.some((d) => d.date === art.date)));
   return (
     <Keys.Provider value={keys}><OpenSeen.Provider value={openSeen}>
       {art && (one
-        ? <Article date={one.date} item={one.item} keys={keys} place={pos >= 0 ? `${pos + 1} / ${seq.length}` : ""} next={pos < 0 ? undefined : seq.slice(pos + 1).find((p) => !hidden(p.item, mine.hide))} onNext={openNext} onBack={back} />
+        ? <Article date={one.date} item={one.item} rel={rel} keys={keys} place={pos >= 0 ? `${pos + 1} / ${seq.length}` : ""} next={pos < 0 ? undefined : seq.slice(pos + 1).find((p) => !hidden(p.item, mine.hide))} onNext={openNext} onBack={back} />
         : <><ArticleBar onBack={back} /><main className="wrap art"><p className="msg">{waiting ? "기사를 불러오고 있어요." : "이 기사를 불러오지 못했어요."}</p></main></>)}
       <div hidden={!!art}>
       <header><div className="wrap">
