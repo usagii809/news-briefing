@@ -11,6 +11,12 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.8.61",
+    date: "12/27",
+    title: "시간별 날씨의 날짜",
+    items: [{ tag: "신규", text: "시간별 날씨를 옆으로 밀면 보고 있는 날짜가 제목 옆에 나와요" }]
+  },
+  {
     version: "v1.8.60",
     date: "12/27",
     title: "시간별 꺾은선과 일주일 예보",

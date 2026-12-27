@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cityOf, dayName, deg, fresh, iconOf, nameOf, noteOf, nowAt, probOf, read, skyOf, urlOf } from "./weather";
+import { cityOf, dateOf, dayName, deg, fresh, iconOf, mdOf, nameOf, noteOf, nowAt, probOf, read, skyOf, urlOf } from "./weather";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 /** 일주일 치. at: 12/27의 지금, wet: 오늘 0시부터 센 시각 → [날씨 번호, 강수확률] */
@@ -35,6 +35,7 @@ describe("날씨", () => {
     expect(x.days[0]).toMatchObject({ min: -6.1, max: 2.4, prob: 0 });
     expect(nowAt(w("23:30"))).toBe(23.5);
     expect(x.days.map((d, k) => dayName(k, d.date))).toEqual(["오늘", "내일", "화", "수", "목", "금", "토"]);
+    expect([dateOf(0, "2026-12-27"), dateOf(1, "2027-01-01"), mdOf("2027-01-02T00:00")]).toEqual(["오늘 12월 27일 (일)", "내일 1월 1일 (금)", "1/2"]);
   });
   it("뒤쪽 날이 비었으면 그 앞까지만", () => {
     const r = raw("09:00"); r.daily.temperature_2m_max[5] = null;

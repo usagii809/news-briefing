@@ -180,6 +180,7 @@ body:has(.art,.find){padding-bottom:env(safe-area-inset-bottom,0)}
 .sky .now{display:flex;align-items:center;gap:14px;margin:4px 0 6px}.sky .now svg{color:var(--acc);flex:none}.sky .now b{font-size:46px;line-height:1.25}.sky .now span{font-size:15px;line-height:1.5;color:var(--soft)}
 .sky .soon{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-weight:600}
 .sky h2{font-size:17px;margin:20px 0 8px;padding-top:18px;border-top:1px solid var(--line)}
+.sky .hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:20px 0 8px;padding-top:18px;border-top:1px solid var(--line)}.sky .hd h2{margin:0;padding:0;border:0}.sky .hd span{font-size:15px;font-weight:600;color:var(--acc);font-variant-numeric:tabular-nums}
 /* 시간별 꺾은선. 화면 양 끝까지 밀려요 */
 .hours{--e:max(16px,4vw,env(safe-area-inset-left));margin-inline:calc(-1*var(--e));padding-inline:calc(var(--e) - 10px);overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 @media(min-width:761px){.hours{margin-inline:0;padding-inline:0}}

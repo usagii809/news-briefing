@@ -1,6 +1,6 @@
 // 오늘 날씨. 브리핑 위쪽의 기온을 누르면 열려요
 import { useEffect, useRef } from "react";
-import { dayName, deg, iconOf, loadWeather, nameOf, noteOf, probOf, skyOf, type Day, type WeatherState } from "../lib/weather";
+import { dayName, deg, iconOf, loadWeather, mdOf, nameOf, noteOf, probOf, skyOf, type Day, type WeatherState } from "../lib/weather";
 import { Hours } from "../ui/Hours";
 import { SkyIcon } from "../ui/Sky";
 import { ArticleBar } from "./Article";
@@ -12,7 +12,7 @@ function Week({ days }: { days: Day[] }) {
     <ul>
       {days.map((d, k) => (
         <li key={d.date}>
-          <span>{dayName(k, d.date)} <small>{Number(d.date.slice(5, 7))}/{Number(d.date.slice(8))}</small></span>
+          <span>{dayName(k, d.date)} <small>{mdOf(d.date)}</small></span>
           <i role="img" aria-label={nameOf(d.code)}><SkyIcon sky={iconOf(d)} size={22} /></i>
           <small className="prob">{probOf(d)}</small>
           <span className="lo" aria-label={`최저 ${deg(d.min)}`}>{deg(d.min)}</span>
@@ -40,7 +40,6 @@ export function WeatherDay({ city, s, onBack }: { city: string; s: WeatherState;
             <div className="now"><SkyIcon sky={skyOf(w.code, w.day)} size={48} line={1.6} /><b>{deg(w.temp)}</b><span>{nameOf(w.code)}<br />체감 {deg(w.feels)}</span></div>
             <p>최저 {deg(w.days[0].min)} · 최고 {deg(w.days[0].max)}</p>
             {note && <p className="soon">{note}</p>}
-            <h2>시간별 날씨</h2>
             <Hours w={w} />
             <h2>일주일 예보</h2>
             <Week days={w.days} />

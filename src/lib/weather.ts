@@ -72,8 +72,13 @@ export const iconOf = (x: { code: number; prob: number | null }, day = true): Sk
 /** 강수확률 글자. 20%부터, 비 · 눈 예보면 더 낮아도 */
 export const probOf = (x: { code: number; prob: number | null }) => (x.prob && (x.prob >= 20 || wetOf(x.code)) ? `${Math.round(x.prob)}%` : "");
 
+const wdOf = (date: string) => WD[new Date(`${date}T00:00:00Z`).getUTCDay()];
 /** 날짜 이름: 오늘 · 내일 · 화 */
-export const dayName = (k: number, date: string) => (k === 0 ? "오늘" : k === 1 ? "내일" : WD[new Date(`${date}T00:00:00Z`).getUTCDay()]);
+export const dayName = (k: number, date: string) => (k === 0 ? "오늘" : k === 1 ? "내일" : wdOf(date));
+/** 짧은 날짜: 12/28 */
+export const mdOf = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`;
+/** 긴 날짜: 내일 12월 28일 (월) */
+export const dateOf = (k: number, date: string) => `${dayName(k, date)} ${mdOf(date).replace("/", "월 ")}일 (${wdOf(date)})`;
 
 /** 앞으로 24시간 안의 비나 눈 소식 한 줄. 없으면 빈 글자 */
 export function noteOf(w: Weather): string {
