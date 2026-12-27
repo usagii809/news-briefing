@@ -225,7 +225,7 @@ export default function App() {
           empty && n.index && !n.stale ? <p className="msg">아직 저장된 브리핑이 없어요. 첫 브리핑이 올라오면 여기에 나타나요.</p>
           : lost || (empty && n.stale) ? <div className="msg"><p>뉴스를 불러오지 못했어요. 인터넷 연결을 확인해주세요.</p><button style={{ marginTop: 16 }} onClick={retry}>다시 불러오기</button></div>
           : <p className="msg">브리핑을 불러오고 있어요.</p>
-        ) : view === "today" ? <Today b={b!} onPrefs={() => show("prefs")} onTerms={() => show("terms")} onOpen={openNews} />
+        ) : view === "today" ? <Today b={b!} changed={at === 0 ? n.index?.changed : undefined} onPrefs={() => show("prefs")} onTerms={() => show("terms")} onOpen={openNews} />
           : view === "archive" ? <Archive go={go} />
           : view === "saved" ? <SavedList onOpen={openNews} />
           : view === "terms" ? <Terms list={list} today={days[0].date} at={termsAt} onAt={setTermsAt} />

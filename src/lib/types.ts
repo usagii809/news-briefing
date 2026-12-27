@@ -58,7 +58,9 @@ export interface Briefing { date: string; headline: string; updatedAt: string; i
 export interface Pick { date: string; item: Item }
 
 export interface DayRef { date: string; headline: string; updatedAt: string; v: string }
-export interface NewsIndex { days: DayRef[]; months: { m: string; v: string }[]; terms: string }
+/** 가장 최근에 확인한 하루치 달라진 내용. on = 확인한 날, list = 기사마다 (최신 기사가 먼저) */
+export interface Changes { on: string; list: { date: string; title: string; notes: { text: string; source: string }[] }[] }
+export interface NewsIndex { days: DayRef[]; months: { m: string; v: string }[]; terms: string; changed?: Changes }
 
 export interface Saved { date: string; item: Item; at: string }
 /** 용어가 나온 기사 (최신이 먼저, 배포할 때 찾아둬요) */

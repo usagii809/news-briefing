@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { RENAMED, termName } from "../../scripts/terms.mjs";
-import { badLinks, badPrev, bundle, missingAbbr, readNews, relOf, termsOf, validate } from "../../scripts/news.mjs";
+import { badLinks, badPrev, bundle, changedOf, missingAbbr, readNews, relOf, termsOf, validate } from "../../scripts/news.mjs";
 
 const dir = fileURLToPath(new URL("../../news", import.meta.url));
 const ok = (date = "2026-12-26") => ({ date, headline: "제목", updatedAt: `${date}T00:00:00Z`, items: [{ cat: "AI", title: "가", body: "나", url: "https://a.kr/1" }, { cat: "용어", title: "다(ABC)", body: "라" }] });
@@ -83,6 +83,17 @@ describe("뉴스 파일", () => {
     delete news.updates;
     term.updates = [u];
     expect(validate(b, "2026-12-26")).toHaveLength(1);
+  });
+  it("가장 최근에 확인한 하루치 달라진 내용만 모아요", () => {
+    const up = (date: string, text: string) => ({ at: "나", date, text, source: "자료" });
+    const day = (date: string, items: object[]) => ({ date, items });
+    const old = day("2026-12-26", [{ title: "가", updates: [up("2026-12-27", "하나"), up("2026-12-28", "둘"), up("2026-12-28", "셋")] }, { title: "나" }]);
+    const now = day("2026-12-28", [{ title: "다", updates: [up("2026-12-28", "넷")] }]);
+    const n = (text: string) => ({ text, source: "자료" });
+    expect(changedOf([now, old])).toEqual({ on: "2026-12-28", list: [{ date: "2026-12-28", title: "다", notes: [n("넷")] }, { date: "2026-12-26", title: "가", notes: [n("둘"), n("셋")] }] });
+    expect(changedOf([day("2026-12-29", []), now])?.on).toBe("2026-12-28");
+    expect(changedOf([day("2026-12-30", []), now])).toBeUndefined();
+    expect(changedOf([day("2026-12-30", [])])).toBeUndefined();
   });
   it("내용이 바뀐 날만 주소 번호가 바뀌어요", () => {
     const a = ok("2027-01-01"), b = ok("2026-12-31");

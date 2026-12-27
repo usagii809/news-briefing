@@ -112,6 +112,14 @@ h2:has(>.fold){margin:16px 0 1px}
 .top{background:var(--tint);border-radius:6px;padding:2px clamp(14px,2.4vw,24px) 6px}
 .top h2{margin-top:18px;color:var(--acc)}
 
+/* 달라진 내용: 제목은 작게, 바뀐 내용을 그대로 읽게 */
+.cols .chg{margin-block:0 12px;padding-bottom:4px}.cols section:not(.chg)+.chg{margin-top:12px}
+.chg h2{font-size:18px;margin:14px 0 4px}.chg h2 small{font-size:14px}
+.chg a{display:block;padding:12px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;line-height:1.5}
+.chg a b{display:block;font-size:16px;font-weight:600}.chg a span{display:block;font-size:15px;margin-top:2px}.chg a small{display:block;font-size:13px;color:var(--soft);margin-top:2px}
+.chg a:active{opacity:.6}.chg .rest{margin:4px 0 12px}
+@media(hover:hover){.chg a:hover b{color:var(--acc)}}
+
 /* 목록: 훑어보고 눌러서 들어가요. 읽은 기사는 흐리게 */
 .it{display:block;color:inherit;text-decoration:none;border-top:1px solid var(--line);padding:20px 0}
 .top .it:first-of-type{border-top:0}

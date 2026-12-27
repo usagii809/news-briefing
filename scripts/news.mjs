@@ -195,11 +195,25 @@ export function missingAbbr(b, all) {
   return [...new Set(text.match(/(?<![A-Za-z0-9.\-_/%])[A-Z][A-Z0-9]{1,}(?![A-Za-z0-9\-_/.]*[A-Za-z0-9])/g) || [])].filter((w) => !words.has(w) && !PLAIN.has(w));
 }
 
+/**
+ * 가장 최근에 확인한 하루치 달라진 내용 { on, list: [{ date, title, notes }] }. 브리핑 화면에서 모아 보여줘요
+ * 마지막 브리핑 전날보다 오래된 것은 빼요. 없으면 undefined
+ */
+export function changedOf(all) {
+  const on = all.flatMap((b) => b.items.flatMap((i) => (i.updates || []).map((u) => u.date))).sort().pop();
+  if (!on || on < ago(all[0].date, 1)) return undefined;
+  const list = all.flatMap((b) => b.items.flatMap((i) => {
+    const notes = (i.updates || []).filter((u) => u.date === on).map(({ text, source }) => ({ text, source }));
+    return notes.length ? [{ date: b.date, title: i.title, notes }] : [];
+  }));
+  return { on, list };
+}
+
 const hash = (s) => createHash("sha256").update(s).digest("hex").slice(0, 10);
 
 /**
  * 앱이 받는 파일들 { 이름: 내용 }
- * - index.json: 날짜 목록. 앱을 열 때마다 새로 받아서 작게 (제목 한 줄까지만)
+ * - index.json: 날짜 목록과 최근 달라진 내용. 앱을 열 때마다 새로 받아서 작게 (제목 한 줄까지만)
  * - d/날짜.json: 하루치 / m/2026-12.json: 한 달치 (검색할 때 한 번에) / terms.json: 용어 전부 (본문 용어 줄긋기)
  * - t/번호.json: 그 용어가 나온 뉴스 전부. 눌렀을 때만 받아요 (3건까지는 terms.json에 있어서 안 만들어요)
  * v = 내용으로 만든 번호. 내용이 그대로면 주소도 그대로라 휴대폰에 저장해 둔 걸 다시 써요
@@ -215,6 +229,6 @@ export function bundle(all) {
     const name = termName(t.title), file = `t/${hash(name)}.json`;
     return { ...t, all: `${file}?v=${put(file, hits.get(name).map((x) => ({ date: x.date, title: x.i.title })))}` };
   }));
-  put("index.json", { days, months, terms });
+  put("index.json", { days, months, terms, changed: changedOf(all) });
   return out;
 }

@@ -2,8 +2,9 @@ import { useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import { catsOf, headOf, hidden, news, termName, terms, topOf } from "../lib/brief";
 import { isRead, toggleFold, useMine } from "../lib/store";
-import type { Briefing, Item, Pick } from "../lib/types";
+import type { Briefing, Changes, Item, Pick } from "../lib/types";
 import { Card, TermCard } from "../ui/Card";
+import { Changed } from "../ui/Changed";
 import { ChipRow } from "../ui/ChipRow";
 import { Dots, jumpTo } from "../ui/Dots";
 import { Side, type Section } from "../ui/Side";
@@ -12,7 +13,7 @@ import { noteRead } from "./Article";
 /** 브리핑에 보여주는 용어 수. 나머지는 용어집에서 */
 const TERMS = 5;
 
-export function Today({ b, onPrefs, onTerms, onOpen }: { b: Briefing; onPrefs: () => void; onTerms: () => void; onOpen: (p: Pick, list: Pick[]) => void }) {
+export function Today({ b, changed, onPrefs, onTerms, onOpen }: { b: Briefing; /** 가장 최근 브리핑을 볼 때만 */ changed?: Changes; onPrefs: () => void; onTerms: () => void; onOpen: (p: Pick, list: Pick[]) => void }) {
   const mine = useMine(), d = b.date;
   const cats = useMemo(() => catsOf(b, mine.order), [b, mine.order]);
   const every = news(b);
@@ -45,9 +46,12 @@ export function Today({ b, onPrefs, onTerms, onOpen }: { b: Briefing; onPrefs: (
   const [sec, setSec] = useState("");
   const here = sections.find((s) => s.id === sec) || sections[0];
   const read = shown.filter((i) => isRead(mine, d, i)).length, off = every.length - shown.length;
+  // 저녁에 새로 붙었으면 맨 위에. 다음 날 아침 브리핑이 올라오면 새 뉴스가 먼저라 아래로 내려가요
+  const fresh = !!changed && changed.on >= d;
   return (
     <div className="cols first">
       <div>
+        {changed && fresh && <Changed {...changed} />}
         <ChipRow at={`${here?.id}|${d}`}>
           {sections.map((s) => <button key={s.id} aria-current={s === here ? "location" : undefined} onClick={() => pick(s)}>{s.cat || "꼭 볼 소식"}</button>)}
         </ChipRow>
@@ -64,6 +68,7 @@ export function Today({ b, onPrefs, onTerms, onOpen }: { b: Briefing; onPrefs: (
           );
         })}
         {!shown.length && <p className="msg">설정에 맞는 소식이 없어요.</p>}
+        {changed && !fresh && <Changed {...changed} />}
         <div className="end">
           <strong>{read && read === shown.length ? "이날 브리핑을 모두 읽었어요." : "이날 브리핑은 여기까지예요."}</strong>
           <p className="note">AI가 여러 기사를 찾아 요약했어요. 중요한 결정에 쓰기 전에는 원문을 확인해주세요.</p>
