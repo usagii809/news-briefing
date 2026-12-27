@@ -10,6 +10,7 @@ export interface Release {
 }
 
 export const CHANGELOG: Release[] = [
+  { version: "v1.2.38", date: "12/27", title: "배경지식", items: [{ tag: "변경", text: "‘배경부터 보기’를 ‘배경지식’으로 바꿨어요" }] },
   {
     version: "v1.2.37",
     date: "12/27",

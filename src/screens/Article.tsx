@@ -52,7 +52,7 @@ export function Article({ date, item: i, keys, next, place, onNext, onBack }: { 
             {DAY.test(i.published || "") && <span>{label(i.published!).replace(/ \S+요일$/, "")} 발행</span>}
           </div>
           <p className="lead"><Text bits={text.lead} /></p>
-          {i.bg && <details key={id} className="bg"><summary>배경부터 보기</summary><p><Text bits={text.bg} /></p></details>}
+          {i.bg && <details key={id} className="bg"><summary>배경지식</summary><p><Text bits={text.bg} /></p></details>}
           <div className="full">
             <p><Text bits={text.body} /></p>
             {i.why && <p className="why"><b>눈여겨볼 점</b><Text bits={text.why} /></p>}
