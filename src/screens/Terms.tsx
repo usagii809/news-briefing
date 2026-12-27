@@ -22,7 +22,7 @@ export function Terms({ list, at, onAt, onSeen }: { list: Term[]; at: TermsAt; o
   };
   // 검색하면 분야나 아는지와 상관없이 전체에서 찾아요
   const found = w
-    ? list.filter((t) => [t.title, t.body, t.say, ...(t.aka || [])].join(" ").toLowerCase().includes(w))
+    ? list.filter((t) => [t.title, t.body, t.say, t.hanja, ...(t.aka || [])].join(" ").toLowerCase().includes(w))
     : side.filter((t) => !at.field || t.fields?.includes(at.field));
   return (
     <div className="first">

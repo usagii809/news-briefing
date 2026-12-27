@@ -134,6 +134,7 @@
     {
       "cat": "용어",
       "title": "혁명수비대(IRGC, Islamic Revolutionary Guard Corps)",
+      "hanja": "革命守備隊",
       "fields": [
         "국제"
       ],
@@ -146,6 +147,7 @@
     {
       "cat": "용어",
       "title": "호르무즈 해협(Strait of Hormuz)",
+      "hanja": "호르무즈 海峽",
       "fields": [
         "국제",
         "경제"
@@ -158,6 +160,7 @@
     {
       "cat": "용어",
       "title": "기뢰(Naval Mine)",
+      "hanja": "機雷",
       "fields": [
         "국제"
       ],
@@ -166,6 +169,7 @@
     {
       "cat": "용어",
       "title": "영국 해상무역기구(UKMTO, United Kingdom Maritime Trade Operations)",
+      "hanja": "英國 海上貿易機構",
       "fields": [
         "국제"
       ],
@@ -176,6 +180,7 @@
     {
       "cat": "용어",
       "title": "브렌트유(Brent Crude)",
+      "hanja": "브렌트油",
       "fields": [
         "경제",
         "국제"
@@ -185,6 +190,7 @@
     {
       "cat": "용어",
       "title": "흑해(Black Sea)",
+      "hanja": "黑海",
       "fields": [
         "국제"
       ],
@@ -193,6 +199,7 @@
     {
       "cat": "용어",
       "title": "밀레니엄 난제(Millennium Prize Problems)",
+      "hanja": "밀레니엄 難題",
       "fields": [
         "과학·기술",
         "AI"
@@ -202,6 +209,7 @@
     {
       "cat": "용어",
       "title": "버치-스위너턴다이어 추측(BSD, Birch and Swinnerton-Dyer Conjecture)",
+      "hanja": "버치-스위너턴다이어 推測",
       "fields": [
         "과학·기술",
         "AI"
@@ -226,6 +234,7 @@
     {
       "cat": "용어",
       "title": "자사주 매입",
+      "hanja": "自社株 買入",
       "fields": [
         "경제"
       ],
@@ -234,6 +243,7 @@
     {
       "cat": "용어",
       "title": "암흑물질(Dark Matter)",
+      "hanja": "暗黑物質",
       "fields": [
         "과학·기술"
       ],
@@ -250,6 +260,7 @@
     {
       "cat": "용어",
       "title": "평문(Plaintext)",
+      "hanja": "平文",
       "fields": [
         "보안"
       ],

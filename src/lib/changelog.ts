@@ -11,6 +11,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.2.36",
+    date: "12/27",
+    title: "용어에 한자 표시",
+    items: [
+      { tag: "신규", text: "용어를 누르면 한자어는 한자도 함께 보여요" }
+    ]
+  },
+  {
     version: "v1.2.35",
     date: "12/27",
     title: "용어 점선 다듬기",

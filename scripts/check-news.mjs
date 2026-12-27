@@ -20,8 +20,10 @@ try {
     // 아래는 알려주기만 해요 (배포를 막지 않아요). 커밋 메시지에 안 들어가게 따로 내보내요
     const all = readNews(dir), old = new Set(all.filter((x) => x.date !== day).flatMap(termsIn).map((t) => termName(t.title)));
     const again = termsIn(b).map((t) => termName(t.title)).filter((n) => old.has(n)), miss = missingAbbr(b, all);
+    const plain = termsIn(b).filter((t) => !t.hanja && /[가-힣]/.test(t.title)).map((t) => termName(t.title));
     if (again.length) console.error(`이미 용어집에 있어요: ${again.join(", ")}`);
     if (miss.length) console.error(`용어집에 없는 영어 약자: ${miss.join(", ")}`);
+    if (plain.length) console.error(`한자가 없는 용어 (한자어인지 확인): ${plain.join(", ")}`);
   } else console.log(`괜찮아요: ${readNews(dir).length}일치`);
 } catch (e) {
   console.error(e.message);

@@ -653,6 +653,7 @@
       "body": "공격자가 서버를 속여 서버가 대신 요청을 보내게 만드는 공격이에요. 예를 들어 주소를 받아 문서를 만드는 기능에 내부 주소를 넣으면, 외부에서 직접 닿을 수 없는 내부 시스템에 서버가 접속해요. 서버는 내부에서 신뢰받는 위치에 있으므로 방화벽을 우회하는 효과가 생겨요.",
       "cat": "용어",
       "title": "서버 측 요청 위조(SSRF, Server-Side Request Forgery)",
+      "hanja": "서버 側 要請 僞造",
       "why": "취약점 공지에서 SSRF를 보면 해당 서버가 접근할 수 있는 내부 관리 페이지와 클라우드 메타데이터 주소까지 영향 범위에 넣어야 해요. 서버의 외부 통신을 필요한 곳으로만 제한하면 피해를 줄일 수 있어요.",
       "fields": [
         "보안"
@@ -663,6 +664,7 @@
       "body": "보안 시스템 전체가 의지하는 가장 밑바탕의 신뢰 기준이에요. 키 관리 시스템에서는 데이터를 암호화한 키를 다른 키로 다시 암호화하고, 그 최상위 키를 HSM(Hardware Security Module, 키를 외부로 꺼낼 수 없게 보호하는 전용 장비) 안에 둬요. 이 최상위 HSM이 신뢰 루트예요. 신뢰 루트를 잃으면 그 아래 키를 풀 수 없어 데이터도 복구하기 어려워요.",
       "cat": "용어",
       "title": "신뢰 루트(Root of Trust)",
+      "hanja": "信賴 루트",
       "why": "키 관리 시스템을 HSM과 연동할 때 나오는 개념이에요. HSM을 교체하거나 서비스를 종료하기 전에는 신뢰 루트 이전과 백업 복구 시험을 먼저 마쳐야 해요.",
       "fields": [
         "보안"
@@ -681,6 +683,7 @@
       "body": "클라우드 자원에 일정 시간만 접근할 수 있도록 발급하는 인증 정보예요. 만료 시간이 있어서 계속 유효한 일반 접근 키보다 유출됐을 때의 피해 기간이 짧아요. 애플리케이션은 만료되기 전에 새 키를 받아 교체해야 해요.",
       "cat": "용어",
       "title": "STS 임시 키(Security Token Service)",
+      "hanja": "STS 臨時 키",
       "why": "네이버클라우드가 이번에 전체 고객의 STS 임시 키를 무효화했어요. 임시 키를 파일이나 설정에 저장해 계속 재사용하도록 만든 프로그램은 이런 긴급 조치 때 장애가 나므로 자동 재발급을 처리해야 해요.",
       "fields": [
         "보안"
@@ -695,6 +698,7 @@
       "cat": "용어",
       "source": "Cloud Security Alliance",
       "title": "KEV(Known Exploited Vulnerabilities, 악용이 확인된 취약점 목록)",
+      "hanja": "惡用이 確認된 脆弱點 目錄",
       "url": "https://labs.cloudsecurityalliance.org/research/ciso-daily-briefing-20261225/",
       "why": "패치할 항목이 많을 때 우선순위를 정하는 기준으로 널리 쓰여요. 다만 목록에 없다고 안전한 것은 아니에요.",
       "fields": [
@@ -710,6 +714,7 @@
       "body": "충분히 강력한 양자컴퓨터가 나와도 풀기 어렵도록 설계한 공개키 암호예요. RSA와 ECC를 대신할 키 교환용 ML-KEM과 전자서명용 ML-DSA가 대표적인 NIST 표준이에요. 일반 컴퓨터에서 동작하는 소프트웨어 알고리즘이라, 양자 물리를 이용해 키를 나누는 양자키분배(QKD)와는 달라요.",
       "cat": "용어",
       "title": "양자내성암호(PQC, Post-Quantum Cryptography)",
+      "hanja": "量子耐性暗號",
       "why": "지금 암호문을 모아 두었다가 나중에 양자컴퓨터로 푸는 '선수집 후해독' 공격 때문에, 오래 보관할 기밀은 미리 대비해야 해요. 키 관리 제품을 고를 때 PQC 지원 여부와 기존 방식과의 병행 여부가 확인 항목이 되고 있어요.",
       "fields": [
         "보안"
@@ -719,6 +724,7 @@
     {
       "cat": "용어",
       "title": "생성형 AI(Generative AI)",
+      "hanja": "生成型 AI",
       "fields": [
         "AI"
       ],
@@ -736,6 +742,7 @@
     {
       "cat": "용어",
       "title": "추론 비용(Inference Cost)",
+      "hanja": "推論 費用",
       "fields": [
         "AI"
       ],
@@ -773,6 +780,7 @@
     {
       "cat": "용어",
       "title": "DAU(Daily Active Users, 일간 활성 이용자)",
+      "hanja": "日間 活性 利用者",
       "fields": [
         "AI",
         "경제"
@@ -784,6 +792,7 @@
     {
       "cat": "용어",
       "title": "가처분",
+      "hanja": "假處分",
       "fields": [
         "AI",
         "정치·사회"
@@ -794,6 +803,7 @@
     {
       "cat": "용어",
       "title": "GDPR(General Data Protection Regulation, 유럽 개인정보보호법)",
+      "hanja": "유럽 個人情報保護法",
       "fields": [
         "AI",
         "보안"
@@ -804,6 +814,7 @@
     {
       "cat": "용어",
       "title": "FAA(Federal Aviation Administration, 미국 연방항공청)",
+      "hanja": "美國 聯邦航空廳",
       "fields": [
         "AI",
         "국제"
@@ -843,6 +854,7 @@
     {
       "cat": "용어",
       "title": "출자",
+      "hanja": "出資",
       "fields": [
         "AI",
         "경제"
@@ -852,6 +864,7 @@
     {
       "cat": "용어",
       "title": "자회사(Subsidiary)",
+      "hanja": "子會社",
       "fields": [
         "AI",
         "경제"
@@ -884,6 +897,7 @@
     {
       "cat": "용어",
       "title": "인수(Acquisition)",
+      "hanja": "引受",
       "fields": [
         "AI",
         "경제"
@@ -902,6 +916,7 @@
     {
       "cat": "용어",
       "title": "최적화(Optimization)",
+      "hanja": "最適化",
       "fields": [
         "AI"
       ],
@@ -910,6 +925,7 @@
     {
       "cat": "용어",
       "title": "저장소(Repository)",
+      "hanja": "貯藏所",
       "fields": [
         "AI",
         "보안"
@@ -919,6 +935,7 @@
     {
       "cat": "용어",
       "title": "산업활동동향",
+      "hanja": "産業活動動向",
       "fields": [
         "경제"
       ],
@@ -927,6 +944,7 @@
     {
       "cat": "용어",
       "title": "환율(Exchange Rate)",
+      "hanja": "換率",
       "fields": [
         "경제",
         "비트코인"
@@ -937,6 +955,7 @@
     {
       "cat": "용어",
       "title": "세액공제",
+      "hanja": "稅額控除",
       "fields": [
         "경제"
       ],
@@ -949,6 +968,7 @@
     {
       "cat": "용어",
       "title": "원천징수",
+      "hanja": "源泉徵收",
       "fields": [
         "경제"
       ],
@@ -958,6 +978,7 @@
     {
       "cat": "용어",
       "title": "연말정산",
+      "hanja": "年末精算",
       "fields": [
         "경제"
       ],
@@ -966,6 +987,7 @@
     {
       "cat": "용어",
       "title": "저점",
+      "hanja": "低點",
       "fields": [
         "경제",
         "비트코인"
@@ -975,6 +997,7 @@
     {
       "cat": "용어",
       "title": "무역휴전(Trade Truce)",
+      "hanja": "貿易休戰",
       "fields": [
         "경제",
         "국제"
@@ -984,6 +1007,7 @@
     {
       "cat": "용어",
       "title": "수출통제(Export Control)",
+      "hanja": "輸出統制",
       "fields": [
         "경제",
         "국제"
@@ -997,6 +1021,7 @@
     {
       "cat": "용어",
       "title": "희토류(Rare Earth)",
+      "hanja": "稀土類",
       "fields": [
         "경제",
         "국제"
@@ -1026,6 +1051,7 @@
     {
       "cat": "용어",
       "title": "가상자산 지갑(Crypto Wallet)",
+      "hanja": "假想資産 紙匣",
       "fields": [
         "비트코인",
         "보안"
@@ -1035,6 +1061,7 @@
     {
       "cat": "용어",
       "title": "거부권(Veto)",
+      "hanja": "拒否權",
       "fields": [
         "정치·사회",
         "국제"
@@ -1044,6 +1071,7 @@
     {
       "cat": "용어",
       "title": "시행령",
+      "hanja": "施行令",
       "fields": [
         "정치·사회",
         "보안"
@@ -1054,6 +1082,7 @@
     {
       "cat": "용어",
       "title": "과징금",
+      "hanja": "課徵金",
       "fields": [
         "정치·사회",
         "보안"
@@ -1064,6 +1093,7 @@
     {
       "cat": "용어",
       "title": "위병소",
+      "hanja": "衛兵所",
       "fields": [
         "정치·사회"
       ],
@@ -1072,6 +1102,7 @@
     {
       "cat": "용어",
       "title": "핵추진잠수함(Nuclear-powered Submarine)",
+      "hanja": "核推進潛水艦",
       "fields": [
         "정치·사회",
         "국제"
@@ -1081,6 +1112,7 @@
     {
       "cat": "용어",
       "title": "농축우라늄(Enriched Uranium)",
+      "hanja": "濃縮우라늄",
       "fields": [
         "정치·사회",
         "국제"
@@ -1090,6 +1122,7 @@
     {
       "cat": "용어",
       "title": "시범사업(Pilot Project)",
+      "hanja": "示範事業",
       "fields": [
         "정치·사회"
       ],
@@ -1098,6 +1131,7 @@
     {
       "cat": "용어",
       "title": "순항미사일(Cruise Missile)",
+      "hanja": "巡航미사일",
       "fields": [
         "국제"
       ],
@@ -1106,6 +1140,7 @@
     {
       "cat": "용어",
       "title": "영공",
+      "hanja": "領空",
       "fields": [
         "국제"
       ],
@@ -1114,6 +1149,7 @@
     {
       "cat": "용어",
       "title": "누리호(KSLV-II)",
+      "hanja": "누리號",
       "fields": [
         "과학·기술"
       ],
@@ -1122,6 +1158,7 @@
     {
       "cat": "용어",
       "title": "군집위성(Satellite Constellation)",
+      "hanja": "群集衛星",
       "fields": [
         "과학·기술"
       ],
@@ -1133,6 +1170,7 @@
     {
       "cat": "용어",
       "title": "제임스 웹 우주망원경(JWST, James Webb Space Telescope)",
+      "hanja": "제임스 웹 宇宙望遠鏡",
       "fields": [
         "과학·기술"
       ],
@@ -1141,6 +1179,7 @@
     {
       "cat": "용어",
       "title": "알츠하이머병(Alzheimer's Disease)",
+      "hanja": "알츠하이머病",
       "fields": [
         "과학·기술",
         "생활·건강"
@@ -1154,6 +1193,7 @@
     {
       "cat": "용어",
       "title": "기초 연구(Basic Research)",
+      "hanja": "基礎 硏究",
       "fields": [
         "과학·기술"
       ],
@@ -1163,6 +1203,7 @@
     {
       "cat": "용어",
       "title": "한파특보",
+      "hanja": "寒波特報",
       "fields": [
         "생활·건강"
       ],
@@ -1171,6 +1212,7 @@
     {
       "cat": "용어",
       "title": "체감온도",
+      "hanja": "體感溫度",
       "fields": [
         "생활·건강"
       ],
@@ -1179,6 +1221,7 @@
     {
       "cat": "용어",
       "title": "표본감시",
+      "hanja": "標本監視",
       "fields": [
         "생활·건강"
       ],
@@ -1197,6 +1240,7 @@
     {
       "cat": "용어",
       "title": "KISA(Korea Internet & Security Agency, 한국인터넷진흥원)",
+      "hanja": "韓國인터넷振興院",
       "fields": [
         "보안"
       ],
@@ -1206,6 +1250,7 @@
     {
       "cat": "용어",
       "title": "NIST(National Institute of Standards and Technology, 미국 표준기술연구소)",
+      "hanja": "美國 標準技術硏究所",
       "fields": [
         "보안"
       ],
@@ -1215,6 +1260,7 @@
     {
       "cat": "용어",
       "title": "완화 조치(Mitigation)",
+      "hanja": "緩和 措置",
       "fields": [
         "보안"
       ],
@@ -1227,6 +1273,7 @@
     {
       "cat": "용어",
       "title": "원격 코드 실행(RCE, Remote Code Execution)",
+      "hanja": "遠隔 코드 實行",
       "fields": [
         "보안"
       ],
@@ -1264,6 +1311,7 @@
     {
       "cat": "용어",
       "title": "변종(Variant)",
+      "hanja": "變種",
       "fields": [
         "보안"
       ],
@@ -1272,6 +1320,7 @@
     {
       "cat": "용어",
       "title": "가상자산 채굴기(Cryptominer)",
+      "hanja": "假想資産 採掘機",
       "fields": [
         "보안"
       ],
@@ -1280,6 +1329,7 @@
     {
       "cat": "용어",
       "title": "웹방화벽(WAF, Web Application Firewall)",
+      "hanja": "웹防火壁",
       "fields": [
         "보안"
       ],
@@ -1315,6 +1365,7 @@
     {
       "cat": "용어",
       "title": "루트 권한(Root)",
+      "hanja": "루트 權限",
       "fields": [
         "보안"
       ],
@@ -1339,6 +1390,7 @@
     {
       "cat": "용어",
       "title": "LTS(Long Term Support, 장기 지원판)",
+      "hanja": "長期 支援版",
       "fields": [
         "보안"
       ],
@@ -1386,6 +1438,7 @@
     {
       "cat": "용어",
       "title": "비밀 키(Secret)",
+      "hanja": "祕密 키",
       "fields": [
         "보안"
       ],
@@ -1398,6 +1451,7 @@
     {
       "cat": "용어",
       "title": "접근 키(Access Key)",
+      "hanja": "接近 키",
       "fields": [
         "보안"
       ],
@@ -1435,6 +1489,7 @@
     {
       "cat": "용어",
       "title": "가상머신(VM, Virtual Machine)",
+      "hanja": "假想머신",
       "fields": [
         "보안"
       ],
@@ -1444,6 +1499,7 @@
     {
       "cat": "용어",
       "title": "IT 서비스 관리(ITSM, IT Service Management)",
+      "hanja": "IT 서비스 管理",
       "fields": [
         "보안"
       ],
@@ -1456,6 +1512,7 @@
     {
       "cat": "용어",
       "title": "공개키 암호(Public Key Cryptography)",
+      "hanja": "公開키 暗號",
       "fields": [
         "보안"
       ],
@@ -1476,6 +1533,7 @@
     {
       "cat": "용어",
       "title": "타원곡선암호(ECC, Elliptic Curve Cryptography)",
+      "hanja": "楕圓曲線暗號",
       "fields": [
         "보안"
       ],
@@ -1485,6 +1543,7 @@
     {
       "cat": "용어",
       "title": "전자서명(Digital Signature)",
+      "hanja": "電子署名",
       "fields": [
         "보안"
       ],
@@ -1499,6 +1558,7 @@
     {
       "cat": "용어",
       "title": "TLS 인증서(TLS, Transport Layer Security)",
+      "hanja": "TLS 認證書",
       "fields": [
         "보안"
       ],
@@ -1512,6 +1572,7 @@
     {
       "cat": "용어",
       "title": "인증기관(CA, Certificate Authority)",
+      "hanja": "認證機關",
       "fields": [
         "보안"
       ],
@@ -1542,6 +1603,7 @@
     {
       "cat": "용어",
       "title": "가명처리(Pseudonymization)",
+      "hanja": "假名處理",
       "fields": [
         "보안"
       ],
@@ -1560,6 +1622,7 @@
     {
       "cat": "용어",
       "title": "위탁",
+      "hanja": "委託",
       "fields": [
         "보안"
       ],
@@ -1606,6 +1669,7 @@
     {
       "cat": "용어",
       "title": "개인정보보호위원회(Personal Information Protection Commission)",
+      "hanja": "個人情報保護委員會",
       "fields": [
         "보안",
         "정치·사회"

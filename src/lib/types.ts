@@ -15,6 +15,8 @@ export interface Item {
   bg?: string;
   /** 용어만: 영어를 읽는 법 */
   say?: string;
+  /** 용어만: 한자 (한자어가 아닌 부분은 한글 그대로) */
+  hanja?: string;
   /** 용어만: 본문에서 같은 뜻으로 쓰는 다른 표기 */
   aka?: string[];
   /** 용어만: 용어집 분야. 없으면 그 용어가 나온 기사의 분야 */

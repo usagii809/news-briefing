@@ -204,6 +204,7 @@
     {
       "cat": "용어",
       "title": "전자조달 시스템",
+      "hanja": "電子調達 시스템",
       "fields": [
         "보안",
         "정치·사회"
@@ -216,6 +217,7 @@
     {
       "cat": "용어",
       "title": "공급망 공격(Supply Chain Attack)",
+      "hanja": "供給網 攻擊",
       "fields": [
         "보안"
       ],
@@ -228,6 +230,7 @@
     {
       "cat": "용어",
       "title": "위임 관리자 권한(GDAP, Granular Delegated Admin Privileges)",
+      "hanja": "委任 管理者 權限",
       "fields": [
         "보안"
       ],
@@ -238,6 +241,7 @@
     {
       "cat": "용어",
       "title": "임시 액세스 패스(TAP, Temporary Access Pass)",
+      "hanja": "臨時 액세스 패스",
       "fields": [
         "보안"
       ],
@@ -248,6 +252,7 @@
     {
       "cat": "용어",
       "title": "실질임금",
+      "hanja": "實質賃金",
       "fields": [
         "경제"
       ],
@@ -256,6 +261,7 @@
     {
       "cat": "용어",
       "title": "서민금융",
+      "hanja": "庶民金融",
       "fields": [
         "경제"
       ],
@@ -264,6 +270,7 @@
     {
       "cat": "용어",
       "title": "킬로와트시(kWh, Kilowatt-hour)",
+      "hanja": "킬로와트時",
       "fields": [
         "경제"
       ],
@@ -276,6 +283,7 @@
     {
       "cat": "용어",
       "title": "고용률",
+      "hanja": "雇用率",
       "fields": [
         "경제"
       ],
@@ -284,6 +292,7 @@
     {
       "cat": "용어",
       "title": "노란우산공제",
+      "hanja": "노란雨傘共濟",
       "fields": [
         "경제"
       ],
@@ -295,6 +304,7 @@
     {
       "cat": "용어",
       "title": "전시작전통제권",
+      "hanja": "戰時作戰統制權",
       "fields": [
         "정치·사회",
         "국제"
@@ -307,6 +317,7 @@
     {
       "cat": "용어",
       "title": "한미연합사령부(CFC, Combined Forces Command)",
+      "hanja": "韓美聯合司令部",
       "fields": [
         "정치·사회",
         "국제"
@@ -320,6 +331,7 @@
     {
       "cat": "용어",
       "title": "노동당 전원회의",
+      "hanja": "勞動黨 全員會議",
       "fields": [
         "국제"
       ],
@@ -328,6 +340,7 @@
     {
       "cat": "용어",
       "title": "신용등급(Credit Rating)",
+      "hanja": "信用等級",
       "fields": [
         "경제"
       ],
@@ -347,6 +360,7 @@
     {
       "cat": "용어",
       "title": "연명의료",
+      "hanja": "延命醫療",
       "fields": [
         "생활·건강"
       ],
@@ -355,6 +369,7 @@
     {
       "cat": "용어",
       "title": "사전연명의료의향서",
+      "hanja": "事前延命醫療意向書",
       "fields": [
         "생활·건강"
       ],

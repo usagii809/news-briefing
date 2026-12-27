@@ -36,6 +36,16 @@ describe("뉴스 파일", () => {
     t.fields = ["코인"];
     expect(validate(b, "2026-12-26")).toHaveLength(1);
   });
+  it("한자는 용어에만, 한자가 든 글자로", () => {
+    const b = ok(), [news, term] = b.items as { hanja?: string }[];
+    term.hanja = "웹 防火壁";
+    expect(validate(b, "2026-12-26")).toEqual([]);
+    term.hanja = "방화벽";
+    expect(validate(b, "2026-12-26")).toHaveLength(1);
+    delete term.hanja;
+    news.hanja = "金利";
+    expect(validate(b, "2026-12-26")).toHaveLength(1);
+  });
   it("내용이 바뀐 날만 주소 번호가 바뀌어요", () => {
     const a = ok("2027-01-01"), b = ok("2026-12-31");
     const index = (l: unknown[]) => JSON.parse((bundle(l as never) as Record<string, string>)["index.json"]);

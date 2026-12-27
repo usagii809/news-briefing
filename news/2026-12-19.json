@@ -195,6 +195,7 @@
     {
       "cat": "용어",
       "title": "무역적자(Trade Deficit)",
+      "hanja": "貿易赤字",
       "fields": [
         "경제",
         "국제"
@@ -208,6 +209,7 @@
     {
       "cat": "용어",
       "title": "방위비",
+      "hanja": "防衛費",
       "fields": [
         "정치·사회",
         "국제"
@@ -217,6 +219,7 @@
     {
       "cat": "용어",
       "title": "주한미군(USFK, United States Forces Korea)",
+      "hanja": "駐韓美軍",
       "fields": [
         "정치·사회",
         "국제"
@@ -227,6 +230,7 @@
     {
       "cat": "용어",
       "title": "액화천연가스(LNG, Liquefied Natural Gas)",
+      "hanja": "液化天然가스",
       "fields": [
         "경제"
       ],
@@ -236,6 +240,7 @@
     {
       "cat": "용어",
       "title": "오차범위(Margin of Error)",
+      "hanja": "誤差範圍",
       "fields": [
         "정치·사회"
       ],
@@ -245,6 +250,7 @@
     {
       "cat": "용어",
       "title": "토지거래허가구역",
+      "hanja": "土地去來許可區域",
       "fields": [
         "경제"
       ],
@@ -257,6 +263,7 @@
     {
       "cat": "용어",
       "title": "갭투자",
+      "hanja": "갭投資",
       "fields": [
         "경제"
       ],
@@ -265,6 +272,7 @@
     {
       "cat": "용어",
       "title": "국내총생산(GDP, Gross Domestic Product)",
+      "hanja": "國內總生産",
       "fields": [
         "경제"
       ],
@@ -274,6 +282,7 @@
     {
       "cat": "용어",
       "title": "일반정부 부채",
+      "hanja": "一般政府 負債",
       "fields": [
         "경제"
       ],
@@ -283,6 +292,7 @@
     {
       "cat": "용어",
       "title": "공매도 청산(Short Liquidation)",
+      "hanja": "空賣渡 淸算",
       "fields": [
         "비트코인",
         "경제"
@@ -296,6 +306,7 @@
     {
       "cat": "용어",
       "title": "안보 3대 문서",
+      "hanja": "安保 3大 文書",
       "fields": [
         "국제"
       ],
@@ -304,6 +315,7 @@
     {
       "cat": "용어",
       "title": "산업안보국(BIS, Bureau of Industry and Security)",
+      "hanja": "産業安保局",
       "fields": [
         "국제",
         "경제"
@@ -317,6 +329,7 @@
     {
       "cat": "용어",
       "title": "미국항공우주국(NASA, National Aeronautics and Space Administration)",
+      "hanja": "美國航空宇宙局",
       "fields": [
         "과학·기술"
       ],
@@ -326,6 +339,7 @@
     {
       "cat": "용어",
       "title": "명령 실행 취약점(Command Execution)",
+      "hanja": "命令 實行 脆弱點",
       "fields": [
         "보안"
       ],
@@ -347,6 +361,7 @@
     {
       "cat": "용어",
       "title": "가상사설망(VPN, Virtual Private Network)",
+      "hanja": "假想私設網",
       "fields": [
         "보안"
       ],

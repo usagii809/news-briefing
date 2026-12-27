@@ -17,7 +17,7 @@ const know = (t: Term) => {
   toast(toggleKnown(t.name) ? `‘${t.name}’ 용어를 아는 용어로 옮겼어요.` : "이 기기에 저장하지 못했어요.");
 };
 const showTerm = (t: Term) => openSheet(t.title, (
-  <>{t.say && <p className="note">읽는 법: {t.say}</p>}<p>{t.body}</p>{t.why && <p className="why"><b>알아두면 좋은 점</b>{t.why}</p>}</>
+  <>{t.hanja && <p className="note">한자: {t.hanja}</p>}{t.say && <p className="note">읽는 법: {t.say}</p>}<p>{t.body}</p>{t.why && <p className="why"><b>알아두면 좋은 점</b>{t.why}</p>}</>
 ), { name: "알아요", run: () => know(t) });
 
 /** 용어에 점선을 그은 글. 누르면 뜻이 나와요 */

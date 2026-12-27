@@ -55,6 +55,7 @@ export function TermCard({ date, item: i, onSeen }: { date: string; item: Item &
       <summary><h3>{i.title}</h3></summary>
       {open && (
         <div className="full">
+          {i.hanja && <p className="note">한자: {i.hanja}</p>}
           {i.say && <p className="note">읽는 법: {i.say}</p>}
           <p>{i.body}</p>
           {i.why && <p className="why"><b>알아두면 좋은 점</b>{i.why}</p>}

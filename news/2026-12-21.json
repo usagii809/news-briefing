@@ -136,6 +136,7 @@
     {
       "cat": "용어",
       "title": "정년",
+      "hanja": "停年",
       "fields": [
         "정치·사회",
         "경제"
@@ -148,6 +149,7 @@
     {
       "cat": "용어",
       "title": "재고용",
+      "hanja": "再雇用",
       "fields": [
         "정치·사회",
         "경제"
@@ -157,6 +159,7 @@
     {
       "cat": "용어",
       "title": "고위당정협의회",
+      "hanja": "高位黨政協議會",
       "fields": [
         "정치·사회"
       ],
@@ -168,6 +171,7 @@
     {
       "cat": "용어",
       "title": "당론",
+      "hanja": "黨論",
       "fields": [
         "정치·사회"
       ],
@@ -176,6 +180,7 @@
     {
       "cat": "용어",
       "title": "특별검사(Special Prosecutor)",
+      "hanja": "特別檢事",
       "fields": [
         "정치·사회"
       ],
@@ -188,6 +193,7 @@
     {
       "cat": "용어",
       "title": "헌법소원",
+      "hanja": "憲法訴願",
       "fields": [
         "정치·사회"
       ],
@@ -196,6 +202,7 @@
     {
       "cat": "용어",
       "title": "군정보총국(GRU)",
+      "hanja": "軍情報總局",
       "fields": [
         "국제"
       ],
@@ -208,6 +215,7 @@
     {
       "cat": "용어",
       "title": "유럽연합 집행위원회(European Commission)",
+      "hanja": "유럽聯合 執行委員會",
       "fields": [
         "국제"
       ],
@@ -219,6 +227,7 @@
     {
       "cat": "용어",
       "title": "해석가능성(Interpretability)",
+      "hanja": "解釋可能性",
       "fields": [
         "AI"
       ],
@@ -228,6 +237,7 @@
     {
       "cat": "용어",
       "title": "사회보장번호(SSN, Social Security Number)",
+      "hanja": "社會保障番號",
       "fields": [
         "보안",
         "국제"
