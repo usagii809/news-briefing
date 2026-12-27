@@ -50,7 +50,8 @@
 | `src/lib/newsData.ts` | 뉴스 받아오기 (목록은 열 때마다, 하루치 · 한 달치는 볼 때만) |
 | `src/lib/store.ts` | 이 기기 기록: 읽음 · 스크랩 · 숨긴 주제 · 분야 순서 · 아는 용어 · 글자 크기. 테스트 있음 |
 | `src/lib/rail.ts` | 오른쪽 끝 표시의 자리 계산. 테스트 있음 |
-| `src/lib/version.ts` · `changelog.ts` | 새 버전 확인 · 앱 안 업데이트 내역 (쓰는 사람 말로) |
+| `index.html` · `src/lib/splash.ts` | 로딩 화면의 모양 · 켜고 끄기 |
+| `src/lib/version.ts` · `changelog.ts` | 새 버전 확인 · 업데이트 · 앱 안 업데이트 내역 (쓰는 사람 말로) |
 | `src/screens/` | 브리핑(Today) · 지난 뉴스(Archive) · 스크랩(Saved) · 기사(Article) · 용어집(Terms) · 설정(Settings) |
 | `src/ui/` | 목록의 기사 한 줄 · 용어 · 옆 목록 · 오른쪽 점 · 맨 위로 버튼 · 창과 알림 |
 | `docs/CHANGELOG.md` · `docs/decisions.md` | 버전별 내역 · 정한 규칙과 이유 |

@@ -10,6 +10,16 @@ export interface Release {
 }
 
 export const CHANGELOG: Release[] = [
+  {
+    version: "v1.3.47",
+    date: "12/27",
+    title: "로딩 화면",
+    items: [
+      { tag: "신규", text: "앱을 열면 로딩 화면이 보이고, 뉴스가 준비되면 열려요" },
+      { tag: "변경", text: "업데이트도 로딩 화면에서 해요. 따로 뜨던 카드와 알림은 없앴어요" },
+      { tag: "신규", text: "아직 받지 않은 새 버전이 있으면 설정 옆에 빨간 점이 보여요" }
+    ]
+  },
   { version: "v1.3.46", date: "12/27", title: "분야 순서를 내 마음대로", items: [{ tag: "신규", text: "설정에서 오른쪽 손잡이를 끌어 분야 순서를 바꿀 수 있어요. 브리핑과 용어집에 같이 바뀌어요" }] },
   { version: "v1.3.45", date: "12/27", title: "용어집을 더 깔끔하게", items: [{ tag: "변경", text: "‘알아요’와 ‘나온 기사’를 한 줄에 두고, 정렬과 기간을 작은 글자로 줄였어요" }] },
   {

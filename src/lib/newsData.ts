@@ -34,7 +34,7 @@ async function get<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 const vOf = new Map<string, string>(); // 받아둔 날의 내용 번호 (그날 뉴스가 고쳐지면 다시 받으려고)
-let checking: Promise<void> | null = null, checkedAt = 0, termsV = "";
+let checking: Promise<void> | null = null, checkedAt = 0, termsV = "", termsLoading: Promise<void> = Promise.resolve();
 
 /** 새 뉴스가 있는지 확인해요 (캐시 없이) */
 export function refresh(): Promise<void> {
@@ -47,7 +47,7 @@ export function refresh(): Promise<void> {
       if (!same || state.stale || state.lost.size) set({ index: same ? state.index : index, stale: false, lost: new Set(), full: same && state.full });
     } catch { set({ stale: true }); }
     checking = null;
-    void loadTerms();
+    termsLoading = loadTerms();
   })());
 }
 
@@ -61,18 +61,24 @@ async function loadTerms() {
 /** 그 용어가 나온 뉴스 전부 (최신이 먼저) */
 export const loadSeen = (t: TermData): Promise<Seen[]> => (t.all ? get<Seen[]>(t.all) : Promise.resolve(t.seen || []));
 
-const asking = new Set<string>();
-/** 하루치 받기 (이미 최신이면 아무것도 안 해요) */
-export async function loadDay(date: string) {
-  const ref = state.index?.days.find((d) => d.date === date);
-  if (!ref || vOf.get(date) === ref.v || asking.has(date) || state.lost.has(date)) return;
-  asking.add(date);
-  try {
-    const b = await get<Briefing>(`d/${date}.json?v=${ref.v}`);
-    vOf.set(date, ref.v);
-    set({ days: new Map(state.days).set(date, b) });
-  } catch { set({ lost: new Set(state.lost).add(date) }); }
-  asking.delete(date);
+const asking = new Map<string, Promise<void>>();
+const refOf = (date: string) => state.index?.days.find((d) => d.date === date);
+/** 하루치 받기 (이미 최신이면 아무것도 안 하고, 받는 중이면 같이 기다려요) */
+export function loadDay(date: string): Promise<void> {
+  const v = refOf(date)?.v, key = `${date} ${v}`;
+  if (!v || vOf.get(date) === v || state.lost.has(date)) return Promise.resolve();
+  const now = asking.get(key) || (async () => {
+    try {
+      const b = await get<Briefing>(`d/${date}.json?v=${v}`);
+      if (refOf(date)?.v === v) { // 받는 사이에 그날 뉴스가 고쳐졌으면 새로 받는 쪽을 써요
+        vOf.set(date, v);
+        set({ days: new Map(state.days).set(date, b) });
+      }
+    } catch { if (refOf(date)?.v === v) set({ lost: new Set(state.lost).add(date) }); }
+    asking.delete(key);
+  })();
+  asking.set(key, now);
+  return now;
 }
 /** 받지 못한 날 다시 받기 */
 export function retry() { set({ lost: new Set() }); void refresh(); }
@@ -103,11 +109,15 @@ export function loadAll(): Promise<boolean> {
   })());
 }
 
-/** 앱을 열 때 · 다시 볼 때 · 15분마다 새 뉴스를 확인해요 */
-export function startNews() {
-  void refresh();
+/** 앱을 열 때 · 다시 볼 때 · 15분마다 새 뉴스를 확인해요. 처음 볼 날의 뉴스와 용어까지 받으면(못 받아도) 끝나요 */
+export function startNews(): Promise<unknown> {
+  const first = refresh().then(() => {
+    const date = location.hash.slice(1, 11); // 주소로 바로 연 날
+    return Promise.all([loadDay(refOf(date) ? date : state.index?.days[0]?.date || ""), termsLoading]);
+  });
   const again = () => { if (document.visibilityState === "visible" && Date.now() - checkedAt > 60_000) void refresh(); };
   document.addEventListener("visibilitychange", again);
   window.addEventListener("online", () => retry());
   setInterval(again, 15 * 60_000);
+  return first;
 }

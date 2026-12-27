@@ -17,8 +17,6 @@ export function toast(text: string) {
 }
 export const openSheet = (title: string, body: ReactNode, act?: Act, back?: Act) => set({ sheet: { title, body, act, back } });
 export const closeSheet = () => set({ sheet: null });
-export const sheetOpen = () => !!shown.sheet;
-export const useSheetOpen = () => useSyncExternalStore(subscribe, sheetOpen);
 
 export function Overlay() {
   const s = useSyncExternalStore(subscribe, () => shown);

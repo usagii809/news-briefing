@@ -57,6 +57,8 @@ export default defineConfig({
   plugins: [
     react(),
     versionFile(),
+    // index.html에 버전을 적어둬요. 새로고침하면 어느 버전이 열릴지 미리 보려고 (src/lib/version.ts)
+    { name: "html-version", transformIndexHtml: (html: string) => html.replace("%APP_VERSION%", version) },
     newsFiles(),
     VitePWA({
       registerType: "autoUpdate",

@@ -3,7 +3,7 @@ import { DAY, catsOf, dayOf, glossary, hidden, inOrder, kid, label, news, p2, te
 import { loadDay, retry, useNews } from "./lib/newsData";
 import { isRead, useMine } from "./lib/store";
 import type { DayRef, Pick, Seen } from "./lib/types";
-import { updateToLatest, useUpdateAvailable } from "./lib/version";
+import { updateToLatest, useNewer, writing } from "./lib/version";
 import { Archive } from "./screens/Archive";
 import { Article, ArticleBar } from "./screens/Article";
 import { SavedList } from "./screens/Saved";
@@ -11,10 +11,9 @@ import { Settings } from "./screens/Settings";
 import { Terms, type TermsAt } from "./screens/Terms";
 import { Today } from "./screens/Today";
 import { hrefOf, opened } from "./ui/Card";
-import { Overlay, sheetOpen } from "./ui/overlay";
+import { Overlay } from "./ui/overlay";
 import { Keys, OpenSeen } from "./ui/term";
 import { ToTop } from "./ui/ToTop";
-import { Updating } from "./ui/Updating";
 
 const VIEWS = [["today", "브리핑"], ["archive", "지난 뉴스"], ["saved", "스크랩"], ["terms", "용어집"], ["prefs", "설정"]] as const;
 type View = (typeof VIEWS)[number][0];
@@ -124,15 +123,11 @@ export default function App() {
   }, [art]);
 
   // 읽는 중(기사를 열었거나 내려가 있거나 글자를 쓰는 중)이면 새 버전으로 저절로 바꾸지 않아요
-  const busy = () => sheetOpen() || !!art || document.activeElement?.tagName === "INPUT";
-  const newer = useUpdateAvailable(() => !busy() && scrollY < 100 && !opened.size);
-  // "받기"를 누른 뒤에도 늘 지금 상태를 봐요
-  const busyRef = useRef(busy);
-  busyRef.current = busy;
+  const newer = useNewer(() => !writing() && !art && scrollY < 100 && !opened.size);
   const update = () => {
     if (!newer) return;
     (document.activeElement as HTMLElement | null)?.blur(); // 아이폰은 버튼을 눌러도 입력칸에 초점이 남아요
-    void updateToLatest(newer, false, () => !busyRef.current());
+    void updateToLatest(newer, () => !writing());
   };
 
   const shown = news(b).filter((i) => !hidden(i, mine.hide)), read = day ? shown.filter((i) => isRead(mine, day.date, i)).length : 0;
@@ -153,7 +148,7 @@ export default function App() {
       <div hidden={!!art}>
       <header><div className="wrap">
         <div className="bar"><b>뉴스 브리핑</b>
-          <nav id="tabs" aria-label="메뉴">{VIEWS.map(([k, name]) => <button key={k} aria-current={k === view ? "page" : undefined} onClick={() => show(k)}>{name}</button>)}</nav>
+          <nav id="tabs" aria-label="메뉴">{VIEWS.map(([k, name]) => <button key={k} aria-current={k === view ? "page" : undefined} onClick={() => show(k)}>{name}{k === "prefs" && newer && <i className="new" role="img" aria-label="새 버전 있음" />}</button>)}</nav>
         </div>
         {(view === "today" || empty) && (
           <div id="hero">
@@ -189,7 +184,6 @@ export default function App() {
       <ToTop />
       </div>
       <Overlay />
-      <Updating busy={busy} />
     </OpenSeen.Provider></Keys.Provider>
   );
 }

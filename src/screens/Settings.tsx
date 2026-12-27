@@ -44,10 +44,10 @@ export function Settings({ newer, onUpdate }: { newer: string | null; onUpdate: 
       </section>
       <section className="set">
         <h2>앱 버전</h2>
-        <p className="note">{APP_VERSION}</p>
+        <p className="note">{APP_VERSION}{newer && ` (새 버전 ${newer})`}</p>
         <div className="chips">
           <button onClick={showChanges}>업데이트 내역</button>
-          {newer && <button onClick={onUpdate}>{newer} 받기</button>}
+          {newer && <button onClick={onUpdate}>지금 업데이트</button>}
         </div>
       </section>
     </div>

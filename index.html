@@ -18,15 +18,43 @@
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+    <meta name="app-version" content="%APP_VERSION%" />
+    <script>
+      // 방금 새 버전으로 새로고침한 거면 부제목을 그대로 이어요
+      try {
+        if (sessionStorage.getItem("news-briefing:justUpdated")) document.documentElement.className = "updating";
+        sessionStorage.removeItem("news-briefing:justUpdated");
+      } catch (e) { /* 괜찮아요 */ }
+    </script>
+    <!-- 로딩 화면. 앱이 뜨기 전부터 보이게 모양을 여기에 직접 적어요. 켜고 끄는 건 src/lib/splash.ts -->
+    <style>
+      :root { color-scheme: light dark; background: light-dark(#fafbfa, #131918); }
+      #splash { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 8vh; touch-action: none;
+        background: light-dark(#fafbfa, #131918); color: light-dark(#1d2725, #dfe7e5); font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; line-height: 1.5; }
+      #splash.off { opacity: 0; visibility: hidden; transition: opacity 0.35s ease, visibility 0.35s; }
+      #splash.off * { animation-play-state: paused; }
+      #splash img { display: block; width: 84px; height: 84px; border-radius: 19px; box-shadow: 0 10px 30px light-dark(#1f5a5733, #0008); animation: splash-float 1.8s ease-in-out infinite; }
+      #splash b { margin-top: 20px; font-size: 20px; font-weight: 800; }
+      #splash span { margin-top: 2px; font-size: 14px; color: light-dark(#566461, #a3b1ae); }
+      #splash .up, .updating #splash .sub { display: none; }
+      .updating #splash .up { display: inline; }
+      #splash div { display: flex; gap: 6px; margin-top: 20px; }
+      #splash i { width: 7px; height: 7px; border-radius: 50%; background: light-dark(#1c625e, #86c9c2); animation: splash-dot 1s ease-in-out infinite; }
+      #splash i:nth-child(2) { animation-delay: 0.15s; }
+      #splash i:nth-child(3) { animation-delay: 0.3s; }
+      @keyframes splash-float { 50% { transform: translateY(-7px); } }
+      @keyframes splash-dot { 0%, 80%, 100% { transform: none; opacity: 0.35; } 40% { transform: translateY(-6px); opacity: 1; } }
+    </style>
   </head>
   <body>
-    <div id="root">
-      <!-- React가 뜨기 전에 잠깐 보이는 화면 (App.tsx의 첫 화면과 같은 모양) -->
-      <header><div class="wrap">
-        <div class="bar"><b>뉴스 브리핑</b></div>
-        <div id="hero"><div class="day"><h1 id="date">불러오는 중</h1></div></div>
-      </div></header>
+    <div id="splash" role="status">
+      <img src="./favicon.svg" alt="" />
+      <b>뉴스 브리핑</b>
+      <span class="sub">매일 아침 올라오는 뉴스 브리핑</span>
+      <span class="up">업데이트 중이에요</span>
+      <div aria-hidden="true"><i></i><i></i><i></i></div>
     </div>
+    <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
