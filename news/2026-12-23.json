@@ -173,9 +173,9 @@
     {
       "cat": "보안",
       "title": "호주 IT 유통사 뚫려 고객사 62곳의 클라우드가 표적",
-      "brief": "Dicker Data의 위임 관리자 권한이 악용됐어요. 관리를 맡긴 업체가 뚫리면 내 회사의 계정까지 위험해져요.",
+      "brief": "Dicker Data의 GDAP(위임 관리자 권한)이 악용됐어요. 관리를 맡긴 업체가 뚫리면 내 회사의 계정까지 위험해져요.",
       "body": "호주의 IT 유통사 Dicker Data가 22일 침해 사실을 확인했어요. 공격자는 19일부터 20일 사이 훔친 계정으로 들어와 임시 액세스 패스(TAP)로 다중 인증을 피했어요. 이어 협력사 53곳이 관리하는 고객사 62곳의 마이크로소프트 클라우드 환경을 노렸고 일부는 실제로 접근했어요. 자료가 빠져나간 증거는 아직 없어요.\n\n공격자는 새 계정을 만들어 관리자 권한을 주고 비밀번호를 바꿨어요. 만든 계정 이름은 zz, zed, gdapops로 시작하고 뒤에 숫자 네다섯 자리가 붙어요. 회사는 세션을 끊고 인증정보를 바꾼 뒤 TAP 발급을 잠시 막았어요.",
-      "why": "Microsoft Entra ID를 쓴다면 외부 협력사에 준 위임 관리자 권한을 확인하고 쓰지 않는 것은 지워야 해요. 최근에 생긴 관리자 계정과 앱 등록, TAP 발급 기록도 함께 살펴보세요.",
+      "why": "Microsoft Entra ID를 쓴다면 외부 협력사에 준 GDAP 권한을 확인하고 쓰지 않는 것은 지워야 해요. 최근에 생긴 관리자 계정과 앱 등록, TAP 발급 기록도 함께 살펴보세요.",
       "source": "BleepingComputer",
       "url": "https://www.bleepingcomputer.com/news/security/hackers-breach-microsoft-cloud-partner-environments-at-dicker-data/",
       "kind": "언론 보도",
@@ -229,14 +229,17 @@
     },
     {
       "cat": "용어",
-      "title": "위임 관리자 권한(GDAP, Granular Delegated Admin Privileges)",
+      "title": "GDAP(Granular Delegated Admin Privileges, 위임 관리자 권한)",
       "hanja": "委任 管理者 權限",
       "fields": [
         "보안"
       ],
       "body": "고객이 마이크로소프트 클라우드 관리를 맡긴 협력사에 필요한 권한만 기간을 정해 주는 방식이에요.",
       "say": "지댑",
-      "why": "협력사 계정이 뚫리면 그대로 우리 쪽 통로가 되므로 쓰지 않는 권한은 지워야 해요."
+      "why": "협력사 계정이 뚫리면 그대로 우리 쪽 통로가 되므로 쓰지 않는 권한은 지워야 해요.",
+      "aka": [
+        "위임 관리자 권한"
+      ]
     },
     {
       "cat": "용어",

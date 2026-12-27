@@ -15,6 +15,9 @@ describe("이 기기 기록", () => {
   it("접기 · 아는 용어가 없던 때의 기록은 모두 펼친 걸로 읽어요", () => {
     expect(clean('{"read":{"2026-12-26":["a"]},"hide":["코인"],"size":19}')).toEqual({ read: { "2026-12-26": ["a"] }, saved: {}, hide: ["코인"], folded: [], known: [], size: 19 });
   });
+  it("이름을 바꾼 용어도 아는 용어로 이어줘요", () => {
+    expect(clean('{"known":["주입 취약점","패치","인젝션"]}').known).toEqual(["인젝션", "패치"]);
+  });
   it("읽음은 겹치지 않게 더하고 최근 90일만 남겨요", () => {
     let m = withRead(withRead(clean(null), "2026-01-01", ["a"]), "2026-01-01", ["a", "b"]);
     expect(m.read["2026-01-01"]).toEqual(["a", "b"]);

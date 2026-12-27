@@ -1,5 +1,6 @@
 // 이 기기에만 남는 기록: 읽음 · 스크랩 · 설정 (localStorage). 로그인이 없어서 서버로는 아무것도 안 보내요
 import { useSyncExternalStore } from "react";
+import { nowName } from "../../scripts/terms.mjs";
 import { kid } from "./brief";
 import type { Item, Saved } from "./types";
 
@@ -30,7 +31,7 @@ export function clean(raw: string | null): Mine {
     saved: Object.fromEntries(obj(v?.saved).filter(([, s]) => (s as Saved)?.item?.title && (s as Saved).date)),
     hide: words(v?.hide),
     folded: words(v?.folded),
-    known: words(v?.known),
+    known: [...new Set(words(v?.known).map((w): string => nowName(w)))],
     size: Number(v?.size) || 16
   };
 }

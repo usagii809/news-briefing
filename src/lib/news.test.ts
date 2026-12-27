@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { RENAMED, termName } from "../../scripts/terms.mjs";
 import { bundle, missingAbbr, readNews, termsOf, validate } from "../../scripts/news.mjs";
 
 const dir = fileURLToPath(new URL("../../news", import.meta.url));
@@ -7,6 +8,10 @@ const ok = (date = "2026-12-26") => ({ date, headline: "제목", updatedAt: `${d
 
 describe("뉴스 파일", () => {
   it("news 폴더의 파일이 모두 괜찮아요", () => { expect(() => readNews(dir)).not.toThrow(); });
+  it("바꾼 용어는 새 이름만 용어집에 있어요", () => {
+    const names = termsOf(readNews(dir)).map((t: { title: string }) => termName(t.title));
+    for (const [old, now] of Object.entries(RENAMED)) { expect(names).toContain(now); expect(names).not.toContain(old); }
+  });
   it("잘못된 곳을 짚어줘요", () => {
     expect(validate(ok(), "2026-12-26")).toEqual([]);
     expect(validate(ok(), "2026-12-27")).toHaveLength(1);
