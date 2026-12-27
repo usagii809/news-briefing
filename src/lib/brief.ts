@@ -1,5 +1,5 @@
 // 브리핑 계산: 날짜 말로 바꾸기 · 기사 번호 · 분야 순서 · 숨긴 주제 · 용어. 화면 없이 테스트할 수 있게 여기 모아요
-import { findWord, termName, termWords } from "../../scripts/terms.mjs";
+import { findWord, nowName, termName, termWords } from "../../scripts/terms.mjs";
 import type { Briefing, Item, Seen, Term } from "./types";
 
 export { termName };
@@ -89,9 +89,10 @@ export const trailTo = (trail: Term[], t: Term): Term[] => {
 export type Bit = string | { text: string; term: Term };
 /**
  * 글을 글자와 용어로 나눠요. 용어마다 처음 나온 곳 하나만.
+ * only(그 글의 terms)가 있으면 거기 적힌 용어만 그어요: 글자만 같고 뜻이 다른 말("한 발의")을 거르려고요.
  * used를 이어서 넘기면 요약 · 본문 · 눈여겨볼 점을 통틀어 한 번만 그어요. 아는 용어(known)는 안 그어요
  */
-export function linkTerms(s: string, keys: Key[], used = new Set<string>(), known: string[] = []): Bit[] {
+export function linkTerms(s: string, keys: Key[], used = new Set<string>(), known: string[] = [], only?: string[]): Bit[] {
   const hits: { a: number; b: number; t: Term }[] = [];
   for (const [w, t] of keys) {
     // 긴 용어 안에 든 짧은 용어는 건너뛰고 그다음 자리를 찾아요 ("배당락" 안의 "배당")
@@ -99,9 +100,10 @@ export function linkTerms(s: string, keys: Key[], used = new Set<string>(), know
   }
   hits.sort((x, y) => x.a - y.a);
   const out: Bit[] = [];
+  const ok = only && new Set<string>(only.map(nowName));
   let p = 0;
   for (const h of hits) {
-    if (used.has(h.t.name) || known.includes(h.t.name)) continue;
+    if ((ok && !ok.has(h.t.name)) || used.has(h.t.name) || known.includes(h.t.name)) continue;
     used.add(h.t.name);
     out.push(s.slice(p, h.a), { text: s.slice(h.a, h.b), term: h.t });
     p = h.b;

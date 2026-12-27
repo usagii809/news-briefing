@@ -65,6 +65,15 @@ describe("용어", () => {
     expect(cut("취약점 패치", ["패치(Patch)", "취약점(V)"], used)).toEqual(["취약점"]);
     expect(cut("취약점 패치", ["패치(Patch)", "취약점(V)"], undefined, ["패치"])).toEqual(["취약점"]);
   });
+  it("적어둔 용어(terms)가 있으면 그것만 그어요: \"한 발의 값\"은 발의가 아니에요", () => {
+    const keys = termKeys(glossary([t("발의"), t("방공"), t("인젝션(Injection)")]));
+    const cutOnly = (s: string, only?: string[]) => linkTerms(s, keys, undefined, undefined, only).flatMap((x) => (typeof x === "string" ? [] : [x.text]));
+    expect(cutOnly("방공 무기 한 발의 값", ["방공"])).toEqual(["방공"]);
+    expect(cutOnly("방공 법안을 발의했어요", ["방공", "발의"])).toEqual(["방공", "발의"]);
+    expect(cutOnly("인젝션", ["주입 취약점"])).toEqual(["인젝션"]);
+    expect(cutOnly("방공", [])).toEqual([]);
+    expect(cutOnly("방공")).toEqual(["방공"]);
+  });
   it("아는 긴 용어 안의 짧은 용어도 안 그어요", () => {
     expect(cut("현물 ETF와 ETF", ["현물 ETF(Spot)", "ETF(Fund)"], undefined, ["현물 ETF"])).toEqual(["ETF"]);
   });

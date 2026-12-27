@@ -17,7 +17,7 @@ export function Article({ date, item: i, keys, next, place, onNext, onBack }: { 
   const mine = useMine(), id = kid(date, i), saved = !!mine.saved[id];
   // 점선은 기사 하나에서 처음 나올 때만. 배경은 접혀 있어서 따로 세요
   const text = useMemo(() => {
-    const used = new Set<string>(), link = (s = "", seen = used) => linkTerms(s, keys, seen, mine.known);
+    const used = new Set<string>(), link = (s = "", seen = used) => linkTerms(s, keys, seen, mine.known, i.terms);
     return { lead: link(briefOf(i)), body: link(i.body), why: link(i.why), unv: link(i.unverified), bg: link(i.bg, new Set()) };
   }, [i, keys, mine.known]);
   const title = useRef<HTMLHeadingElement>(null);

@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { findWord, termName, termWords } from "./terms.mjs";
+import { findWord, nowName, termName, termWords } from "./terms.mjs";
 
 export const CATS = ["AI", "경제", "정치·사회", "국제", "과학·기술", "생활·건강", "보안", "용어"];
 /** 용어집 분야 (비트코인은 뉴스에선 경제 안에 있어요) */
@@ -36,6 +36,7 @@ export function validate(b, date) {
     if (i.kind !== undefined && !KINDS.includes(i.kind)) bad.push(`${at}: 모르는 kind예요: ${i.kind}`);
     if (i.tags !== undefined && !(Array.isArray(i.tags) && i.tags.every(str))) bad.push(`${at}: tags는 글자 목록이어야 해요`);
     if (i.aka !== undefined && !(Array.isArray(i.aka) && i.aka.every(str))) bad.push(`${at}: aka는 글자 목록이어야 해요`);
+    if (i.terms !== undefined && !(Array.isArray(i.terms) && i.terms.every(str))) bad.push(`${at}: terms는 글자 목록이어야 해요`);
     if (i.fields !== undefined && !(Array.isArray(i.fields) && i.fields.length && i.fields.every((f) => FIELDS.includes(f)))) bad.push(`${at}: 모르는 용어집 분야예요: ${i.fields}`);
     if (i.hanja !== undefined && !(i.cat === "용어" && str(i.hanja) && /\p{Script=Han}/u.test(i.hanja))) bad.push(`${at}: hanja는 용어에만, 한자가 든 글자로 써요`);
     if (i.top !== undefined && !(Number.isInteger(i.top) && i.top > 0)) bad.push(`${at}: top은 1부터 시작하는 숫자예요`);
@@ -57,7 +58,30 @@ export function readNews(dir) {
 }
 
 const textOf = (i) => [i.title, i.brief, i.bg, i.body, i.why, i.unverified].filter(Boolean).join("\n");
-const inText = (t, s) => termWords(t).some((w) => findWord(s, w) >= 0);
+/** 이 뉴스가 그 용어를 썼는지: 적어둔 목록(terms)이 있으면 그대로, 없으면 글자로 찾아요 */
+const inNews = (t, n) => (n.i.terms ? n.i.terms.some((x) => nowName(x) === termName(t.title)) : termWords(t).some((w) => findWord(n.text, w) >= 0));
+
+/** 한 항목에서 글자가 맞는 용어 전부 { 이름: 앞뒤 글 목록 }. 뜻까지 맞는지는 사람이나 AI가 보고 골라요. all = termsOf 결과 */
+export function foundTerms(i, all) {
+  const s = i.cat === "용어" ? [i.body, i.why].filter(Boolean).join("\n") : textOf(i), self = i.cat === "용어" ? termName(i.title) : "";
+  const keys = all.flatMap((t) => termWords(t).map((w) => [w, termName(t.title)])).sort((a, b) => b[0].length - a[0].length);
+  const hits = [], out = new Map(), flat = (x) => x.replace(/\n+/g, " ");
+  for (const [w, name] of keys) for (let k = findWord(s, w); k >= 0; k = findWord(s, w, k + 1)) if (!hits.some((h) => k < h.b && k + w.length > h.a)) hits.push({ a: k, b: k + w.length, name });
+  for (const h of hits.sort((x, y) => x.a - y.a)) {
+    if (h.name === self) continue;
+    out.set(h.name, [...(out.get(h.name) || []), `${flat(s.slice(Math.max(0, h.a - 14), h.a))}[${s.slice(h.a, h.b)}]${flat(s.slice(h.b, h.b + 10))}`]);
+  }
+  return out;
+}
+
+/** 그날 terms의 잘못된 점: 안 적은 항목 · 용어집에 없거나 글에 안 나오는 이름 */
+export function badLinks(b, all) {
+  return b.items.flatMap((i, n) => {
+    if (!i.terms) return [`${n}번 (${i.title}): terms가 없어요`];
+    const found = foundTerms(i, all), odd = i.terms.filter((x) => !found.has(nowName(x)));
+    return odd.length ? [`${n}번 (${i.title}): terms에 글에서 찾을 수 없는 용어가 있어요: ${odd.join(", ")}`] : [];
+  });
+}
 /** 뉴스에서 분야 이름: 분야 + 비트코인 소식이면 비트코인도 */
 const fieldsIn = (i) => [i.cat, ...((i.tags || []).includes("비트코인") ? ["비트코인"] : [])];
 
@@ -70,7 +94,7 @@ export function termsOf(all) {
     if (t.cat !== "용어" || names.has(termName(t.title))) continue;
     names.add(termName(t.title));
     const hit = [];
-    for (const n of news) { if (hit.length === SEEN) break; if (inText(t, n.text)) hit.push(n); }
+    for (const n of news) { if (hit.length === SEEN) break; if (inNews(t, n)) hit.push(n); }
     const fields = t.fields || [...new Set(hit.flatMap((n) => fieldsIn(n.i)))];
     out.push({ ...t, date: b.date, ...(fields.length && { fields }), seen: hit.map((n) => ({ date: n.date, title: n.i.title })) });
   }

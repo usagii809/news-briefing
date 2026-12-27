@@ -10,6 +10,7 @@ export interface Release {
 }
 
 export const CHANGELOG: Release[] = [
+  { version: "v1.2.41", date: "12/27", title: "문맥에 맞는 용어에만 밑줄", items: [{ tag: "수정", text: "‘한 발의 값’에 법안 ‘발의’ 설명이 나오는 것처럼, 글자만 같고 뜻이 다른 말에 밑줄이 그어지던 것을 고쳤어요" }] },
   { version: "v1.2.40", date: "12/27", title: "현업에서 쓰는 용어로", items: [{ tag: "변경", text: "‘주입 취약점’을 ‘인젝션’으로 바꾸는 등 용어 13개를 실제로 많이 쓰는 이름으로 바꿨어요" }] },
   {
     version: "v1.2.39",

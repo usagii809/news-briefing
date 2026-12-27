@@ -18,7 +18,7 @@ export function TermBody({ item: t, name, trail }: { item: Item; name: string; t
   const keys = useContext(Keys), { known } = useMine();
   const [body, why] = useMemo(() => {
     const used = new Set([name]);
-    return [linkTerms(t.body, keys, used, known), linkTerms(t.why || "", keys, used, known)];
+    return [linkTerms(t.body, keys, used, known, t.terms), linkTerms(t.why || "", keys, used, known, t.terms)];
   }, [t, name, keys, known]);
   return (
     <>

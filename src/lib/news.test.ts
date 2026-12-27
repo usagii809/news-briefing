@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { RENAMED, termName } from "../../scripts/terms.mjs";
-import { bundle, missingAbbr, readNews, termsOf, validate } from "../../scripts/news.mjs";
+import { badLinks, bundle, missingAbbr, readNews, termsOf, validate } from "../../scripts/news.mjs";
 
 const dir = fileURLToPath(new URL("../../news", import.meta.url));
 const ok = (date = "2026-12-26") => ({ date, headline: "제목", updatedAt: `${date}T00:00:00Z`, items: [{ cat: "AI", title: "가", body: "나", url: "https://a.kr/1" }, { cat: "용어", title: "다(ABC)", body: "라" }] });
@@ -35,6 +35,17 @@ describe("뉴스 파일", () => {
     expect(missingAbbr(all[1] as never, all as never)).toEqual(["RCE"]);
     const term = day("2026-12-28", [{ cat: "용어", title: "CVSS(Scoring System)", body: "점수. KEV도 봐요" }]);
     expect(missingAbbr(term as never, [term, ...all] as never)).toEqual(["KEV"]);
+  });
+  it("모든 기사와 용어에 밑줄 그을 용어가 적혀 있고, 글에 실제로 나와요", () => {
+    const all = readNews(dir), list = termsOf(all);
+    expect(all.flatMap((b) => badLinks(b, list))).toEqual([]);
+    const patriot = list.find((t: { title: string }) => termName(t.title) === "패트리엇");
+    expect(patriot.terms).toContain("방공");
+    expect(patriot.terms).not.toContain("발의");
+  });
+  it("뜻이 달라 뺀 기사는 그 용어가 나온 뉴스에도 안 나와요", () => {
+    const all = [{ date: "2026-12-26", items: [{ cat: "국제", title: "가", body: "한 발의 값", terms: [] }, { cat: "용어", title: "발의", body: "뜻" }] }];
+    expect(termsOf(all as never)[0].seen).toEqual([]);
   });
   it("용어집 분야가 잘못되면 짚어줘요", () => {
     const b = ok(), t = b.items[1] as { fields?: string[] };
