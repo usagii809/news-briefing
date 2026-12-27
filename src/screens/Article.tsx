@@ -1,6 +1,6 @@
 // 기사 화면. 목록에서 누르면 이 기사만 보여줘요
 import { useEffect, useMemo, useRef } from "react";
-import { DAY, briefOf, kid, label, linkTerms, type Bit, type Key } from "../lib/brief";
+import { DAY, briefOf, fullTitle, kid, label, linkTerms, type Bit, type Key } from "../lib/brief";
 import { markRead, toggleKnown, toggleSaved, useMine } from "../lib/store";
 import type { Item, Pick, Term } from "../lib/types";
 import { askHide } from "../ui/hide";
@@ -16,8 +16,8 @@ const know = (t: Term) => {
   closeSheet();
   toast(toggleKnown(t.name) ? `‘${t.name}’ 용어를 아는 용어로 옮겼어요.` : "이 기기에 저장하지 못했어요.");
 };
-const showTerm = (t: Term) => openSheet(t.title, (
-  <>{t.hanja && <p className="note">한자: {t.hanja}</p>}{t.say && <p className="note">읽는 법: {t.say}</p>}<p>{t.body}</p>{t.why && <p className="why"><b>알아두면 좋은 점</b>{t.why}</p>}</>
+const showTerm = (t: Term) => openSheet(fullTitle(t), (
+  <>{t.say && <p className="note">읽는 법: {t.say}</p>}<p>{t.body}</p>{t.why && <p className="why"><b>알아두면 좋은 점</b>{t.why}</p>}</>
 ), { name: "알아요", run: () => know(t) });
 
 /** 용어에 점선을 그은 글. 누르면 뜻이 나와요 */

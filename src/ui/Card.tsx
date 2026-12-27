@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { briefOf, kid, label, termName } from "../lib/brief";
+import { briefOf, fullTitle, kid, label, termName } from "../lib/brief";
 import { isRead, toggleKnown, useMine } from "../lib/store";
 import type { Item, Seen } from "../lib/types";
 import { toast } from "./overlay";
@@ -52,10 +52,9 @@ export function TermCard({ date, item: i, onSeen }: { date: string; item: Item &
         if (now) opened.add(id); else opened.delete(id);
       }}
     >
-      <summary><h3>{i.title}</h3></summary>
+      <summary><h3>{open ? fullTitle(i) : i.title}</h3></summary>
       {open && (
         <div className="full">
-          {i.hanja && <p className="note">한자: {i.hanja}</p>}
           {i.say && <p className="note">읽는 법: {i.say}</p>}
           <p>{i.body}</p>
           {i.why && <p className="why"><b>알아두면 좋은 점</b>{i.why}</p>}

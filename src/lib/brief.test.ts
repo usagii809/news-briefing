@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { catsOf, fieldsOf, glossary, hidden, inOrder, kid, label, linkTerms, termKeys, topOf } from "./brief";
+import { catsOf, fieldsOf, fullTitle, glossary, hidden, inOrder, kid, label, linkTerms, termKeys, topOf } from "./brief";
 import type { Item } from "./types";
 
 const item = (title: string, more: Partial<Item> = {}): Item => ({ cat: "AI", title, body: "본문", ...more });
@@ -14,6 +14,11 @@ describe("브리핑 계산", () => {
     expect(kid("2026-12-26", { title: "가" })).toBe(kid("2026-12-26", { title: "가" }));
     expect(kid("2026-12-26", { title: "오픈AI, 통제를 벗어났던 실험 모델 EIM-1 시험 재개" })).toMatchInlineSnapshot(`"8q89qv"`);
     expect(kid("2026-12-27", { title: "가" })).not.toBe(kid("2026-12-26", { title: "가" }));
+  });
+  it("눌렀을 때 용어 이름은 괄호 안에 한자가 먼저", () => {
+    expect(fullTitle(item("금리(Interest Rate)", { hanja: "金利" }))).toBe("금리(金利, Interest Rate)");
+    expect(fullTitle(item("기소", { hanja: "起訴" }))).toBe("기소(起訴)");
+    expect(fullTitle(item("서버(Server)"))).toBe("서버(Server)");
   });
   it("분야는 정한 순서대로, 모르는 분야는 보안 앞에", () => {
     expect(catsOf(brief([item("1", { cat: "보안" }), item("2", { cat: "문화" }), item("3"), item("4", { cat: "용어" })]))).toEqual(["AI", "문화", "보안"]);

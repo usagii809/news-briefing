@@ -11,6 +11,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.2.37",
+    date: "12/27",
+    title: "용어 한자 위치",
+    items: [
+      { tag: "변경", text: "용어를 누르면 괄호 안에 한자가 먼저, 영어가 다음에 보여요" },
+      { tag: "수정", text: "뜻 창 제목을 둘러싸던 테두리를 없앴어요" }
+    ]
+  },
+  {
     version: "v1.2.36",
     date: "12/27",
     title: "용어에 한자 표시",

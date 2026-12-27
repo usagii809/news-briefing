@@ -50,6 +50,13 @@ export function inOrder(items: Item[], cats: string[]) {
   return [...top, ...cats.flatMap((c) => items.filter((i) => i.cat === c && !top.includes(i)))];
 }
 
+/** 눌렀을 때 보이는 용어 이름: 괄호 안에 한자를 맨 앞에. 기사 번호와 용어 찾기는 원래 title을 써요 */
+export const fullTitle = (t: Item) => {
+  if (!t.hanja) return t.title;
+  const k = t.title.indexOf("(");
+  return k < 0 ? `${t.title}(${t.hanja})` : `${t.title.slice(0, k + 1)}${t.hanja}, ${t.title.slice(k + 1)}`;
+};
+
 /** 용어집: 같은 이름은 최신 것 하나만 (list는 최신이 먼저) */
 export function glossary(list: (Item & { date: string; seen?: Seen[] })[]): Term[] {
   const m = new Map<string, Term>();
