@@ -42,7 +42,13 @@ export const hidden = (i: Item, words: string[]) => {
   const s = [i.title, ...(i.tags || [])].join(" ").toLowerCase();
   return words.some((w) => s.includes(w.toLowerCase()));
 };
-export const matches = (i: Item, word: string) => [i.title, i.brief, i.body, i.why, i.source].join(" ").toLowerCase().includes(word);
+/** 검색어를 낱말로. 끝에 홀로 남은 자음 · 모음은 아직 치는 중인 글자라 빼요 ("금ㄹ" → "금") */
+export const wordsOf = (q: string) => q.normalize("NFC").toLowerCase().split(/\s+/).map((w) => w.replace(/[ㄱ-ㅣ]+$/, "")).filter(Boolean);
+/** 낱말이 모두 들어 있는지 (순서와 붙어 있는지는 안 봐요) */
+export const has = (text: string, words: string[]) => words.every((w) => text.includes(w));
+/** 검색할 때 보는 글 */
+export const newsText = (i: Item) => [i.title, i.brief, i.body, i.why, i.source].join(" ").toLowerCase();
+export const termText = (t: Item) => [t.title, t.body, t.say, t.hanja, ...(t.aka || [])].join(" ").toLowerCase();
 export const briefOf = (i: Item) => i.brief || (i.body.match(/^.*?[.](?=\s|$)/) || [i.body])[0];
 
 /** 순서에 없는 분야는 "일반" 바로 뒤 */

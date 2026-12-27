@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MOVABLE, ORDER, catsOf, countIn, fieldsOf, fullTitle, glossary, hidden, inOrder, kid, label, linkTerms, moved, orderOf, sortTerms, termKeys, topOf, trailTo } from "./brief";
+import { MOVABLE, ORDER, catsOf, countIn, fieldsOf, fullTitle, glossary, has, hidden, inOrder, kid, label, linkTerms, moved, newsText, orderOf, sortTerms, termKeys, termText, topOf, trailTo, wordsOf } from "./brief";
 import type { Item } from "./types";
 
 const item = (title: string, more: Partial<Item> = {}): Item => ({ cat: "AI", title, body: "본문", ...more });
@@ -46,6 +46,24 @@ describe("브리핑 계산", () => {
     expect(hidden(item("OpenAI 소식"), ["openai"])).toBe(true);
     expect(hidden(item("소식", { tags: ["비트코인"] }), ["비트"])).toBe(true);
     expect(hidden(item("소식", { body: "비트코인" }), ["비트코인"])).toBe(false);
+  });
+});
+
+describe("검색", () => {
+  it("낱말이 모두 들어 있으면 순서와 띄어쓰기가 달라도 찾아요", () => {
+    const text = newsText(item("OpenAI, 새 모델 공개", { body: "반도체 가격이 올랐어요." }));
+    expect(has(text, wordsOf("openai 반도체"))).toBe(true);
+    expect(has(text, wordsOf(" 반도체   가격 "))).toBe(true);
+    expect(has(text, wordsOf("반도체 부동산"))).toBe(false);
+  });
+  it("아직 치는 중인 자음 · 모음은 빼고 찾아요", () => {
+    expect(wordsOf("금ㄹ")).toEqual(["금"]);
+    expect(wordsOf("기준 ㄱ")).toEqual(["기준"]);
+    expect(wordsOf("  ")).toEqual([]);
+  });
+  it("용어는 한자 · 읽는 법 · 다른 표기로도 찾아요", () => {
+    const t = termText(item("금리(Interest Rate)", { hanja: "金利", say: "인터레스트 레이트", aka: ["이자율"] }));
+    for (const w of ["金利", "인터레스트", "이자율", "interest"]) expect(has(t, [w])).toBe(true);
   });
 });
 

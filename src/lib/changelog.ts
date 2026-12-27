@@ -11,6 +11,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.6.56",
+    date: "12/27",
+    title: "통합 검색",
+    items: [
+      { tag: "신규", text: "브리핑 위쪽의 돋보기를 누르면 오늘 뉴스, 지난 뉴스, 용어집을 한 번에 찾아요" },
+      { tag: "변경", text: "지난 뉴스의 검색창은 통합 검색으로 합쳤어요" },
+      { tag: "수정", text: "기사를 읽고 돌아올 때 목록이 조금 밀리던 문제를 고쳤어요" }
+    ]
+  },
+  {
     version: "v1.5.55",
     date: "12/27",
     title: "도표 · 그림 아이콘",

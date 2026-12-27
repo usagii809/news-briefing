@@ -1,5 +1,5 @@
 import { useMemo, useRef } from "react";
-import { SORTS, countIn, fieldsOf, sortOf, sortTerms } from "../lib/brief";
+import { SORTS, countIn, fieldsOf, sortOf, sortTerms, termText } from "../lib/brief";
 import { setSort, useMine } from "../lib/store";
 import type { Term } from "../lib/types";
 import { TermCard } from "../ui/Card";
@@ -25,7 +25,7 @@ export function Terms({ list, today, at, onAt }: { list: Term[]; today: string; 
   };
   // 검색하면 분야나 아는지와 상관없이 전체에서 찾아요
   const rows = w
-    ? list.filter((t) => [t.title, t.body, t.say, t.hanja, ...(t.aka || [])].join(" ").toLowerCase().includes(w))
+    ? list.filter((t) => termText(t).includes(w))
     : side.filter((t) => (!at.field || t.fields?.includes(at.field)) && (!at.span || countIn(t, at.span, today) > 0));
   // 급상승 순은 최근 7일로 견주니까 옆의 숫자도 7일 것을 보여줘요. 검색할 땐 기간을 안 봐요
   const span = w ? 0 : at.span, week = mine.sort === "rise";

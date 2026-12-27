@@ -1,48 +1,10 @@
-import { useDeferredValue, useEffect, useMemo, useState } from "react";
-import { WD, hidden, label, matches, news, p2 } from "../lib/brief";
-import { loadAll, useNews } from "../lib/newsData";
-import { useMine } from "../lib/store";
-import type { DayRef, Pick } from "../lib/types";
-import { Card } from "../ui/Card";
+import { useState } from "react";
+import { WD, label, p2 } from "../lib/brief";
+import { useNews } from "../lib/newsData";
+import type { DayRef } from "../lib/types";
 
-/** 한 번에 그리는 검색 결과 (몇 년치가 쌓여도 느려지지 않게) */
-const PAGE = 100;
-
-export function Archive({ q, onQ, go, onOpen }: { q: string; onQ: (q: string) => void; go: (d: string) => void; onOpen: (p: Pick, list: Pick[]) => void }) {
-  const word = useDeferredValue(q.trim().toLowerCase());
-  return (
-    <>
-      <input id="q" type="search" value={q} onChange={(e) => onQ(e.target.value)} placeholder="지난 뉴스 전체 검색" aria-label="지난 뉴스 전체 검색" />
-      {word ? <Results key={word} word={word} onOpen={onOpen} /> : <Calendar go={go} />}
-    </>
-  );
-}
-
-function Results({ word, onOpen }: { word: string; onOpen: (p: Pick, list: Pick[]) => void }) {
-  const { index, days, full } = useNews(), { hide } = useMine();
-  const [max, setMax] = useState(PAGE);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => { let on = true; void loadAll().then((ok) => { if (on) setFailed(!ok); }); return () => { on = false; }; }, [index]);
-  const found = useMemo(() => (index?.days || []).flatMap(({ date }) => news(days.get(date)).filter((i) => !hidden(i, hide) && matches(i, word)).map((item) => ({ date, item }))), [index, days, hide, word]);
-  const shown = found.slice(0, max);
-  const note = found.length
-    ? `검색 결과 ${found.length}건${full ? "" : failed ? " (지난 뉴스 일부를 불러오지 못했어요)" : " (지난 뉴스를 더 불러오는 중)"}`
-    : full ? "맞는 뉴스가 없어요. 다른 단어로 찾아보세요." : failed ? "지난 뉴스를 불러오지 못했어요." : "지난 뉴스를 더 불러오며 찾고 있어요.";
-  return (
-    <div>
-      <p className="note" style={{ marginTop: 16 }}>{note}</p>
-      {[...new Set(shown.map((x) => x.date))].map((d) => (
-        <section key={d}>
-          <h2>{label(d, true)}</h2>
-          {shown.filter((x) => x.date === d).map((x) => <Card key={x.item.title} date={d} item={x.item} onOpen={() => onOpen(x, found)} showCat />)}
-        </section>
-      ))}
-      {found.length > max && <button style={{ marginTop: 20 }} onClick={() => setMax(max + PAGE)}>더 보기</button>}
-    </div>
-  );
-}
-
-function Calendar({ go }: { go: (d: string) => void }) {
+/** 지난 뉴스: 달력과 이달의 브리핑. 검색은 브리핑의 돋보기에서 (Search.tsx) */
+export function Archive({ go }: { go: (d: string) => void }) {
   const days: DayRef[] = useNews().index?.days || [];
   const last = days[0].date.slice(0, 7), first = days.at(-1)!.date.slice(0, 7);
   const [month, setMonth] = useState(last);
