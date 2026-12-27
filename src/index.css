@@ -179,10 +179,24 @@ body:has(.art,.find){padding-bottom:env(safe-area-inset-bottom,0)}
 .art.sky h1{font-size:16px;line-height:1.5;color:var(--acc)}
 .sky .now{display:flex;align-items:center;gap:14px;margin:4px 0 6px}.sky .now svg{color:var(--acc);flex:none}.sky .now b{font-size:46px;line-height:1.25}.sky .now span{font-size:15px;line-height:1.5;color:var(--soft)}
 .sky .soon{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-weight:600}
-.sky ul{list-style:none;margin:16px 0 0;padding:0;border-block:1px solid var(--line);font-variant-numeric:tabular-nums}
-.sky li{display:grid;grid-template-columns:86px 30px 54px 1fr;align-items:center;gap:8px;min-height:46px}.sky li+li{border-top:1px solid var(--line)}
-.sky li i{display:grid;color:var(--acc)}.sky li span:last-child{text-align:right;color:var(--soft);font-size:15px}
-.sky .src{margin:12px 0 32px;font-size:13px;color:var(--soft)}.sky .src a{color:inherit}
+.sky h2{font-size:17px;margin:20px 0 8px;padding-top:18px;border-top:1px solid var(--line)}
+/* 시간별 꺾은선. 화면 양 끝까지 밀려요 */
+.hours{--e:max(16px,4vw,env(safe-area-inset-left));margin-inline:calc(-1*var(--e));padding-inline:calc(var(--e) - 10px);overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+@media(min-width:761px){.hours{margin-inline:0;padding-inline:0}}
+.hours>svg{display:block;font-variant-numeric:tabular-nums}
+.hours text{text-anchor:middle;font-size:14px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
+.hours .time{font-size:13px;font-weight:400;fill:var(--soft)}.hours text.prob{fill:var(--acc);font-size:12.5px;font-weight:600}
+.hours text.when{font-size:12.5px;fill:var(--soft)}.hours text.on{fill:var(--acc);font-weight:700}.hours text.next{text-anchor:start}.hours text.end{text-anchor:end}
+.hours polyline{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.hours circle{fill:var(--acc)}.hours g svg{color:var(--acc)}
+.hours .past{opacity:.45}.hours .cut{fill:none;stroke:var(--line)}.hours .cut.on{stroke:var(--acc);stroke-dasharray:3 3}
+.hours .dot{stroke:var(--bg);stroke-width:2}
+/* 일주일 예보 */
+.sky ul{list-style:none;margin:0;padding:0;font-variant-numeric:tabular-nums}
+.sky li{display:grid;grid-template-columns:74px 24px 38px 34px 1fr 34px;align-items:center;gap:8px;min-height:46px}.sky li+li{border-top:1px solid var(--line)}
+.sky li>i{display:grid;color:var(--acc)}.sky li small{font-size:13px;color:var(--soft)}.sky li .prob{color:var(--acc);font-size:12.5px;font-weight:600}
+.sky li .lo{text-align:right;color:var(--soft)}.sky li b{text-align:right}
+.range{position:relative;height:6px;border-radius:3px;background:var(--line)}.range i{position:absolute;inset-block:0;min-width:6px;border-radius:3px;background:var(--acc)}
+.sky .src{margin:0 0 32px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--soft)}.sky .src a{color:inherit}
 .art{padding-top:26px}
 .art .cat{display:block;font-size:14px;color:var(--acc);margin-bottom:6px}
 .art h1{font-size:clamp(24px,3.4vw,30px);line-height:1.38;font-weight:700;outline:0}

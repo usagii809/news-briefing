@@ -11,6 +11,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.8.60",
+    date: "12/27",
+    title: "시간별 꺾은선과 일주일 예보",
+    items: [
+      { tag: "신규", text: "날씨 화면에서 시간별 기온을 꺾은선으로 보고, 옆으로 밀면 내일까지 볼 수 있어요" },
+      { tag: "신규", text: "일주일 동안의 날씨와 최저, 최고 기온을 볼 수 있어요" },
+      { tag: "수정", text: "비나 눈이 올 확률이 높은데 해가 보이던 문제를 고쳤어요" }
+    ]
+  },
+  {
     version: "v1.8.59",
     date: "12/27",
     title: "오늘 날씨",

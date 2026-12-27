@@ -11,6 +11,6 @@ const LINES: Record<Sky, string> = {
   storm: `${CLOUD}M12.6 13.5l-2.4 3.8h3.6l-2.4 4.2`
 };
 /** 날씨 아이콘. 글자(이모티콘)는 휴대폰마다 모양이 달라서 선으로 직접 그려요 */
-export const SkyIcon = ({ sky, size, line = 2 }: { sky: Sky; size: number; line?: number }) => (
-  <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={line} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={LINES[sky]} /></svg>
+export const SkyIcon = ({ sky, size, line = 2, x, y }: { sky: Sky; size: number; line?: number; x?: number; y?: number }) => (
+  <svg x={x} y={y} viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={line} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={LINES[sky]} /></svg>
 );

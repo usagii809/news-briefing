@@ -1,5 +1,6 @@
 // 오늘 날씨. Open-Meteo(무료 · 키 없음)에서 고른 도시 것만 받아요. 휴대폰 위치는 안 물어봐요
 import { useSyncExternalStore } from "react";
+import { WD } from "./brief";
 
 /** 설정에서 고르는 도시. 처음엔 맨 앞(서울) */
 export const CITIES: [name: string, lat: number, lon: number][] = [
@@ -10,8 +11,10 @@ export const CITIES: [name: string, lat: number, lon: number][] = [
 export const cityOf = (s: unknown) => CITIES.find((c) => c[0] === s)?.[0] || CITIES[0][0];
 
 export type Sky = "sun" | "moon" | "cloud" | "fog" | "rain" | "snow" | "storm";
-interface Hour { time: string; temp: number; code: number; day: boolean; prob: number | null }
-export interface Weather { time: string; temp: number; feels: number; code: number; day: boolean; min: number; max: number; hours: Hour[] }
+export interface Hour { time: string; temp: number; code: number; day: boolean; prob: number | null }
+export interface Day { date: string; code: number; min: number; max: number; prob: number | null }
+/** hours: 오늘 0시부터 내일 24시까지 49개. days: 오늘부터 일주일 */
+export interface Weather { time: string; temp: number; feels: number; code: number; day: boolean; hours: Hour[]; days: Day[] }
 
 /** 날씨 번호(WMO)를 우리말로 */
 export function nameOf(code: number): string {
@@ -33,61 +36,53 @@ export const deg = (n: number) => `${Math.round(n) || 0}°`;
 
 export const urlOf = (city: string) => {
   const [, lat, lon] = CITIES.find((c) => c[0] === city) || CITIES[0];
-  return `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code,is_day&hourly=temperature_2m,weather_code,is_day,precipitation_probability&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FSeoul&forecast_days=2`;
+  return `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code,is_day&hourly=temperature_2m,weather_code,is_day,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=7`;
 };
 
-/** 받은 값 읽기. 하나라도 숫자가 아니면 틀린 날씨를 보여주지 않게 버려요 (강수확률만 없어도 돼요) */
+const HOURS = 49;
+/** 받은 값 읽기. 하나라도 숫자가 아니면 틀린 날씨를 보여주지 않게 버려요 (강수확률은 없어도 되고, 뒤쪽 날이 비었으면 그 앞까지만) */
 export function read(raw: unknown): Weather | null {
   try {
     const { current: c, hourly: h, daily: d } = raw as { current: Record<string, unknown>; hourly: Record<string, unknown[]>; daily: Record<string, unknown[]> };
     const num = (x: unknown) => { if (typeof x !== "number" || !Number.isFinite(x)) throw new Error("숫자가 아니에요"); return x; };
-    const time = (x: unknown) => { if (typeof x !== "string" || !/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(x)) throw new Error("시각이 아니에요"); return x; };
-    const now = time(c.time), from = `${now.slice(0, 13)}:00`;
-    const hours: Hour[] = [];
-    h.time.forEach((t, k) => {
-      if (time(t) <= from) return;
-      const p = h.precipitation_probability?.[k];
-      hours.push({ time: time(t), temp: num(h.temperature_2m[k]), code: num(h.weather_code[k]), day: h.is_day[k] === 1, prob: typeof p === "number" ? p : null });
-    });
-    return { time: now, temp: num(c.temperature_2m), feels: num(c.apparent_temperature), code: num(c.weather_code), day: c.is_day === 1, min: Math.min(num(d.temperature_2m_min[0]), num(c.temperature_2m)), max: Math.max(num(d.temperature_2m_max[0]), num(c.temperature_2m)), hours };
+    const text = (x: unknown, like: RegExp) => { if (typeof x !== "string" || !like.test(x)) throw new Error("날짜가 아니에요"); return x; };
+    const maybe = (x: unknown) => (typeof x === "number" ? x : null);
+    const time = text(c.time, TIME), temp = num(c.temperature_2m), today = time.slice(0, 10);
+    const hours = [...Array(HOURS).keys()].map((k): Hour => ({ time: text(h.time[k], TIME), temp: num(h.temperature_2m[k]), code: num(h.weather_code[k]), day: h.is_day[k] === 1, prob: maybe(h.precipitation_probability?.[k]) }));
+    const days: Day[] = [];
+    for (let k = 0; k < d.time.length; k++) {
+      try { days.push({ date: text(d.time[k], DATE), code: num(d.weather_code[k]), min: num(d.temperature_2m_min[k]), max: num(d.temperature_2m_max[k]), prob: maybe(d.precipitation_probability_max?.[k]) }); } catch { break; }
+    }
+    if (hours[0].time !== `${today}T00:00` || days[0]?.date !== today) return null;
+    // 지금 기온이 오늘의 최저 · 최고를 벗어나 보이지 않게
+    days[0] = { ...days[0], min: Math.min(days[0].min, temp), max: Math.max(days[0].max, temp) };
+    return { time, temp, feels: num(c.apparent_temperature), code: num(c.weather_code), day: c.is_day === 1, hours, days };
   } catch { return null; }
 }
+const TIME = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/, DATE = /^\d{4}-\d\d-\d\d$/;
 
-export interface Line { /** 이 줄의 시각 */ time: string; name: string; sky: Sky; what: string; temp: number; wet: string }
-const STEP = 3, LEAST = 6;
-const hourOf = (t: string) => Number(t.slice(11, 13));
-/** 자정은 그날의 24시로 봐요 */
-const place = (t: string, today: string): [tomorrow: boolean, hour: number] => (t.slice(0, 10) === today ? [false, hourOf(t)] : hourOf(t) ? [true, hourOf(t)] : [false, 24]);
+/** 오늘 0시부터 몇 시간 지났는지 (23:30이면 23.5) */
+export const nowAt = (w: Weather) => Number(w.time.slice(11, 13)) + Number(w.time.slice(14)) / 60;
 
-/** 지금 한 줄 + 3시간마다 한 줄, 24시까지. 밤이라 몇 줄 안 남으면 내일 것까지 여섯 줄 */
-export function linesOf(w: Weather): Line[] {
-  const today = w.time.slice(0, 10);
-  const out: Line[] = [{ time: w.time, name: "지금", sky: skyOf(w.code, w.day), what: nameOf(w.code), temp: w.temp, wet: wetOf(w.code) }];
-  let part: Hour[] = [];
-  for (const h of w.hours) {
-    part.push(h);
-    const [tomorrow, hour] = place(h.time, today);
-    if (hour % STEP) continue;
-    if (tomorrow && out.length >= LEAST) break;
-    // 앞 줄과 이 줄 사이에 비나 눈이 있으면 그걸 보여줘요 (3시간 사이에 묻히지 않게)
-    const rain = part.find((x) => wetOf(x.code)), at = rain || h;
-    const prob = Math.max(-1, ...part.map((x) => x.prob ?? -1));
-    const kind = rain ? wetOf(rain.code) : h.temp < 2 ? "비·눈" : "비";
-    out.push({ time: h.time, name: `${tomorrow ? "내일 " : ""}${hour}시`, sky: skyOf(at.code, h.day), what: nameOf(at.code), temp: h.temp, wet: prob >= 20 || (rain && prob > 0) ? `${kind} ${prob}%` : rain ? kind : "" });
-    part = [];
-  }
-  return out;
-}
+/** 아이콘. 날씨와 강수확률은 따로 계산된 값이라, 비 올 확률이 절반을 넘는데 해나 달이면 구름으로 */
+export const iconOf = (x: { code: number; prob: number | null }, day = true): Sky => {
+  const s = skyOf(x.code, day);
+  return (s === "sun" || s === "moon") && (x.prob ?? 0) >= 50 ? "cloud" : s;
+};
+/** 강수확률 글자. 20%부터, 비 · 눈 예보면 더 낮아도 */
+export const probOf = (x: { code: number; prob: number | null }) => (x.prob && (x.prob >= 20 || wetOf(x.code)) ? `${Math.round(x.prob)}%` : "");
 
-/** 비나 눈 소식 한 줄. 없는 날은 빈 글자 */
+/** 날짜 이름: 오늘 · 내일 · 화 */
+export const dayName = (k: number, date: string) => (k === 0 ? "오늘" : k === 1 ? "내일" : WD[new Date(`${date}T00:00:00Z`).getUTCDay()]);
+
+/** 앞으로 24시간 안의 비나 눈 소식 한 줄. 없으면 빈 글자 */
 export function noteOf(w: Weather): string {
   if (wetOf(w.code)) return `지금 ${wetOf(w.code)} 예보가 있어요.`;
-  const today = w.time.slice(0, 10), last = linesOf(w).pop()!.time;
-  const h = w.hours.find((x) => x.time <= last && wetOf(x.code) && (x.prob === null || x.prob >= 30));
-  if (!h) return "";
-  const [tomorrow, hour] = place(h.time, today);
+  const now = nowAt(w), k = w.hours.findIndex((x, i) => i > now && i <= now + 24 && wetOf(x.code) && (x.prob === null || x.prob >= 30));
+  if (k < 0) return "";
+  const kind = wetOf(w.hours[k].code), hour = k > 24 ? k - 24 : k;
   const part = hour < 6 ? "새벽" : hour < 12 ? "오전" : hour === 12 ? "낮" : hour < 18 ? "오후" : hour < 21 ? "저녁" : "밤";
-  return `${tomorrow ? "내일 " : ""}${part} ${hour > 12 ? hour - 12 : hour}시쯤 ${wetOf(h.code)}${wetOf(h.code) === "비" ? "가" : "이"} 올 수 있어요.`;
+  return `${k > 24 ? "내일 " : ""}${part} ${hour > 12 ? hour - 12 : hour}시쯤 ${kind}${kind === "비" ? "가" : "이"} 올 수 있어요.`;
 }
 
 // ---- 받아오기 ----

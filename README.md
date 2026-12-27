@@ -54,7 +54,7 @@
 | `src/lib/brief.ts` | 날짜 · 기사 번호 · 분야 순서 · 꼭 볼 소식 · 숨긴 주제 · 용어 줄긋기 · 본문 나누기. 테스트 있음 |
 | `src/lib/newsData.ts` | 뉴스 받아오기 (목록은 열 때마다, 하루치 · 한 달치는 볼 때만) |
 | `src/lib/store.ts` | 이 기기 기록: 읽음 · 스크랩 · 숨긴 주제 · 분야 순서 · 아는 용어 · 글자 크기 · 날씨 지역. 테스트 있음 |
-| `src/lib/weather.ts` · `src/ui/Sky.tsx` | 오늘 날씨 받아오기 · 읽기 · 아이콘. 테스트 있음 |
+| `src/lib/weather.ts` · `src/ui/Sky.tsx` · `src/ui/Hours.tsx` | 날씨 받아오기 · 읽기 · 아이콘 · 시간별 꺾은선. 테스트 있음 |
 | `src/lib/rail.ts` | 오른쪽 끝 표시의 자리 계산. 테스트 있음 |
 | `index.html` · `src/lib/splash.ts` | 로딩 화면의 모양 · 켜고 끄기 |
 | `src/lib/version.ts` · `changelog.ts` | 새 버전 확인 · 업데이트 · 앱 안 업데이트 내역 (쓰는 사람 말로) |
