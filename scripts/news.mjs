@@ -79,10 +79,11 @@ export function termsOf(all) {
 
 /** 설명이 필요 없는 영어 */
 const PLAIN = new Set(["AI", "IT", "PC", "TV", "ID"]);
-/** 그날 뉴스에 나왔는데 용어집에 없는 영어 약자 (회사 · 제품 이름도 섞여 나와요) */
+/** 그날 뉴스와 용어 설명에 나왔는데 용어집에 없는 영어 약자 (회사 · 제품 이름도 섞여 나와요) */
 export function missingAbbr(b, all) {
   const words = new Set(all.flatMap((x) => x.items.filter((i) => i.cat === "용어").flatMap(termWords)));
-  const text = b.items.filter((i) => i.cat !== "용어").map(textOf).join("\n");
+  // 용어는 설명만 봐요 (이름의 괄호 안 영어는 이미 풀어 쓴 말이에요)
+  const text = b.items.map((i) => (i.cat === "용어" ? [i.body, i.why].filter(Boolean).join("\n") : textOf(i))).join("\n");
   return [...new Set(text.match(/(?<![A-Za-z0-9.\-_/%])[A-Z][A-Z0-9]{1,}(?![A-Za-z0-9\-_/.]*[A-Za-z0-9])/g) || [])].filter((w) => !words.has(w) && !PLAIN.has(w));
 }
 

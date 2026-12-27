@@ -12,6 +12,7 @@ import { Terms, type TermsAt } from "./screens/Terms";
 import { Today } from "./screens/Today";
 import { hrefOf, opened } from "./ui/Card";
 import { Overlay, sheetOpen } from "./ui/overlay";
+import { Keys } from "./ui/term";
 import { Updating } from "./ui/Updating";
 
 const VIEWS = [["today", "브리핑"], ["archive", "지난 뉴스"], ["saved", "스크랩"], ["terms", "용어집"], ["prefs", "설정"]] as const;
@@ -142,7 +143,7 @@ export default function App() {
   const pos = seq.findIndex(isArt), one: Pick | undefined = art ? seq[pos] || mine.saved[art.id] : undefined;
   const waiting = !!art && !one && !n.lost.has(art.date) && !n.stale && (!n.index || (!artDay && days.some((d) => d.date === art.date)));
   return (
-    <>
+    <Keys.Provider value={keys}>
       {art && (one
         ? <Article date={one.date} item={one.item} keys={keys} place={pos >= 0 ? `${pos + 1} / ${seq.length}` : ""} next={pos < 0 ? undefined : seq.slice(pos + 1).find((p) => !hidden(p.item, mine.hide))} onNext={openNext} onBack={back} />
         : <><ArticleBar onBack={back} /><main className="wrap art"><p className="msg">{waiting ? "기사를 불러오고 있어요." : "이 기사를 불러오지 못했어요."}</p></main></>)}
@@ -185,6 +186,6 @@ export default function App() {
       </div>
       <Overlay />
       <Updating busy={busy} />
-    </>
+    </Keys.Provider>
   );
 }

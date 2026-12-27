@@ -28,6 +28,8 @@ describe("뉴스 파일", () => {
     expect(etf.fields).toEqual(["경제", "비트코인", "보안"]);
     expect(none.seen).toEqual([]);
     expect(missingAbbr(all[1] as never, all as never)).toEqual(["RCE"]);
+    const term = day("2026-12-28", [{ cat: "용어", title: "CVSS(Scoring System)", body: "점수. KEV도 봐요" }]);
+    expect(missingAbbr(term as never, [term, ...all] as never)).toEqual(["KEV"]);
   });
   it("용어집 분야가 잘못되면 짚어줘요", () => {
     const b = ok(), t = b.items[1] as { fields?: string[] };

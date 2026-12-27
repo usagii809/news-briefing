@@ -1,29 +1,17 @@
 // 기사 화면. 목록에서 누르면 이 기사만 보여줘요
 import { useEffect, useMemo, useRef } from "react";
-import { DAY, briefOf, fullTitle, kid, label, linkTerms, type Bit, type Key } from "../lib/brief";
-import { markRead, toggleKnown, toggleSaved, useMine } from "../lib/store";
-import type { Item, Pick, Term } from "../lib/types";
+import { DAY, briefOf, kid, label, linkTerms, type Key } from "../lib/brief";
+import { markRead, toggleSaved, useMine } from "../lib/store";
+import type { Item, Pick } from "../lib/types";
 import { askHide } from "../ui/hide";
-import { closeSheet, openSheet, toast } from "../ui/overlay";
+import { toast } from "../ui/overlay";
+import { Text } from "../ui/term";
 
 let warned = false;
 /** 읽음을 적지 못하는 화면이면 한 번만 알려줘요 */
 export const noteRead = (date: string, items: Item[]) => {
   if (!markRead(date, items) && !warned) { warned = true; toast("이 화면에서는 읽음과 스크랩 기록이 남지 않아요."); }
 };
-
-const know = (t: Term) => {
-  closeSheet();
-  toast(toggleKnown(t.name) ? `‘${t.name}’ 용어를 아는 용어로 옮겼어요.` : "이 기기에 저장하지 못했어요.");
-};
-const showTerm = (t: Term) => openSheet(fullTitle(t), (
-  <>{t.say && <p className="note">읽는 법: {t.say}</p>}<p>{t.body}</p>{t.why && <p className="why"><b>알아두면 좋은 점</b>{t.why}</p>}</>
-), { name: "알아요", run: () => know(t) });
-
-/** 용어에 점선을 그은 글. 누르면 뜻이 나와요 */
-const Text = ({ bits }: { bits: Bit[] }) => (
-  <>{bits.map((x, n) => (typeof x === "string" ? x : <button key={n} type="button" className="term" aria-haspopup="dialog" onClick={() => showTerm(x.term)}>{x.text}</button>))}</>
-);
 
 export function Article({ date, item: i, keys, next, place, onNext, onBack }: { date: string; item: Item; keys: Key[]; next?: Pick; place: string; onNext: (p: Pick) => void; onBack: () => void }) {
   const mine = useMine(), id = kid(date, i), saved = !!mine.saved[id];

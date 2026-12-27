@@ -80,6 +80,12 @@ export type Key = [word: string, term: Term];
 export const termKeys = (list: Term[]): Key[] =>
   list.flatMap((t) => (termWords(t) as string[]).map((w): Key => [w, t])).sort((a, b) => b[0].length - a[0].length);
 
+/** 뜻 창에서 눌러 온 길에 용어를 더해요. 이미 지나온 용어면 그 자리로 돌아가요 */
+export const trailTo = (trail: Term[], t: Term): Term[] => {
+  const k = trail.findIndex((x) => x.name === t.name);
+  return k < 0 ? [...trail, t] : trail.slice(0, k + 1);
+};
+
 export type Bit = string | { text: string; term: Term };
 /**
  * 글을 글자와 용어로 나눠요. 용어마다 처음 나온 곳 하나만.

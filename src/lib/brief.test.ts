@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { catsOf, fieldsOf, fullTitle, glossary, hidden, inOrder, kid, label, linkTerms, termKeys, topOf } from "./brief";
+import { catsOf, fieldsOf, fullTitle, glossary, hidden, inOrder, kid, label, linkTerms, termKeys, topOf, trailTo } from "./brief";
 import type { Item } from "./types";
 
 const item = (title: string, more: Partial<Item> = {}): Item => ({ cat: "AI", title, body: "본문", ...more });
@@ -72,6 +72,11 @@ describe("용어", () => {
     const keys = termKeys(glossary([{ ...t("스트래티지(Strategy)"), aka: ["상장사 스트래티지", "마이크로스트래티지"] }]));
     expect(keys.map((k) => k[0])).toEqual(["마이크로스트래티지", "스트래티지"]);
     expect(linkTerms("상장사 스트래티지는", keys).map((x) => (typeof x === "string" ? x : `[${x.text}]`)).join("")).toBe("상장사 [스트래티지]는");
+  });
+  it("뜻 창에서 다른 용어로 가면 길이 늘고, 지나온 용어를 다시 누르면 그 자리로 돌아가요", () => {
+    const [a, b, c] = glossary([t("가"), t("나"), t("다")]);
+    expect(trailTo(trailTo([], a), b)).toEqual([a, b]);
+    expect(trailTo([a, b, c], a)).toEqual([a]);
   });
   it("용어집 분야는 브리핑 순서대로, 비트코인은 경제 다음, 새 분야도 저절로", () => {
     const f = (...fields: string[]) => ({ ...t(fields.join()), fields });

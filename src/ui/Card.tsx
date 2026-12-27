@@ -3,6 +3,7 @@ import { briefOf, fullTitle, kid, label, termName } from "../lib/brief";
 import { isRead, toggleKnown, useMine } from "../lib/store";
 import type { Item, Seen } from "../lib/types";
 import { toast } from "./overlay";
+import { TermBody } from "./term";
 
 /** 기사 화면 주소. 가족에게 보내면 그 기사가 바로 열려요 */
 export const hrefOf = (date: string, i: { title: string }) => `#${date}/${kid(date, i)}`;
@@ -55,9 +56,7 @@ export function TermCard({ date, item: i, onSeen }: { date: string; item: Item &
       <summary><h3>{open ? fullTitle(i) : i.title}</h3></summary>
       {open && (
         <div className="full">
-          {i.say && <p className="note">읽는 법: {i.say}</p>}
-          <p>{i.body}</p>
-          {i.why && <p className="why"><b>알아두면 좋은 점</b>{i.why}</p>}
+          <TermBody item={i} name={name} />
           {onSeen && !!i.seen?.length && (
             <div className="seen"><b>이 용어가 나온 뉴스</b>
               {i.seen.map((s) => <a key={hrefOf(s.date, s)} href={hrefOf(s.date, s)} onClick={(e) => { e.preventDefault(); onSeen(s); }}>{s.title}</a>)}

@@ -10,6 +10,15 @@ export interface Release {
 }
 
 export const CHANGELOG: Release[] = [
+  {
+    version: "v1.2.39",
+    date: "12/27",
+    title: "설명 안의 용어도 누르기",
+    items: [
+      { tag: "신규", text: "용어 설명 안에 있는 다른 용어도 눌러서 뜻을 볼 수 있어요" },
+      { tag: "신규", text: "뜻 창 위의 버튼을 누르면 앞에서 보던 용어로 돌아가요" }
+    ]
+  },
   { version: "v1.2.38", date: "12/27", title: "배경지식", items: [{ tag: "변경", text: "‘배경부터 보기’를 ‘배경지식’으로 바꿨어요" }] },
   {
     version: "v1.2.37",
