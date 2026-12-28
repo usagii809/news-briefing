@@ -14,7 +14,7 @@ export const noteRead = (date: string, items: Item[]) => {
   if (!markRead(date, items) && !warned) { warned = true; toast("이 화면에서는 읽음과 스크랩 기록이 남지 않아요."); }
 };
 
-export function Article({ date, item: i, rel, keys, next, place, onNext, onBack }: { date: string; item: Item; rel?: Seen[]; keys: Key[]; next?: Pick; place: string; onNext: (p: Pick) => void; onBack: () => void }) {
+export function Article({ date, item: i, rel, keys, next, place, onNext, onBack }: { date: string; item: Item; rel?: Seen[]; keys: Key[]; next: Pick[]; place: string; onNext: (p: Pick) => void; onBack: () => void }) {
   const mine = useMine(), id = kid(date, i), saved = !!mine.saved[id];
   // 점선은 기사 하나에서 처음 나올 때만. 배경은 접혀 있어서 따로 세요
   const text = useMemo(() => {
@@ -61,8 +61,8 @@ export function Article({ date, item: i, rel, keys, next, place, onNext, onBack 
           </div>
           <Related date={date} list={rel} />
         </article>
-        {next
-          ? <button className="next" onClick={() => onNext(next)}><small>다음 뉴스</small><b>{next.item.title}</b></button>
+        {next.length
+          ? <div className="next"><small>다음 뉴스</small>{next.map((p) => <button key={kid(p.date, p.item)} onClick={() => onNext(p)}>{p.item.title}</button>)}</div>
           : <button className="next" onClick={onBack}><small>마지막 소식이에요</small><b>목록으로 돌아가기</b></button>}
       </main>
     </>

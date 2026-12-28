@@ -192,7 +192,7 @@ export default function App() {
   return (
     <Keys.Provider value={keys}><OpenSeen.Provider value={openSeen}>
       {art && (one
-        ? <Article date={one.date} item={item || one.item} rel={item?.rel} keys={keys} place={pos >= 0 ? `${pos + 1} / ${seq.length}` : ""} next={pos < 0 ? undefined : seq.slice(pos + 1).find((p) => !hidden(p.item, mine.hide))} onNext={openNext} onBack={back} />
+        ? <Article date={one.date} item={item || one.item} rel={item?.rel} keys={keys} place={pos >= 0 ? `${pos + 1} / ${seq.length}` : ""} next={pos < 0 ? [] : seq.slice(pos + 1).filter((p) => !hidden(p.item, mine.hide)).slice(0, 3)} onNext={openNext} onBack={back} />
         : <><ArticleBar onBack={back} /><main className="wrap art"><p className="msg">{waiting ? "기사를 불러오고 있어요." : "이 기사를 불러오지 못했어요."}</p></main></>)}
       {over === "search" && <div hidden={!!art}><Search list={list} onOpen={openNews} onBack={back} /></div>}
       {over === "weather" && !art && <WeatherDay city={mine.city} s={sky} onBack={back} />}

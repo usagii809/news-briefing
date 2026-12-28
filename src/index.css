@@ -223,7 +223,10 @@ body:has(.art,.find){padding-bottom:env(safe-area-inset-bottom,0)}
 .rel small{display:block;font-size:13px;color:var(--soft)}
 .next{display:block;width:100%;text-align:left;background:var(--tint);border:0;border-radius:6px;padding:18px 20px;margin-top:26px}
 .next small{display:block;font-size:14px;color:var(--acc);font-weight:600;margin-bottom:3px}
-.next b{display:block;font-size:18px;line-height:1.45}
+.next b,.next button{display:block;font-size:18px;line-height:1.45}
+div.next{padding-bottom:6px}
+.next button{width:100%;text-align:left;background:none;border:0;padding:12px 0;font-weight:700}
+.next button~button{border-top:1px solid var(--line);font-size:16px;font-weight:600}
 .full{padding-bottom:18px;font-size:var(--fs);line-height:1.75}
 .full p{white-space:pre-line;max-width:66ch;margin-bottom:12px}
 .why{background:var(--tint);padding:10px 14px;border-radius:4px}

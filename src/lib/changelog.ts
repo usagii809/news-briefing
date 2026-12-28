@@ -11,6 +11,12 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.12.76",
+    date: "12/28",
+    title: "다음 뉴스 골라 읽기",
+    items: [{ tag: "변경", text: "기사 아래 다음 뉴스를 3개까지 보여줘요. 읽고 싶은 제목을 눌러 넘어가요" }]
+  },
+  {
     version: "v1.12.75",
     date: "12/28",
     title: "기기 연동을 맨 위로",
