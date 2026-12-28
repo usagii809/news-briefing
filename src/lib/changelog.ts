@@ -11,6 +11,12 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.10.70",
+    date: "12/28",
+    title: "순위 그래프에 배경",
+    items: [{ tag: "변경", text: "순위가 바뀌는 그래프에 옅은 배경과 세로선을 넣고 선을 더 크게 그려요" }]
+  },
+  {
     version: "v1.10.69",
     date: "12/28",
     title: "순위 그래프 다듬기",

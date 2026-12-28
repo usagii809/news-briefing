@@ -126,19 +126,19 @@ function Line({ f }: { f: Of<"line"> }) {
   );
 }
 
-/** 두 때 사이에 순위가 뒤바뀐 것을 X자로. 이름과 값은 선 양쪽 끝에 바로 적어요 */
-const TALL = 150, LABEL = 42;
+/** 두 때 사이에 순위가 뒤바뀐 것을 X자로. 이름은 오른쪽에만 적고(색으로 이어져요) 왼쪽은 값만 적어서 선을 길게 */
+const TALL = 176;
 function Slope({ f }: { f: Of<"slope"> }) {
   const all = f.lines.flatMap((l) => l.values), at = slopeAt(all), d = digits(all), y = (v: number) => at(v) * TALL;
-  // 양옆 칸은 글자만큼만: 이름은 13px, 값은 16px
-  const w = Math.ceil(Math.max(...f.lines.map((l) => wide(l.name) * 13), ...all.map((v) => wide(show(v, f.unit, d)) * 16))) + 2;
   const side = (k: 0 | 1) => {
-    const tops = spread(f.lines.map((l) => y(l.values[k])), LABEL);
-    return <div className={k ? "s1" : "s0"}>{f.lines.map((l, n) => <p key={l.name} className={`c${n}`} style={css({ top: `${tops[n]}px` })}><span>{l.name}</span><b>{show(l.values[k], f.unit, d)}</b></p>)}</div>;
+    const tops = spread(f.lines.map((l) => y(l.values[k])), k ? 42 : 24), text = f.lines.map((l) => show(l.values[k], f.unit, d));
+    // 칸은 글자만큼만: 이름은 13px, 값은 16px
+    const w = Math.ceil(Math.max(...text.map((t) => wide(t) * 16), ...(k ? f.lines.map((l) => wide(l.name) * 13) : []))) + 2;
+    return <div className={`s${k}`} style={css({ width: `${w}px` })}>{f.lines.map((l, n) => <p key={l.name} className={`c${n}`} style={css({ top: `${tops[n]}px` })}>{k === 1 && <span>{l.name}</span>}<b>{text[n]}</b></p>)}</div>;
   };
   const say = f.lines.map((l) => `${l.name}: ${f.x[0]} ${show(l.values[0], f.unit, d)}, ${f.x[1]} ${show(l.values[1], f.unit, d)}`).join(". ");
   return (
-    <div className={f.guess ? "f-slope guess" : "f-slope"} role="img" aria-label={say} style={css({ "--w": `${w}px` })}>
+    <div className={f.guess ? "f-slope guess" : "f-slope"} role="img" aria-label={say}>
       <div className="plot" style={css({ height: `${TALL}px` })}>
         {side(0)}
         <div className="area">
