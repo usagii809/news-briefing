@@ -150,6 +150,7 @@ summary h3{font-size:18px;line-height:1.45;font-weight:700}
 .num{margin-left:8px;color:var(--soft);font-size:14px;font-weight:400;white-space:nowrap}
 .seen .hit{display:flex;align-items:center;min-height:44px;padding:7px 0;border-bottom:1px solid var(--line);color:inherit;line-height:1.5;text-decoration:none}
 .act .yes{border-color:var(--acc);color:var(--acc);font-weight:700}
+.act .danger{border-color:light-dark(#b3261e,#ff8a80);color:light-dark(#b3261e,#ff8a80);font-weight:700}
 .more{padding:14px 0 18px;border-top:1px solid var(--line)}
 /* 용어집: 정렬 · 기간. 보이는 건 작은 글자고, 그 위에 투명한 고르기 칸을 겹쳐요 (글자가 16px보다 작으면 아이폰이 화면을 확대해서) */
 .pick{display:flex;gap:20px;margin:-8px 0 -4px}

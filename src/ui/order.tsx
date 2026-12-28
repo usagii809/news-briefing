@@ -3,7 +3,7 @@ import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { flushSync } from "react-dom";
 import { MOVABLE, moved, orderOf } from "../lib/brief";
 import { setOrder, useMine } from "../lib/store";
-import { toast } from "./overlay";
+import { ask, toast } from "./overlay";
 
 /** 줄 높이. index.css의 .ord li와 같아야 해요 */
 const ROW = 48;
@@ -15,6 +15,7 @@ export function OrderList() {
   const to = drag ? Math.min(last, Math.max(0, drag.k + Math.round(drag.dy / ROW))) : 0;
 
   const save = (next: string[]) => { if (!setOrder(next)) toast("이 기기에 저장하지 못했어요. 앱을 닫으면 처음 순서로 돌아가요."); };
+  const reset = () => ask({ title: "분야 순서를 초기화할까요?", note: "직접 옮긴 순서가 사라지고 처음 순서로 돌아가요.", yes: "초기화", danger: true, run: () => save(MOVABLE) });
   const down = (e: PointerEvent, k: number) => {
     if (e.button || drag) return;
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -61,7 +62,7 @@ export function OrderList() {
           </li>
         ))}
       </ol>
-      {mine.order.length > 0 && <div className="chips"><button onClick={() => save(MOVABLE)}>초기화</button></div>}
+      {mine.order.length > 0 && <div className="chips"><button onClick={reset}>초기화</button></div>}
     </section>
   );
 }

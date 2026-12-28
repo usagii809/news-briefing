@@ -11,6 +11,12 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.11.72",
+    date: "12/28",
+    title: "초기화 전에 확인",
+    items: [{ tag: "변경", text: "분야 순서를 초기화하기 전에 한 번 더 물어봐요" }]
+  },
+  {
     version: "v1.11.71",
     date: "12/28",
     title: "부동산과 철도 분야",
