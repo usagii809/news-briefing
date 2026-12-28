@@ -1,6 +1,6 @@
 // 기사 속 그림. 뉴스 파일의 figs를 앱 색과 글꼴로 그려요. 형식은 docs/figures.md
 import { useId, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
-import { barScale, digits, gap, nameWidth, show, slopeAt, spread, ticks, wide } from "../lib/fig";
+import { barScale, between, digits, gap, nameWidth, show, slopeAt, spread, ticks, wide } from "../lib/fig";
 import type { Fig, Step } from "../lib/types";
 
 type Of<T extends Fig["type"]> = Extract<Fig, { type: T }>;
@@ -164,12 +164,15 @@ function Share({ f }: { f: Of<"share"> }) {
 
 function Change({ f }: { f: Of<"change"> }) {
   const g = gap(f.from.value, f.to.value, f.unit);
+  const [from, to] = [f.from, f.to].map((r) => show(r.value, f.unit, digits([r.value])));
+  const text = g && (g.diff ? show(g.diff, g.unit, digits([g.diff]), true) : "변화 없음");
+  const mid = !!text && between(from, to, text);
   return (
     <div className="f-change">
-      <p><small>{f.from.name}</small><b>{show(f.from.value, f.unit, digits([f.from.value]))}</b></p>
-      <i aria-hidden="true" />
-      <p><small>{f.to.name}</small><b>{show(f.to.value, f.unit, digits([f.to.value]))}</b></p>
-      <span>{g.diff ? `${show(g.diff, g.unit, digits([g.diff]), true)}${g.rate !== undefined ? ` (${show(g.rate, "%", 1, true)})` : ""}` : "변화 없음"}</span>
+      <p><small>{f.from.name}</small><b>{from}</b></p>
+      <div>{mid && <em>{text}</em>}<i aria-hidden="true" /></div>
+      <p><small>{f.to.name}</small><b>{to}</b></p>
+      {text && !mid && <em className="under">{text}</em>}
     </div>
   );
 }

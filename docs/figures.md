@@ -26,7 +26,7 @@
 | `line` | 선 | `x: ["1월", …]` 3개부터, `lines: [{ name, values }]` 1~3개. `values` 개수는 `x`와 같게, 간격도 고르게 |
 | `slope` | 기울기 (X자 교차) | `x: ["올해", "내년"]` 2개, `lines: [{ name, values }]` 2~4개. `name`은 7자까지, `values`는 2개. 뒤의 값이 전망치면 `guess: true` (점선과 빈 원). 두 때 사이에 순위가 뒤바뀐 짝이 있어야 해요 |
 | `share` | 비율 막대 | `rows: [{ name, value }]` 2~6개. 전체를 빠짐없이. `%`면 합이 100 |
-| `change` | 전후 비교 | `from: { name, value }`, `to: { name, value }`. 차이는 앱이 계산해요 |
+| `change` | 전후 비교 | `from: { name, value }`, `to: { name, value }`. 차이는 앱이 계산해서, 두 값이 1.5배 안으로 비슷할 때만 화살표 위에 적어요 (자리가 없으면 나중 값 아래) |
 | `timeline` | 타임라인 | `rows: [{ when, what, state }]` 2~12개. `state`는 지남 · 지금 · 예정 |
 | `flow` | 흐름도 | `steps: [{ title, sub, now }]` 차례대로, `cases: [{ when, steps }]` 조건별로 2~5개. 하나만 써도 돼요. `now: true`는 지금 할 일이나 핵심 단계 |
 | `route` | 노선도 | `stops: [{ name, sub, state }]` 2~30개. `state`는 운행 · 공사 · 계획 |

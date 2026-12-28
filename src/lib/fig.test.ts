@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { badFigs } from "../../scripts/figs.mjs";
-import { barScale, digits, gap, marksOf, nameWidth, show, slopeAt, spread, ticks } from "./fig";
+import { between, barScale, digits, gap, marksOf, nameWidth, show, slopeAt, spread, ticks } from "./fig";
 
 describe("그림 계산", () => {
   it("소수 자리를 맞추고 부호를 붙여요", () => {
@@ -41,10 +41,16 @@ describe("그림 계산", () => {
     expect(nameWidth(["규모"], 2)).toBeLessThan(4.6);
     expect(nameWidth(["아주아주아주아주긴이름"], 3)).toBeLessThan(6.5);
   });
-  it("전후 차이: %끼리는 %포인트, 뜻 없는 비율은 빼요", () => {
-    expect(gap(38, 28.1, "억 원")).toEqual({ diff: -9.9, unit: "억 원", rate: -26.1 });
-    expect(gap(2.5, 2.75, "%")).toEqual({ diff: 0.25, unit: "%포인트", rate: undefined });
-    expect(gap(-5, 10, "조 원").rate).toBeUndefined();
+  it("전후 차이: %끼리는 %포인트, 크게 달라졌으면 적지 않아요", () => {
+    expect(gap(38, 28.1, "억 원")).toEqual({ diff: -9.9, unit: "억 원" });
+    expect(gap(3.25, 3.5, "%")).toEqual({ diff: 0.25, unit: "%포인트" });
+    expect(gap(5, 5, "%")?.diff).toBe(0);
+    expect(gap(0, 0)?.diff).toBe(0);
+    for (const [a, b] of [[12, 62], [47.9, 25.8], [0, 3], [-5, 5]]) expect(gap(a, b)).toBeNull();
+  });
+  it("차이는 자리가 있을 때만 화살표 위에", () => {
+    expect(between("3.25%", "3.5%", "+0.25%포인트")).toBe(true);
+    expect(between("25,288억 원", "17,237억 원", "-8,051억 원")).toBe(false);
   });
 });
 

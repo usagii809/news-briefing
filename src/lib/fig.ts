@@ -57,8 +57,11 @@ export function nameWidth(names: string[], cols: number) {
   return round(Math.min(max, Math.max(4, ...names.map((n) => (wide(n) <= 6 ? wide(n) : Math.max(...n.split(" ").map(wide)))))) + 0.2, 2);
 }
 
-/** 전후 비교의 차이. 처음 값이 0이거나 부호가 바뀌면 비율은 뜻이 없어서 빼요. %끼리는 %포인트 */
+/** 전후 비교의 차이. %끼리는 %포인트. 1.5배 넘게 달라지면 두 숫자만 봐도 보여서 적지 않아요(null) */
 export function gap(from: number, to: number, unit = "") {
-  const diff = round(to - from), rate = unit !== "%" && from > 0 && to >= 0 ? round((diff / from) * 100, 1) : undefined;
-  return { diff, unit: unit === "%" ? "%포인트" : unit, rate };
+  const [a, b] = [Math.abs(from), Math.abs(to)].sort((x, y) => x - y);
+  if (from * to < 0 || b >= a * 1.5 && b > 0) return null;
+  return { diff: round(to - from), unit: unit === "%" ? "%포인트" : unit };
 }
+/** 차이 글자가 두 숫자 사이(화살표 위)에 들어가는지. 가장 좁은 폰(320)의 카드 안쪽 252px 기준 */
+export const between = (from: string, to: string, diff: string) => (wide(from) + wide(to)) * 18 + wide(diff) * 13 + 20 <= 252;

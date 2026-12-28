@@ -11,6 +11,12 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.12.77",
+    date: "12/29",
+    title: "전후 비교 그림 정리",
+    items: [{ tag: "변경", text: "두 숫자의 차이는 필요할 때만 화살표 위에 보여줘요" }]
+  },
+  {
     version: "v1.12.76",
     date: "12/28",
     title: "다음 뉴스 골라 읽기",
