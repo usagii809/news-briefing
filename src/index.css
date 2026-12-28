@@ -319,10 +319,10 @@ dialog h2{margin:0;padding-top:6px}dialog h2:focus-visible{outline:0}dialog p{ma
 .f-line em{position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--bg)}
 .f-line .ty{position:relative;flex:none;width:54px;font-size:12px;color:var(--soft)}.f-line .ty span{position:absolute;right:0;transform:translateY(-50%)}
 .f-line .tx{display:flex;justify-content:space-between;margin:8px 54px 0 0;font-size:12px;color:var(--soft)}
-.f-slope{display:grid;grid-template-columns:1fr 1fr;margin-top:14px}.f-slope small{font-size:13px;font-weight:600;color:var(--soft)}.f-slope small+small{text-align:right}
-.f-slope .plot{grid-column:1/-1;display:flex;gap:14px;margin:32px 0 26px}.f-slope .s0,.f-slope .s1{position:relative;flex:none;width:5.6em;font-size:14px}.f-slope .s0{text-align:right}
+.f-slope small{position:absolute;top:-58px;transform:translateX(-50%);font-size:13px;font-weight:600;color:var(--soft);white-space:nowrap}
+.f-slope .plot{display:flex;gap:14px;margin:72px 0 40px}.f-slope .s0,.f-slope .s1{position:relative;flex:none;width:var(--w)}.f-slope .s0{text-align:right}
 .f-slope p{position:absolute;left:0;right:0;transform:translateY(-50%);line-height:1.35}.f-slope p span{display:block;font-size:13px;color:var(--soft);white-space:nowrap}.f-slope p b{display:block;font-weight:600;font-size:16px;color:var(--c);white-space:nowrap}
-.f-slope .area{flex:1;position:relative;min-width:0}.f-slope svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.f-slope line{stroke:var(--c);stroke-width:2.5;stroke-linecap:round;vector-effect:non-scaling-stroke}.f-slope.guess line{stroke-dasharray:7 6}
+.f-slope .area{flex:1;position:relative;min-width:0}.f-slope svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.f-slope line{stroke:var(--c);stroke-width:2.5;stroke-linecap:round;vector-effect:non-scaling-stroke}.f-slope.guess line{stroke-dasharray:7 6;stroke-linecap:butt}
 .f-slope em{position:absolute;width:11px;height:11px;margin:-5.5px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--bg)}.f-slope.guess .to{background:var(--bg);border:2.5px solid var(--c)}
 .f-share .parts{display:flex;gap:2px;height:26px;margin:16px 0 10px;border-radius:4px;overflow:hidden}.f-share .parts i{flex:1 1 0;min-width:2px;background:var(--c)}
 .f-share li{display:flex;align-items:baseline;gap:8px;padding:5px 0}.f-share li i{flex:none;width:11px;height:11px;border-radius:2px;background:var(--c)}.f-share li span{flex:1}.f-share b{font-weight:600}.f-share small{margin-left:8px;font-weight:400;font-size:13px;color:var(--soft)}

@@ -50,7 +50,7 @@ export function spread(at: number[], gap: number): number[] {
 }
 
 /** 글자 폭 어림(em). 한글은 1, 영어 · 숫자 · 기호는 0.62 */
-const wide = (s: string) => [...s].reduce((n, c) => n + (/[ -~·]/.test(c) ? 0.62 : 1), 0);
+export const wide = (s: string) => [...s].reduce((n, c) => n + (/[ -~·]/.test(c) ? 0.62 : 1), 0);
 /** 비교표 첫 칸의 폭(em): 이름이 낱말 가운데서 끊기지 않게. 긴 이름은 띄어 쓴 자리에서 줄을 바꿔요 */
 export function nameWidth(names: string[], cols: number) {
   const max = cols > 2 ? 6.2 : 7.8;

@@ -1,6 +1,6 @@
 // 기사 속 그림. 뉴스 파일의 figs를 앱 색과 글꼴로 그려요. 형식은 docs/figures.md
 import { useId, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
-import { barScale, digits, gap, nameWidth, show, slopeAt, spread, ticks } from "../lib/fig";
+import { barScale, digits, gap, nameWidth, show, slopeAt, spread, ticks, wide } from "../lib/fig";
 import type { Fig, Step } from "../lib/types";
 
 type Of<T extends Fig["type"]> = Extract<Fig, { type: T }>;
@@ -130,17 +130,19 @@ function Line({ f }: { f: Of<"line"> }) {
 const TALL = 150, LABEL = 42;
 function Slope({ f }: { f: Of<"slope"> }) {
   const all = f.lines.flatMap((l) => l.values), at = slopeAt(all), d = digits(all), y = (v: number) => at(v) * TALL;
+  // 양옆 칸은 글자만큼만: 이름은 13px, 값은 16px
+  const w = Math.ceil(Math.max(...f.lines.map((l) => wide(l.name) * 13), ...all.map((v) => wide(show(v, f.unit, d)) * 16))) + 2;
   const side = (k: 0 | 1) => {
     const tops = spread(f.lines.map((l) => y(l.values[k])), LABEL);
     return <div className={k ? "s1" : "s0"}>{f.lines.map((l, n) => <p key={l.name} className={`c${n}`} style={css({ top: `${tops[n]}px` })}><span>{l.name}</span><b>{show(l.values[k], f.unit, d)}</b></p>)}</div>;
   };
   const say = f.lines.map((l) => `${l.name}: ${f.x[0]} ${show(l.values[0], f.unit, d)}, ${f.x[1]} ${show(l.values[1], f.unit, d)}`).join(". ");
   return (
-    <div className={f.guess ? "f-slope guess" : "f-slope"} role="img" aria-label={say}>
-      <small>{f.x[0]}</small><small>{f.x[1]}</small>
+    <div className={f.guess ? "f-slope guess" : "f-slope"} role="img" aria-label={say} style={css({ "--w": `${w}px` })}>
       <div className="plot" style={css({ height: `${TALL}px` })}>
         {side(0)}
         <div className="area">
+          {f.x.map((t, k) => <small key={t} style={css({ left: `${k * 100}%` })}>{t}</small>)}
           <svg viewBox={`0 0 100 ${TALL}`} preserveAspectRatio="none">{f.lines.map((l, n) => <line key={l.name} className={`c${n}`} x1="0" y1={y(l.values[0])} x2="100" y2={y(l.values[1])} />)}</svg>
           {f.lines.map((l, n) => l.values.map((v, k) => <em key={l.name + k} className={`c${n} ${k ? "to" : ""}`} style={css({ left: `${k * 100}%`, top: `${y(v)}px` })} />))}
         </div>

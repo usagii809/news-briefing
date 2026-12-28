@@ -11,6 +11,12 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.10.69",
+    date: "12/28",
+    title: "순위 그래프 다듬기",
+    items: [{ tag: "변경", text: "순위가 바뀌는 그래프에서 연도를 점 바로 위로 옮기고 선을 더 길게 그려요" }]
+  },
+  {
     version: "v1.10.68",
     date: "12/28",
     title: "순위가 바뀌는 그래프",
