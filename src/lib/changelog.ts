@@ -11,6 +11,12 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.10.66",
+    date: "12/28",
+    title: "잘리던 설명 창 고침",
+    items: [{ tag: "수정", text: "용어 설명 창의 내용이 잘려 보이지 않던 것을 고쳤어요" }]
+  },
+  {
     version: "v1.10.65",
     date: "12/28",
     title: "날씨에 특보와 대기질",
