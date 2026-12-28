@@ -11,6 +11,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.11.71",
+    date: "12/28",
+    title: "부동산과 철도 분야",
+    items: [
+      { tag: "신규", text: "경제와 정치·사회에 섞여 있던 부동산과 철도 소식을 따로 모아 보여줘요. 지난 뉴스와 용어집에도 적용했어요" }
+    ]
+  },
+  {
     version: "v1.10.70",
     date: "12/28",
     title: "순위 그래프에 배경",
