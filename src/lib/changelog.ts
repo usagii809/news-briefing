@@ -11,6 +11,12 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.12.75",
+    date: "12/28",
+    title: "기기 연동을 맨 위로",
+    items: [{ tag: "변경", text: "설정 맨 위에서 바로 로그인하고 동기화할 수 있어요" }]
+  },
+  {
     version: "v1.12.74",
     date: "12/28",
     title: "기기 연동",

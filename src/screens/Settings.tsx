@@ -29,6 +29,7 @@ export function Settings({ newer, onUpdate }: { newer: string | null; onUpdate: 
   return (
     <div className="first">
       <h2>설정</h2>
+      <SyncBox />
       <OrderList />
       <section className="set">
         <h2>숨긴 주제</h2>
@@ -44,7 +45,6 @@ export function Settings({ newer, onUpdate }: { newer: string | null; onUpdate: 
         <h2>날씨 지역</h2>
         <div className="chips">{CITIES.map(([n]) => <button key={n} aria-pressed={n === mine.city} onClick={() => setCity(n)}>{n}</button>)}</div>
       </section>
-      <SyncBox />
       <section className="set">
         <h2>백업</h2>
         <p className="note">모든 브리핑과 스크랩한 소식을 파일 하나로 내려받아요.{!on && " 읽음과 스크랩은 이 기기에만 있어요."}</p>

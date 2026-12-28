@@ -48,7 +48,7 @@ export function SyncBox() {
       </> : <>
         <p className="note" role="status">{s.email && <>{s.email}<br /></>}{say(s)}</p>
         <div className="chips">
-          <button disabled={s.status === "busy"} onClick={() => syncNow(true)}>지금 맞추기</button>
+          <button disabled={s.status === "busy"} onClick={() => syncNow(true)}>동기화</button>
           <button onClick={out}>로그아웃</button>
         </div>
       </>}
