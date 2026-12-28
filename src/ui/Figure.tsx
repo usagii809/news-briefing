@@ -1,6 +1,6 @@
 // 기사 속 그림. 뉴스 파일의 figs를 앱 색과 글꼴로 그려요. 형식은 docs/figures.md
 import { useId, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
-import { barScale, digits, gap, show, ticks } from "../lib/fig";
+import { barScale, digits, gap, nameWidth, show, slopeAt, spread, ticks } from "../lib/fig";
 import type { Fig, Step } from "../lib/types";
 
 type Of<T extends Fig["type"]> = Extract<Fig, { type: T }>;
@@ -26,13 +26,14 @@ function draw(f: Fig): ReactNode {
     case "bars": return <Bars f={f} />;
     case "cols": return <Cols f={f} />;
     case "line": return <Line f={f} />;
+    case "slope": return <Slope f={f} />;
     case "share": return <Share f={f} />;
     case "change": return <Change f={f} />;
     case "timeline": return <ol className="f-time">{f.rows.map((r) => <li key={r.when + r.what} className={STATE[r.state]}><b>{r.when}{r.state !== "지남" && <em>{r.state}</em>}</b><span>{r.what}</span></li>)}</ol>;
     case "flow": return <Flow f={f} />;
     case "route": return <Route f={f} />;
     case "table": return (
-      <table className="f-table">
+      <table className="f-table" style={css({ "--w": `${nameWidth(f.rows.map((r) => r.name), f.cols.length)}em` })}>
         <thead><tr><td />{f.cols.map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
         <tbody>{f.rows.map((r) => <tr key={r.name}><th scope="row">{r.name}</th>{r.cells.map((c, k) => <td key={k}>{c}</td>)}</tr>)}</tbody>
       </table>
@@ -121,6 +122,30 @@ function Line({ f }: { f: Of<"line"> }) {
         <div className="ty" aria-hidden="true">{t.map((v) => <span key={v} style={css({ top: `${y(v)}%` })}>{show(v, "", digits(t))}</span>)}</div>
       </div>
       <div className="tx" aria-hidden="true"><span>{f.x[0]}</span><span>{f.x[end]}</span></div>
+    </div>
+  );
+}
+
+/** 두 때 사이에 순위가 뒤바뀐 것을 X자로. 이름과 값은 선 양쪽 끝에 바로 적어요 */
+const TALL = 150, LABEL = 42;
+function Slope({ f }: { f: Of<"slope"> }) {
+  const all = f.lines.flatMap((l) => l.values), at = slopeAt(all), d = digits(all), y = (v: number) => at(v) * TALL;
+  const side = (k: 0 | 1) => {
+    const tops = spread(f.lines.map((l) => y(l.values[k])), LABEL);
+    return <div className={k ? "s1" : "s0"}>{f.lines.map((l, n) => <p key={l.name} className={`c${n}`} style={css({ top: `${tops[n]}px` })}><span>{l.name}</span><b>{show(l.values[k], f.unit, d)}</b></p>)}</div>;
+  };
+  const say = f.lines.map((l) => `${l.name}: ${f.x[0]} ${show(l.values[0], f.unit, d)}, ${f.x[1]} ${show(l.values[1], f.unit, d)}`).join(". ");
+  return (
+    <div className={f.guess ? "f-slope guess" : "f-slope"} role="img" aria-label={say}>
+      <small>{f.x[0]}</small><small>{f.x[1]}</small>
+      <div className="plot" style={css({ height: `${TALL}px` })}>
+        {side(0)}
+        <div className="area">
+          <svg viewBox={`0 0 100 ${TALL}`} preserveAspectRatio="none">{f.lines.map((l, n) => <line key={l.name} className={`c${n}`} x1="0" y1={y(l.values[0])} x2="100" y2={y(l.values[1])} />)}</svg>
+          {f.lines.map((l, n) => l.values.map((v, k) => <em key={l.name + k} className={`c${n} ${k ? "to" : ""}`} style={css({ left: `${k * 100}%`, top: `${y(v)}px` })} />))}
+        </div>
+        {side(1)}
+      </div>
     </div>
   );
 }

@@ -11,6 +11,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.10.68",
+    date: "12/28",
+    title: "순위가 바뀌는 그래프",
+    items: [
+      { tag: "신규", text: "기사에서 순위가 뒤바뀌는 내용을 교차하는 선 그래프로 보여줘요" },
+      { tag: "수정", text: "비교표의 이름이 중간에서 끊기던 것을 고쳤어요" }
+    ]
+  },
+  {
     version: "v1.10.67",
     date: "12/28",
     title: "설명 창 쉽게 닫기",

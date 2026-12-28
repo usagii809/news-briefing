@@ -27,6 +27,36 @@ export function ticks(values: number[]): number[] {
   return out.length > 1 ? out : [out[0], round(out[0] + step)];
 }
 
+/** 기울기 그래프의 세로 자리(0 = 맨 위, 1 = 맨 아래). 작은 차이가 큰 역전처럼 보이지 않게, 세로 폭은 적어도 가장 큰 값의 30% */
+export function slopeAt(values: number[]) {
+  const lo = Math.min(...values), hi = Math.max(...values), span = Math.max(hi - lo, Math.max(...values.map(Math.abs)) * 0.3) || 1, top = (hi + lo + span) / 2;
+  return (v: number) => round((top - v) / span, 4);
+}
+/** 글자가 겹치지 않게 벌려요. 순서는 그대로, 서로 gap 넘게, 묶음의 가운데는 제자리 */
+export function spread(at: number[], gap: number): number[] {
+  const groups: { ids: number[]; mid: number }[] = [];
+  for (const k of at.map((_, k) => k).sort((a, b) => at[a] - at[b] || a - b)) {
+    let g = { ids: [k], mid: at[k] };
+    for (let p = groups[groups.length - 1]; p && g.mid - p.mid < ((g.ids.length + p.ids.length) / 2) * gap; p = groups[groups.length - 1]) {
+      groups.pop();
+      const ids = [...p.ids, ...g.ids];
+      g = { ids, mid: ids.reduce((s, i) => s + at[i], 0) / ids.length };
+    }
+    groups.push(g);
+  }
+  const out = [...at];
+  for (const g of groups) g.ids.forEach((i, n) => { out[i] = round(g.mid + (n - (g.ids.length - 1) / 2) * gap, 2); });
+  return out;
+}
+
+/** 글자 폭 어림(em). 한글은 1, 영어 · 숫자 · 기호는 0.62 */
+const wide = (s: string) => [...s].reduce((n, c) => n + (/[ -~·]/.test(c) ? 0.62 : 1), 0);
+/** 비교표 첫 칸의 폭(em): 이름이 낱말 가운데서 끊기지 않게. 긴 이름은 띄어 쓴 자리에서 줄을 바꿔요 */
+export function nameWidth(names: string[], cols: number) {
+  const max = cols > 2 ? 6.2 : 7.8;
+  return round(Math.min(max, Math.max(4, ...names.map((n) => (wide(n) <= 6 ? wide(n) : Math.max(...n.split(" ").map(wide)))))) + 0.2, 2);
+}
+
 /** 전후 비교의 차이. 처음 값이 0이거나 부호가 바뀌면 비율은 뜻이 없어서 빼요. %끼리는 %포인트 */
 export function gap(from: number, to: number, unit = "") {
   const diff = round(to - from), rate = unit !== "%" && from > 0 && to >= 0 ? round((diff / from) * 100, 1) : undefined;

@@ -1,13 +1,13 @@
 // 기사 속 그림(figs)의 모양 검사. 그리는 건 src/ui/Figure.tsx, 형식 설명은 docs/figures.md
 // 화면이 깨지거나 뜻이 틀린 그림이 올라가지 않게, 올리기 전과 배포할 때 똑같이 봐요
-export const FIGS = ["bars", "cols", "line", "share", "change", "timeline", "flow", "route", "table"];
+export const FIGS = ["bars", "cols", "line", "slope", "share", "change", "timeline", "flow", "route", "table"];
 const str = (v) => typeof v === "string" && v.trim() !== "";
 const num = (v) => typeof v === "number" && Number.isFinite(v);
 const list = (v, min, max) => Array.isArray(v) && v.length >= min && v.length <= max;
 const COMMON = ["type", "title", "note", "desc", "source", "after"];
 /** 종류마다 쓰는 칸 */
 const KEYS = {
-  bars: ["unit", "sign", "rows", "base"], cols: ["unit", "sign", "rows"], line: ["unit", "x", "lines"], share: ["unit", "rows"], change: ["unit", "from", "to"],
+  bars: ["unit", "sign", "rows", "base"], cols: ["unit", "sign", "rows"], line: ["unit", "x", "lines"], slope: ["unit", "x", "lines", "guess"], share: ["unit", "rows"], change: ["unit", "from", "to"],
   timeline: ["rows"], flow: ["steps", "cases"], route: ["stops"], table: ["cols", "rows"]
 };
 /** 역의 상태 · 타임라인의 때 */
@@ -41,6 +41,14 @@ function check(f, paras) {
   } else if (f.type === "line") {
     need(list(f.x, 3, 400) && f.x.every(str), "x는 때 이름 3~400개예요");
     need(list(f.lines, 1, 3) && f.lines.every((l) => !only(l, ["name", "values"]).length && str(l.name) && Array.isArray(l.values) && l.values.length === f.x?.length && l.values.every(num)), "lines는 { name, values } 1~3개이고, values 개수가 x와 같아야 해요");
+  } else if (f.type === "slope") {
+    need(list(f.x, 2, 2) && f.x.every(str), "x는 때 이름 2개예요");
+    need(list(f.lines, 2, 4) && f.lines.every((l) => !only(l, ["name", "values"]).length && str(l.name) && l.name.length <= 7 && list(l.values, 2, 2) && l.values.every(num)), "lines는 { name(7자까지), values(2개) } 2~4개예요");
+    need(!Array.isArray(f.lines) || !same(f.lines.map((l) => l?.name)), "lines에 같은 이름이 또 있어요");
+    need(f.guess === undefined || typeof f.guess === "boolean", "guess는 true나 false예요");
+    // 순위가 그대로면 X자가 안 나와서 이 그림을 쓰는 뜻이 없어요
+    const v = Array.isArray(f.lines) ? f.lines.map((l) => l?.values || []) : [];
+    need(v.some((a) => v.some((b) => a[0] > b[0] && a[1] < b[1])), "순위가 뒤바뀐 짝이 없어요. cols나 table을 써요");
   } else if (f.type === "share") {
     need(list(f.rows, 2, 6) && f.rows.every((r) => row(r) && r.value >= 0), "rows는 0 이상인 { name, value } 2~6개예요");
     const sum = Array.isArray(f.rows) ? f.rows.reduce((s, r) => s + (r?.value || 0), 0) : 0;

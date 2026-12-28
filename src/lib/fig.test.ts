@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { badFigs } from "../../scripts/figs.mjs";
-import { barScale, digits, gap, marksOf, show, ticks } from "./fig";
+import { barScale, digits, gap, marksOf, nameWidth, show, slopeAt, spread, ticks } from "./fig";
 
 describe("그림 계산", () => {
   it("소수 자리를 맞추고 부호를 붙여요", () => {
@@ -26,6 +26,21 @@ describe("그림 계산", () => {
       expect(t.length).toBeLessThanOrEqual(5);
     }
   });
+  it("기울기 그래프: 작은 차이를 부풀리지 않고, 글자는 안 겹쳐요", () => {
+    const at = slopeAt([46, 37, 31, 40]);
+    expect([at(46), at(31)]).toEqual([0, 1]);
+    const near = slopeAt([50, 49]);
+    expect(near(49) - near(50)).toBeLessThan(0.1);
+    expect(spread([90, 60], 42)).toEqual([96, 54]);
+    expect(spread([0, 150], 42)).toEqual([0, 150]);
+    const four = spread([10, 12, 11, 100], 42).sort((a, b) => a - b);
+    four.slice(1).forEach((v, k) => expect(v - four[k]).toBeGreaterThanOrEqual(42 - 0.02));
+  });
+  it("비교표 첫 칸은 이름 길이에 맞추되 너무 넓어지지 않아요", () => {
+    expect(nameWidth(["SK하이닉스", "삼성전자"], 2)).toBeGreaterThan(5.2);
+    expect(nameWidth(["규모"], 2)).toBeLessThan(4.6);
+    expect(nameWidth(["아주아주아주아주긴이름"], 3)).toBeLessThan(6.5);
+  });
   it("전후 차이: %끼리는 %포인트, 뜻 없는 비율은 빼요", () => {
     expect(gap(38, 28.1, "억 원")).toEqual({ diff: -9.9, unit: "억 원", rate: -26.1 });
     expect(gap(2.5, 2.75, "%")).toEqual({ diff: 0.25, unit: "%포인트", rate: undefined });
@@ -46,10 +61,11 @@ describe("목록 아이콘", () => {
 describe("그림 검사", () => {
   const item = (fig: object) => ({ cat: "경제", title: "가", body: "하나\n\n둘", figs: [{ title: "제목", source: "자료", after: 1, ...fig }] });
   const rows = [{ name: "가", value: 60 }, { name: "나", value: 40 }];
-  it("아홉 가지 모두 받아요", () => {
+  it("열 가지 모두 받아요", () => {
     const good = [
       { type: "bars", rows, base: { name: "평균", value: 50 } }, { type: "cols", rows, unit: "%", sign: true }, { type: "share", unit: "%", rows },
       { type: "line", x: ["1월", "2월", "3월"], lines: [{ name: "가", values: [1, 2, 3] }] }, { type: "change", from: rows[0], to: rows[1] },
+      { type: "slope", x: ["올해", "내년"], unit: "%", guess: true, lines: [{ name: "가", values: [46, 37] }, { name: "나", values: [31, 40] }] },
       { type: "timeline", rows: [{ when: "1일", what: "가", state: "지남" }, { when: "2일", what: "나", state: "예정" }] },
       { type: "flow", steps: [{ title: "가", now: true }], cases: [{ when: "가", steps: [{ title: "나" }] }, { when: "나", steps: [{ title: "다" }] }] },
       { type: "route", stops: [{ name: "가", state: "운행" }, { name: "나", state: "계획" }] }, { type: "table", cols: ["가", "나"], rows: [{ name: "입장", cells: ["찬성", "반대"] }] }
@@ -60,10 +76,11 @@ describe("그림 검사", () => {
     const bad = [
       { type: "pie", rows }, { type: "bars", rows, after: 3 }, { type: "bars", rows, source: "" }, { type: "bars", rows, desc: "가".repeat(151) }, { type: "bars", rows: [{ name: "가", value: "60" }, rows[1]] }, { type: "bars", rows, 메모: "x" },
       { type: "share", unit: "%", rows: [rows[0], { name: "나", value: 20 }] }, { type: "line", x: ["1월", "2월", "3월"], lines: [{ name: "가", values: [1, 2] }] },
+      { type: "slope", x: ["올해", "내년"], lines: [{ name: "가", values: [46, 41] }, { name: "나", values: [31, 40] }] }, { type: "slope", x: ["올해", "내년"], lines: [{ name: "가", values: [46] }, { name: "나", values: [31, 40] }] },
       { type: "timeline", rows: [{ when: "1일", what: "가", state: "예정" }, { when: "2일", what: "나", state: "지남" }] }, { type: "table", cols: ["가", "나"], rows: [{ name: "입장", cells: ["찬성"] }] }
     ];
     for (const f of bad) expect(badFigs(item(f)).length, JSON.stringify(f)).toBeGreaterThan(0);
     expect(badFigs({ cat: "용어", title: "가", body: "나", figs: [] })).toHaveLength(1);
-    for (const f of [null, { type: "bars" }, { type: "flow" }, { type: "route" }, { type: "table" }, { type: "line" }]) expect(() => badFigs({ cat: "AI", body: "가", figs: [f] })).not.toThrow();
+    for (const f of [null, { type: "bars" }, { type: "flow" }, { type: "route" }, { type: "table" }, { type: "line" }, { type: "slope" }]) expect(() => badFigs({ cat: "AI", body: "가", figs: [f] })).not.toThrow();
   });
 });

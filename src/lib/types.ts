@@ -43,6 +43,7 @@ export type Fig = { title: string; note?: string; /** 그림 밑 설명 */ desc?
   | { type: "bars"; unit?: string; sign?: boolean; rows: Row[]; base?: Row }
   | { type: "cols"; unit?: string; sign?: boolean; rows: Row[] }
   | { type: "line"; unit?: string; x: string[]; lines: { name: string; values: number[] }[] }
+  | { type: "slope"; unit?: string; x: string[]; lines: { name: string; values: number[] }[]; /** 뒤의 값이 전망치면 true */ guess?: boolean }
   | { type: "share"; unit?: string; rows: Row[] }
   | { type: "change"; unit?: string; from: Row; to: Row }
   | { type: "timeline"; rows: { when: string; what: string; state: "지남" | "지금" | "예정" }[] }
