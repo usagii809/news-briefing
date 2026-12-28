@@ -53,17 +53,26 @@ export function withRead(m: Mine, date: string, ids: string[]): Mine {
 }
 
 const load = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
-let mine = clean(load());
+/** 저장된 기록. 없거나 깨졌으면 null */
+const stored = (): Mine | null => {
+  const raw = load();
+  try { const v: unknown = JSON.parse(raw || "null"); return v && typeof v === "object" && !Array.isArray(v) ? clean(raw) : null; } catch { return null; }
+};
+let mine = stored() || clean(null);
+/** 저장하지 못한 변경들. 다음에 저장된 것 위에 다시 얹어서, 화면에서 사라지지 않고 자리가 나면 같이 저장돼요 */
+let unsaved: ((m: Mine) => Mine)[] = [];
+const redo = (m: Mine) => unsaved.reduce((x, f) => f(x), m);
 const subs = new Set<() => void>();
 const tell = () => subs.forEach((f) => f());
 
 /** 바꾸고 저장해요. 저장을 못 했으면 false (사생활 보호 모드 · 저장 공간 부족). 화면은 그래도 바뀌어요 */
 function change(f: (m: Mine) => Mine): boolean {
   // 다른 탭에서 바뀐 게 있을 수 있어서 저장된 것 위에 고쳐요
-  const raw = load();
-  mine = f(raw ? clean(raw) : mine);
+  // 저장된 게 없거나 깨졌으면 화면에 있는 것 위에 (못 저장한 변경도 이미 들어 있어요)
+  const s = stored();
+  mine = f(s ? redo(s) : mine);
   let ok = true;
-  try { localStorage.setItem(KEY, JSON.stringify(mine)); } catch { ok = false; }
+  try { localStorage.setItem(KEY, JSON.stringify(mine)); unsaved = []; } catch { ok = false; unsaved.push(f); }
   tell();
   return ok;
 }
@@ -95,4 +104,4 @@ export const setSize = (size: number) => change((m) => ({ ...m, size }));
 export const setCity = (city: string) => change((m) => ({ ...m, city }));
 
 // 다른 탭에서 바꾸면 따라가요
-if (typeof window !== "undefined") window.addEventListener("storage", (e) => { if (e.key === KEY || e.key === null) { mine = clean(load()); tell(); } });
+if (typeof window !== "undefined") window.addEventListener("storage", (e) => { if (e.key === KEY || e.key === null) { const s = stored(); if (s) mine = redo(s); else if (!load()) { mine = clean(null); unsaved = []; } tell(); } });

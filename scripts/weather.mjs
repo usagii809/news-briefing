@@ -124,7 +124,7 @@ async function ask(path, query) {
 
 async function main(before, to) {
   let old = {};
-  try { if (existsSync(before)) old = JSON.parse(readFileSync(before, "utf8")); } catch { /* 처음부터 */ }
+  try { if (existsSync(before)) old = JSON.parse(readFileSync(before, "utf8")) || {}; } catch { /* 처음부터 */ }
   const one = async (name, what, go) => {
     try { return { at: new Date().toISOString(), ...(await go()) }; }
     catch (e) { console.log(`::warning title=${what}::못 받았어요 (${e.message}). 지난 자료를 그대로 둬요`); return old[name]; }
@@ -139,6 +139,8 @@ async function main(before, to) {
     }),
     one("warn", "기상특보", async () => statusOf(await ask("1360000/WthrWrnInfoService/getPwnStatus", { numOfRows: "10", pageNo: "1", dataType: "JSON" })))
   ]);
+  // 하나도 없으면 안 적어요 (빈 파일이 지난 자료를 덮지 않게). 파일이 없으면 weather.yml도 안 올려요
+  if (!air && !warn) { console.log("::warning title=날씨::올릴 자료가 없어요. 지난 자료를 그대로 둬요"); return; }
   writeFileSync(to, JSON.stringify({ air, warn }));
   for (const [c, a] of Object.entries(air?.city || {})) console.log(`${c} ${a.at} ${a.time} 미세 ${a.pm10?.v ?? "-"} 초미세 ${a.pm25?.v ?? "-"} | ${(warn?.city[c] || []).map((w) => w.name + (w.note && `(${w.note})`)).join(", ") || "특보 없음"}`);
 }

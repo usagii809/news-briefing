@@ -26,11 +26,16 @@ jobs:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
         run: |
           mkdir out
-          if git fetch -q --depth 1 origin weather; then git show FETCH_HEAD:now.json > before.json || true; fi
+          # 가지가 아직 없으면(2) 처음부터, 있는데 지난 자료를 못 읽으면 이번엔 건너뛰어요 (덮으면 지난 자료가 사라져서)
+          code=0; git ls-remote -q --exit-code origin refs/heads/weather > /dev/null || code=$?
+          if [ "$code" != 2 ] && ! { git fetch -q --depth 1 origin weather && git show FETCH_HEAD:now.json > before.json; }; then
+            echo "::warning title=날씨::지난 자료를 읽지 못해서 이번엔 건너뛰어요"; exit 0
+          fi
           node scripts/weather.mjs before.json out/now.json
       - name: weather 가지에 올리기
         run: |
           cd out
+          [ -f now.json ] || exit 0
           git init -q -b weather
           git add now.json
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "대기질 · 특보"

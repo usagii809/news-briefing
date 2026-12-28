@@ -15,8 +15,10 @@ export interface NewsState {
 }
 
 const KEY = "news-briefing:index";
+/** 목록의 모양이 맞는지. 틀린 목록은 안 받고 지난 목록을 그대로 써요 */
+const good = (v: NewsIndex | null): v is NewsIndex => Array.isArray(v?.days) && v.days.every((d) => d?.date && d.v) && Array.isArray(v.months) && v.months.every((m) => m?.m && m.v);
 const saved = (): NewsIndex | null => {
-  try { const v = JSON.parse(localStorage.getItem(KEY) || "null") as NewsIndex | null; return Array.isArray(v?.days) && Array.isArray(v?.months) ? v : null; } catch { return null; }
+  try { const v = JSON.parse(localStorage.getItem(KEY) || "null") as NewsIndex | null; return good(v) ? v : null; } catch { return null; }
 };
 let state: NewsState = { index: saved(), days: new Map(), terms: [], stale: false, lost: new Set(), full: false };
 const subs = new Set<() => void>();
@@ -41,6 +43,7 @@ export function refresh(): Promise<void> {
   return (checking ??= (async () => {
     try {
       const index = await get<NewsIndex>(`index.json?t=${Date.now()}`, { cache: "no-store" });
+      if (!good(index)) throw new Error("목록의 모양이 달라요");
       checkedAt = Date.now();
       try { localStorage.setItem(KEY, JSON.stringify(index)); } catch { /* 못 적어도 화면은 나와요 */ }
       const same = JSON.stringify(index) === JSON.stringify(state.index);
@@ -97,7 +100,11 @@ export function loadAll(): Promise<boolean> {
           if (!need.length) continue;
           const list = await get<Briefing[]>(`m/${m}.json?v=${v}`);
           const days = new Map(state.days);
-          for (const b of list) { days.set(b.date, b); const r = need.find((d) => d.date === b.date); if (r) vOf.set(b.date, r.v); }
+          for (const b of list) {
+            const r = need.find((d) => d.date === b.date);
+            // 받는 사이에 그날 뉴스가 고쳐졌으면 옛 글로 덮지 않아요
+            if (r && refOf(b.date)?.v === r.v) { days.set(b.date, b); vOf.set(b.date, r.v); }
+          }
           set({ days });
         }
         ok = state.index === index;

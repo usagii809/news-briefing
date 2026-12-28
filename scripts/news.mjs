@@ -1,7 +1,7 @@
 // 뉴스 파일(news/날짜.json) 읽기 · 검사 · 배포용 묶음 만들기
 // vite.config.ts(빌드)와 scripts/check-news.mjs(올리기 전 검사)가 같이 써요. 설치 없이 돌게 Node 기본 기능만 써요
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { badFigs } from "./figs.mjs";
 import { findWord, nowName, termName, termWords } from "./terms.mjs";
@@ -71,6 +71,15 @@ export function validate(b, date) {
   });
   if (!b.items.some((i) => i?.cat !== "용어")) bad.push("뉴스가 한 건도 없어요");
   return bad;
+}
+
+/** 고친 브리핑을 원래 모양(들여쓰기 · 끝 줄바꿈)대로 저장해요. 옆에 다 쓴 뒤 이름을 바꿔서, 쓰다가 끊겨도 원래 파일이 남아요. raw = 고치기 전 글 */
+export function saveNews(file, raw, b) {
+  const tmp = `${file}.tmp`, indent = raw.match(/^\{\r?\n( +)/)?.[1].length;
+  try {
+    writeFileSync(tmp, JSON.stringify(b, null, indent) + (raw.endsWith("\n") ? "\n" : ""));
+    renameSync(tmp, file);
+  } catch (e) { rmSync(tmp, { force: true }); throw e; }
 }
 
 /** news 폴더의 브리핑 전부 (최신이 먼저). 하나라도 잘못되면 멈춰요 */

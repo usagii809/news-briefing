@@ -1,10 +1,10 @@
 // 기사와 용어 설명마다 밑줄을 그을 용어(terms)를 적고, 문맥을 눈으로 확인하게 앞뒤 글을 보여줘요
 // 채우고 보기: node scripts/link-terms.mjs 2026-12-28
 // 고치기: node scripts/link-terms.mjs 2026-12-28 12:-발의 40:+침해   (번호는 보여준 것 그대로, -는 빼기 · +는 넣기)
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
-import { foundTerms, readNews, termsOf } from "./news.mjs";
+import { foundTerms, readNews, saveNews, termsOf } from "./news.mjs";
 
 const dir = fileURLToPath(new URL("../news", import.meta.url)), [day, ...fix] = process.argv.slice(2);
 try {
@@ -18,8 +18,7 @@ try {
     if (sign === "-" ? !i.terms.includes(name) : !found[n].has(name)) throw new Error(`${n}번(${i.title})에 없는 용어예요: ${name}`);
     i.terms = sign === "-" ? i.terms.filter((x) => x !== name) : [...new Set([...i.terms, name])];
   }
-  const indent = raw.match(/^\{\r?\n( +)/)?.[1].length;
-  if (filled || fix.length) writeFileSync(file, JSON.stringify(b, null, indent) + (raw.endsWith("\n") ? "\n" : ""));
+  if (filled || fix.length) saveNews(file, raw, b);
   if (!fix.length) b.items.forEach((i, n) => {
     if (found[n].size) console.log(`${n}. ${i.title}`);
     for (const [name, spots] of found[n]) console.log(`  ${i.terms.includes(name) ? "" : "(안 그음) "}${name}: ${spots.join(" / ")}`);

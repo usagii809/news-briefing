@@ -1,5 +1,6 @@
 node_modules
 dist
 dev-dist
+news/*.tmp
 *.local
 .DS_Store

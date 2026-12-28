@@ -1,10 +1,10 @@
 // 이어진 소식: 새 기사마다 같은 사건을 다룬 예전 기사를 찾아 prev에 적어요. 앱이 이걸로 양쪽 기사를 이어줘요
 // 후보 보기: node scripts/link-prev.mjs 2026-12-28   (번호. 새 기사 아래에 후보가 "날짜#번호 제목"으로 나와요)
 // 잇기: node scripts/link-prev.mjs 2026-12-28 3:2026-12-26#19   빼기: 3:-   (여러 개를 한 번에 적어도 돼요)
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
-import { readNews } from "./news.mjs";
+import { readNews, saveNews } from "./news.mjs";
 
 const dir = fileURLToPath(new URL("../news", import.meta.url)), [day, ...fix] = process.argv.slice(2);
 const MAX = 6;
@@ -22,8 +22,7 @@ try {
       if (!to || to.cat === "용어") throw new Error(`앞선 날짜에 없는 기사예요: ${f}`);
       if (!i.prev?.some((p) => p.date === date && p.title === to.title)) i.prev = [...(i.prev || []), { date, title: to.title }];
     }
-    const indent = raw.match(/^\{\r?\n( +)/)?.[1].length;
-    writeFileSync(file, JSON.stringify(b, null, indent) + (raw.endsWith("\n") ? "\n" : ""));
+    saveNews(file, raw, b);
   } else {
     const old = past.flatMap((x) => x.items.flatMap((i, k) => (i.cat === "용어" ? [] : [{ at: `${x.date}#${k}`, i, w: wordsOf(i) }])));
     // 드문 말이 겹칠수록 높게: "코스피"처럼 늘 나오는 말보다 회사 · 사건 이름이 앞에 와요

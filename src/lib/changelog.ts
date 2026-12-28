@@ -11,6 +11,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.11.73",
+    date: "12/28",
+    title: "기록과 기사를 더 안전하게",
+    items: [
+      { tag: "수정", text: "저장 공간이 부족할 때 누른 스크랩이 화면에서 바로 사라지던 문제를 고쳤어요" },
+      { tag: "수정", text: "검색하는 사이에 고쳐진 기사가 예전 글로 보일 수 있던 문제를 고쳤어요" }
+    ]
+  },
+  {
     version: "v1.11.72",
     date: "12/28",
     title: "초기화 전에 확인",

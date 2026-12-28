@@ -2,10 +2,10 @@
 // 오늘과 지난 7일 기사 보기: node scripts/add-update.mjs   ("날짜#번호 제목"으로 나와요)
 // 본문 보기: node scripts/add-update.mjs 2026-12-26#23
 // 넣기: node scripts/add-update.mjs 2026-12-26#23 '본문의 문장 그대로' '달라진 내용' '출처'   (같은 문장이면 바꿔요. 확인한 날은 오늘)
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
-import { readNews, validate } from "./news.mjs";
+import { readNews, saveNews, validate } from "./news.mjs";
 
 const dir = fileURLToPath(new URL("../news", import.meta.url)), [at, ...rest] = process.argv.slice(2);
 const DAYS = 7, seoul = (ms) => new Date(ms + 9 * 3600000).toISOString().slice(0, 10), today = seoul(Date.now());
@@ -26,8 +26,7 @@ try {
       i.updates = list.some((x) => x.at === s) ? list.map((x) => (x.at === s ? u : x)) : [...list, u];
       const bad = validate(b, day);
       if (bad.length) throw new Error(`저장하지 않았어요\n- ${bad.join("\n- ")}`);
-      const indent = raw.match(/^\{\r?\n( +)/)?.[1].length;
-      writeFileSync(file, JSON.stringify(b, null, indent) + (raw.endsWith("\n") ? "\n" : ""));
+      saveNews(file, raw, b);
     } else console.log([i.body, ...(i.unverified ? [`확인되지 않은 점: ${i.unverified}`] : []), `출처: ${i.source || "없음"} ${i.url || ""}`].join("\n\n"));
     console.log([`${at} ${i.title}`, ...(i.updates || []).map(show)].join("\n"));
   }

@@ -52,7 +52,7 @@
 | `docs/updates.md` | 나중에 달라진 내용(`updates`)의 형식. 검사는 `scripts/news.mjs` |
 | `scripts/terms.mjs` | 용어 이름 · 본문에서 용어를 찾는 규칙 (앱과 `news.mjs`가 같이 써요) |
 | `src/lib/brief.ts` | 날짜 · 기사 번호 · 분야 순서 · 꼭 볼 소식 · 숨긴 주제 · 용어 줄긋기 · 본문 나누기. 테스트 있음 |
-| `src/lib/newsData.ts` | 뉴스 받아오기 (목록은 열 때마다, 하루치 · 한 달치는 볼 때만) |
+| `src/lib/newsData.ts` | 뉴스 받아오기 (목록은 열 때마다, 하루치 · 한 달치는 볼 때만). 끊기거나 저장이 안 될 때의 테스트는 `src/lib/broken.test.ts` |
 | `src/lib/store.ts` | 이 기기 기록: 읽음 · 스크랩 · 숨긴 주제 · 분야 순서 · 아는 용어 · 글자 크기 · 날씨 지역. 테스트 있음 |
 | `src/lib/weather.ts` · `src/ui/Sky.tsx` · `src/ui/Hours.tsx` | 날씨 받아오기 · 읽기 · 아이콘 · 시간별 꺾은선. 테스트 있음 |
 | `scripts/weather.mjs` · `.github/workflows/weather.yml` · `src/lib/air.ts` | 특보 · 대기질 받아서 도시별로 추리기 · 예약 · 앱에서 읽기. 테스트는 `src/lib/air.test.ts` |

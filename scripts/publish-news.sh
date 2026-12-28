@@ -8,6 +8,11 @@ file="news/$day.json"
 case "$day" in [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;; *) echo "날짜를 적어주세요 (예: 2026-12-26)"; exit 1 ;; esac
 count=$(node scripts/check-news.mjs "$day") || exit 1
 echo "$count"
+# 아직 안 올린 앱 작업이 있으면 멈춰요. 푸시하면 뉴스와 같이 올라가니까
+other=$(git log --format= --name-only origin/main..HEAD | grep -v '^news/[0-9-]*\.json$' | sort -u) || true
+if [ -n "$other" ]; then
+  echo "안 올린 커밋에 뉴스가 아닌 파일이 있어서 멈췄어요. 그 커밋을 먼저 올려주세요"; echo "$other"; exit 1
+fi
 git reset -q
 git add -- "$file"
 if ! git diff --cached --quiet; then
