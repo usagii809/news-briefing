@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import { startNews } from "./lib/newsData";
+import { startSync } from "./lib/syncState";
 import { SW_READY, boot } from "./lib/version";
 import { ErrorBoundary } from "./ui/ErrorBoundary";
 import "./index.css";
@@ -16,6 +17,8 @@ createRoot(document.getElementById("root")!).render(
 
 // 새 버전 확인과 뉴스 받기가 둘 다 끝날 때까지 로딩 화면을 보여줘요
 void boot(news);
+// 로그인해 둔 기기면 다른 기기와 맞춰요
+startSync();
 
 // 새 버전이 배포되면 받아둬요. 새로고침은 여기서 하지 않고 version.ts가 정해요 (읽는 중에 화면이 바뀌지 않게)
 registerSW({

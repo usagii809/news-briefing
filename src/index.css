@@ -252,6 +252,7 @@ body:has(.art,.find){padding-bottom:env(safe-area-inset-bottom,0)}
 .row b{display:block;color:var(--acc)}
 .set{border-top:1px solid var(--line);padding:22px 0;max-width:720px}.set h2{margin:0 0 4px;font-size:19px}.set .chips,.set form{margin-top:12px}
 .set form{display:flex;gap:8px}.set form button{flex:none}
+.set .login{flex-direction:column;align-items:stretch;max-width:360px}.login label{font-size:15px}.login input{display:block;margin-top:4px}.login .chips{margin-top:4px}
 /* 분야 순서: 오른쪽 손잡이만 잡혀서, 나머지를 밀면 화면이 그대로 내려가요 */
 .ord{list-style:none;margin:12px 0 0;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .ord li{display:flex;align-items:center;justify-content:space-between;height:48px;padding-left:16px;position:relative;background:var(--bg);user-select:none;-webkit-user-select:none}

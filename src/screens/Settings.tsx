@@ -2,11 +2,13 @@ import { useState } from "react";
 import { downloadBackup } from "../lib/backup";
 import { CHANGELOG } from "../lib/changelog";
 import { setCity, setSize, showWord, useMine } from "../lib/store";
+import { useSync } from "../lib/syncState";
 import { APP_VERSION } from "../lib/version";
 import { CITIES } from "../lib/weather";
 import { HideForm } from "../ui/hide";
 import { OrderList } from "../ui/order";
 import { openSheet, toast } from "../ui/overlay";
+import { SyncBox } from "../ui/sync";
 
 const SIZES: [string, number][] = [["작게", 15], ["보통", 16], ["크게", 19]];
 
@@ -16,7 +18,7 @@ const showChanges = () => openSheet("업데이트 내역", CHANGELOG.map((r) => 
 )));
 
 export function Settings({ newer, onUpdate }: { newer: string | null; onUpdate: () => void }) {
-  const mine = useMine(), [busy, setBusy] = useState(false);
+  const mine = useMine(), { on } = useSync(), [busy, setBusy] = useState(false);
   const backup = async () => {
     setBusy(true);
     toast("백업을 준비하고 있어요.");
@@ -30,7 +32,7 @@ export function Settings({ newer, onUpdate }: { newer: string | null; onUpdate: 
       <OrderList />
       <section className="set">
         <h2>숨긴 주제</h2>
-        <p className="note">이 기기에서만 숨겨요. 원래 브리핑에는 그대로 남아 있어 언제든 되돌릴 수 있어요.</p>
+        <p className="note">{on ? "로그인한 기기에서 모두 숨겨요." : "이 기기에서만 숨겨요."} 원래 브리핑에는 그대로 남아 있어 언제든 되돌릴 수 있어요.</p>
         {mine.hide.length > 0 && <div className="chips">{mine.hide.map((w) => <button key={w} onClick={() => showWord(w)}>{w} 다시 보기</button>)}</div>}
         <HideForm />
       </section>
@@ -42,9 +44,10 @@ export function Settings({ newer, onUpdate }: { newer: string | null; onUpdate: 
         <h2>날씨 지역</h2>
         <div className="chips">{CITIES.map(([n]) => <button key={n} aria-pressed={n === mine.city} onClick={() => setCity(n)}>{n}</button>)}</div>
       </section>
+      <SyncBox />
       <section className="set">
         <h2>백업</h2>
-        <p className="note">모든 브리핑과 스크랩한 소식을 파일 하나로 내려받아요. 읽음과 스크랩은 이 기기에만 있어요.</p>
+        <p className="note">모든 브리핑과 스크랩한 소식을 파일 하나로 내려받아요.{!on && " 읽음과 스크랩은 이 기기에만 있어요."}</p>
         <button style={{ marginTop: 12 }} disabled={busy} onClick={() => void backup()}>전체 백업 내려받기</button>
       </section>
       <section className="set">

@@ -11,6 +11,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.12.74",
+    date: "12/28",
+    title: "기기 연동",
+    items: [
+      { tag: "신규", text: "설정에서 로그인하면 읽음, 스크랩, 아는 용어, 숨긴 주제, 분야 순서를 다른 기기와 맞춰요. 로그인하지 않아도 뉴스는 모두 볼 수 있어요" }
+    ]
+  },
+  {
     version: "v1.11.73",
     date: "12/28",
     title: "기록과 기사를 더 안전하게",

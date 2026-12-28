@@ -82,6 +82,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,png,svg}"],
+        // 로그인 코드(Firebase)는 커서 로그인한 기기만 받아요
+        globIgnores: ["**/node_modules/**/*", "**/assets/sync-*.js"],
         navigateFallback: "index.html",
         runtimeCaching: [
           // 뉴스: 주소에 내용 번호(?v=)가 붙어 있어서 한 번 받으면 다시 안 받아요. 지하철에서 끊겨도 읽던 날은 보여요
@@ -89,6 +91,11 @@ export default defineConfig({
             urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.includes("/data/") && url.searchParams.has("v"),
             handler: "CacheFirst",
             options: { cacheName: "news", expiration: { maxEntries: 200 }, cacheableResponse: { statuses: [200] } }
+          },
+          {
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.includes("/assets/sync-"),
+            handler: "CacheFirst",
+            options: { cacheName: "sync-code", expiration: { maxEntries: 2 }, cacheableResponse: { statuses: [200] } }
           },
           // 글꼴(Pretendard): 주소에 버전이 박혀 있어서 한 번 받으면 다시 안 받아요
           {

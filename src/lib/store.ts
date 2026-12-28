@@ -1,4 +1,4 @@
-// 이 기기에만 남는 기록: 읽음 · 스크랩 · 설정 (localStorage). 로그인이 없어서 어디로도 안 보내요 (날씨는 고른 도시의 좌표만: weather.ts)
+// 이 기기의 기록: 읽음 · 스크랩 · 설정 (localStorage). 로그인한 기기끼리만 일부를 맞춰요 (syncState.ts). 날씨는 고른 도시의 좌표만 보내요 (weather.ts)
 import { useSyncExternalStore } from "react";
 import { nowName } from "../../scripts/terms.mjs";
 import { MOVABLE, kid, sortOf, type Sort } from "./brief";
@@ -66,16 +66,25 @@ const subs = new Set<() => void>();
 const tell = () => subs.forEach((f) => f());
 
 /** 바꾸고 저장해요. 저장을 못 했으면 false (사생활 보호 모드 · 저장 공간 부족). 화면은 그래도 바뀌어요 */
-function change(f: (m: Mine) => Mine): boolean {
+function change(f: (m: Mine) => Mine, remote = false): boolean {
   // 다른 탭에서 바뀐 게 있을 수 있어서 저장된 것 위에 고쳐요
   // 저장된 게 없거나 깨졌으면 화면에 있는 것 위에 (못 저장한 변경도 이미 들어 있어요)
-  const s = stored();
-  mine = f(s ? redo(s) : mine);
+  const s = stored(), prev = s ? redo(s) : mine;
+  mine = f(prev);
   let ok = true;
   try { localStorage.setItem(KEY, JSON.stringify(mine)); unsaved = []; } catch { ok = false; unsaved.push(f); }
   tell();
+  if (!remote) local?.(prev, mine);
   return ok;
 }
+
+let local: ((prev: Mine, next: Mine) => void) | null = null;
+/** 이 기기에서 바꿀 때마다 불러요 (syncState.ts가 올릴 것을 적어둬요) */
+export const onLocalChange = (f: typeof local) => { local = f; };
+/** 다른 기기에서 온 변경. 다시 올리지 않아요 */
+export const applyRemote = (f: (m: Mine) => Mine) => change(f, true);
+/** 저장된 기록이 멀쩡히 있는지. 없으면 처음부터 다시 맞춰요 */
+export const hasStored = () => !!stored();
 
 export const getMine = () => mine;
 export const useMine = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, getMine);
