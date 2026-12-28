@@ -73,5 +73,5 @@ function showTerm(trail: Term[]) {
     if (back) back(); else closeSheet();
     toast(toggleKnown(t.name) ? `‘${t.name}’ 용어를 아는 용어로 옮겼어요.` : "이 기기에 저장하지 못했어요.");
   };
-  openSheet(fullTitle(t), <TermBody item={t} name={t.name} trail={trail} />, { name: "알아요", run: know }, back && { name: last.name, run: back });
+  openSheet(fullTitle(t), <TermBody item={t} name={t.name} trail={trail} />, { name: "알아요", run: know }, back && { name: last.name, run: back }, true);
 }

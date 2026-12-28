@@ -11,6 +11,12 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.10.67",
+    date: "12/28",
+    title: "설명 창 쉽게 닫기",
+    items: [{ tag: "변경", text: "용어 설명 창은 아무 곳이나 눌러도 닫혀요 (버튼과 점선 용어는 그대로)" }]
+  },
+  {
     version: "v1.10.66",
     date: "12/28",
     title: "잘리던 설명 창 고침",
