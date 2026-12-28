@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { DAY, catsOf, dayOf, glossary, hidden, inOrder, kid, label, news, p2, termKeys } from "./lib/brief";
+import { leaveOldDay, stampDay } from "./lib/newDay";
 import { loadDay, retry, useNews } from "./lib/newsData";
 import { isRead, useMine } from "./lib/store";
 import type { DayRef, Pick, Seen } from "./lib/types";
@@ -168,6 +169,20 @@ export default function App() {
     if (!(same && last.id === l.id) && (r.top < 70 || r.bottom > innerHeight - 80)) row.scrollIntoView({ block: "center" });
     row.focus({ preventScroll: true });
   }, [art, over]);
+
+  // 날짜가 바뀐 뒤 다시 보면 읽던 기사를 닫고 오늘 브리핑부터. 그러면 새 버전도 바로 받아요
+  useEffect(() => {
+    const f = () => {
+      if (document.visibilityState !== "visible") { stampDay(); return; }
+      if (writing() || !leaveOldDay()) return;
+      opened.clear();
+      left.current = home.current = null;
+      flushSync(() => setAt({ view: "today", cur: null, over: "", art: null }));
+      scrollTo(0, 0);
+    };
+    document.addEventListener("visibilitychange", f);
+    return () => document.removeEventListener("visibilitychange", f);
+  }, []);
 
   // 읽는 중(기사 · 검색 · 날씨를 열었거나 내려가 있거나 글자를 쓰는 중)이면 새 버전으로 저절로 바꾸지 않아요
   const newer = useNewer(() => !writing() && !art && !over && scrollY < 100 && !opened.size);

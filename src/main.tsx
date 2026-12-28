@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
+import { leaveOldDay } from "./lib/newDay";
 import { startNews } from "./lib/newsData";
 import { startSync } from "./lib/syncState";
 import { SW_READY, boot } from "./lib/version";
@@ -8,6 +9,8 @@ import { ErrorBoundary } from "./ui/ErrorBoundary";
 import "./index.css";
 import { registerSW } from "virtual:pwa-register";
 
+// 어제 보던 화면이 되살아난 것이면 첫 화면부터 (주소를 읽기 전에)
+leaveOldDay();
 const news = startNews();
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
