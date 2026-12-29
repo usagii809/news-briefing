@@ -42,7 +42,7 @@ describe("뉴스 파일", () => {
     const patriot = list.find((t: { title: string }) => termName(t.title) === "패트리엇");
     expect(patriot.terms).toContain("방공");
     expect(patriot.terms).not.toContain("발의");
-  });
+  }, 60_000); // 뉴스가 쌓일수록 오래 걸려서 기본 5초로는 모자라요
   it("뜻이 달라 뺀 기사는 그 용어가 나온 뉴스에도 안 나와요", () => {
     const all = [{ date: "2026-12-26", items: [{ cat: "국제", title: "가", body: "한 발의 값", terms: [] }, { cat: "용어", title: "발의", body: "뜻" }] }];
     expect(termsOf(all as never)[0].seen).toEqual([]);
