@@ -229,6 +229,7 @@ div.next{padding-bottom:6px}
 .next button~button{border-top:1px solid var(--line);font-size:16px;font-weight:600}
 .full{padding-bottom:18px;font-size:var(--fs);line-height:1.75}
 .full p{white-space:pre-line;max-width:66ch;margin-bottom:12px}
+.full .bh{display:block;margin:calc(var(--fs)*1.6) 0 4px;font-weight:700}.full p>.bh:first-child{margin-top:0}
 .why{background:var(--tint);padding:10px 14px;border-radius:4px}
 .why b{color:var(--acc);margin-right:6px}
 .full .why{background:none;border-top:1px solid var(--line);border-radius:0;margin-top:22px;padding:18px 0 0;max-width:none;font-size:calc(var(--fs) - 1px);line-height:1.7}

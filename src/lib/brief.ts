@@ -72,6 +72,23 @@ export function partsOf(i: Item): { text: string[]; notes: Update[]; figs: Fig[]
   return out;
 }
 
+/**
+ * 글을 소제목과 그 아래 글로 나눠요. 소제목: 문단 첫 줄이 스무 자 안쪽이고 마침표 없이 바로 줄이 바뀐 것.
+ * first가 아니면 문장 중간(* 뒤)에서 이어지는 글이라 맨 앞은 소제목으로 안 봐요
+ */
+export function headsOf(s: string, first = true): { head?: string; text: string }[] {
+  const out: { head?: string; text: string }[] = [];
+  let p = 0, head: string | undefined;
+  for (const m of s.matchAll(/(^|\n{2,})([^\n]{0,19}[^\n.])\n(?=[^\n])/g)) {
+    if (!m.index && !m[1] && !first) continue;
+    if (head || m.index > p) out.push({ head, text: s.slice(p, m.index) });
+    head = m[2];
+    p = m.index + m[0].length;
+  }
+  out.push({ head, text: s.slice(p) });
+  return out;
+}
+
 /** 순서에 없는 분야는 "일반" 바로 뒤 */
 const byOrder = (order: string[]) => {
   const at = (c: string) => (order.includes(c) ? order.indexOf(c) : order.indexOf("일반") + 0.5);

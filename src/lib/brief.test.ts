@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MOVABLE, ORDER, catsOf, countIn, fieldsOf, fullTitle, glossary, has, hidden, inOrder, kid, label, linkTerms, moved, newsText, orderOf, partsOf, sortTerms, termKeys, termText, topOf, trailTo, wordsOf } from "./brief";
+import { MOVABLE, ORDER, catsOf, countIn, fieldsOf, fullTitle, glossary, has, headsOf, hidden, inOrder, kid, label, linkTerms, moved, newsText, orderOf, partsOf, sortTerms, termKeys, termText, topOf, trailTo, wordsOf } from "./brief";
 import type { Item } from "./types";
 
 const item = (title: string, more: Partial<Item> = {}): Item => ({ cat: "AI", title, body: "본문", ...more });
@@ -135,6 +135,17 @@ describe("본문 나누기", () => {
     expect(view({ updates: [up("라."), up("다.")], figs: [fig(2), fig(9)] })).toEqual([["가. 나.\n\n다.* 라.*", "다.,라.", "그림2"], ["마.", "", "그림9"]]);
   });
   it("본문에 없는 문장이면 건너뛰어요", () => { expect(view({ updates: [up("없음.")] })).toEqual([[body, "", ""]]); });
+});
+
+describe("본문 소제목", () => {
+  it("문단 첫 줄이 짧고 마침표가 없으면 소제목이에요", () => {
+    expect(headsOf("앞글.\n\n새 소식\n가. 나.\n\n다.\n\n지금은 어느 쪽?\n라.")).toEqual([{ text: "앞글." }, { head: "새 소식", text: "가. 나.\n\n다." }, { head: "지금은 어느 쪽?", text: "라." }]);
+    expect(headsOf("새 소식\n가.")).toEqual([{ head: "새 소식", text: "가." }]);
+  });
+  it("보통 문단이나 * 뒤에 이어지는 글은 그대로예요", () => {
+    for (const s of ["가. 나.\n\n다.", "짧은 문장이에요.\n가.", "마지막 줄", "스무 자를 훌쩍 넘어가는 아주 긴 첫 줄은 소제목이 아니에요\n가."]) expect(headsOf(s)).toEqual([{ text: s }]);
+    expect(headsOf(" 이어지는 글\n가.", false)).toEqual([{ text: " 이어지는 글\n가." }]);
+  });
 });
 
 describe("용어집 정렬", () => {

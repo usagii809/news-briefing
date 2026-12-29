@@ -1,6 +1,6 @@
 // 기사 화면. 목록에서 누르면 이 기사만 보여줘요
 import { Fragment, useContext, useEffect, useMemo, useRef } from "react";
-import { DAY, briefOf, hidden, kid, label, linkTerms, partsOf, type Key } from "../lib/brief";
+import { DAY, briefOf, headsOf, hidden, kid, label, linkTerms, partsOf, type Key } from "../lib/brief";
 import { markRead, toggleSaved, useMine } from "../lib/store";
 import type { Item, Pick, Seen } from "../lib/types";
 import { Figure } from "../ui/Figure";
@@ -19,7 +19,7 @@ export function Article({ date, item: i, rel, keys, next, place, onNext, onBack 
   // 점선은 기사 하나에서 처음 나올 때만. 배경은 접혀 있어서 따로 세요
   const text = useMemo(() => {
     const used = new Set<string>(), link = (s = "", seen = used) => linkTerms(s, keys, seen, mine.known, i.terms);
-    return { lead: link(briefOf(i)), body: partsOf(i).map((p) => ({ ...p, text: p.text.map((s) => link(s)) })), why: link(i.why), unv: link(i.unverified), bg: link(i.bg, new Set()) };
+    return { lead: link(briefOf(i)), body: partsOf(i).map((p) => ({ ...p, text: p.text.map((s, k) => headsOf(s, !k).map((h) => ({ head: h.head, bits: link(h.text) }))) })), why: link(i.why), unv: link(i.unverified), bg: link(i.bg, new Set()) };
   }, [i, keys, mine.known]);
   const title = useRef<HTMLHeadingElement>(null);
   // 새 기사가 열리면 맨 위에서 시작하고, 읽음으로 적어요
@@ -46,7 +46,7 @@ export function Article({ date, item: i, rel, keys, next, place, onNext, onBack 
           <div className="full">
             {text.body.map((p, n) => (
               <Fragment key={n}>
-                <p>{p.text.map((bits, k) => <Fragment key={k}><Text bits={bits} />{k < p.notes.length && <span className="ast">{star(k)}</span>}</Fragment>)}</p>
+                <p>{p.text.map((parts, k) => <Fragment key={k}>{parts.map((h, m) => <Fragment key={m}>{h.head && <b className="bh" role="heading" aria-level={2}>{h.head}</b>}<Text bits={h.bits} /></Fragment>)}{k < p.notes.length && <span className="ast">{star(k)}</span>}</Fragment>)}</p>
                 {p.notes.map((u, k) => <p key={u.at} className="upd">{star(k)} {short(u.date)} 확인: {u.text} ({u.source})</p>)}
                 {p.figs.map((f) => <Figure key={f.title} fig={f} />)}
               </Fragment>

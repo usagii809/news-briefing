@@ -11,6 +11,12 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.12.79",
+    date: "12/29",
+    title: "비트코인 전망 소제목",
+    items: [{ tag: "변경", text: "소제목을 굵게 하고 앞 문단과 띄워서 구분하기 쉬워요" }]
+  },
+  {
     version: "v1.12.78",
     date: "12/29",
     title: "새 날은 첫 화면부터",
