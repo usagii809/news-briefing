@@ -3,8 +3,8 @@ import { useSyncExternalStore } from "react";
 import { keepAsking } from "./weather";
 
 export interface Dust { v: number; g: number }
-/** at: 측정소, time: 측정한 시각 */
-export interface Air { at: string; time: string; pm10: Dust | null; pm25: Dust | null }
+/** at: 측정소, road: 도로 옆 측정소인지, time: 측정한 시각 */
+export interface Air { at: string; road: boolean; time: string; pm10: Dust | null; pm25: Dust | null }
 export interface Warn { name: string; note: string }
 /** null: 못 받았거나 오래돼서 모름. 특보가 없는 것([])과 달라요. noAir: 받기는 했는데 이 도시 측정소의 값이 비어 있음 */
 export interface Outside { air: Air | null; noAir: boolean; warns: Warn[] | null; warnTime: string }
@@ -21,7 +21,7 @@ const dust = (x: unknown): Dust | null => { const { v, g } = obj(x); return type
 export function readOutside(raw: unknown, city: string, now = Date.now()): Outside {
   const a = obj(obj(obj(obj(raw).air).city)[city]), w = obj(obj(raw).warn);
   const pm10 = dust(a.pm10), pm25 = dust(a.pm25);
-  const air = now - seoul(a.time) < AIR_KEEP && typeof a.at === "string" && (pm10 || pm25) ? { at: a.at, time: a.time as string, pm10, pm25 } : null;
+  const air = now - seoul(a.time) < AIR_KEEP && typeof a.at === "string" && (pm10 || pm25) ? { at: a.at, road: a.road === true, time: a.time as string, pm10, pm25 } : null;
   const noAir = !air && now - Date.parse(String(obj(obj(raw).air).at)) < WARN_KEEP;
   if (!(now - Date.parse(String(w.at)) < WARN_KEEP) || Number.isNaN(seoul(w.time)) || !w.city) return { air, noAir, warns: null, warnTime: "" };
   const list = obj(w.city)[city];

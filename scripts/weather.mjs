@@ -4,9 +4,9 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-/** 도시 → 에어코리아 시도 이름(sido), 볼 측정소(앞이 먼저, 값이 없으면 다음), 특보에 적히는 이름(up: 시도, name: 그 안의 도시. 없으면 시도 전체) */
+/** 도시 → 에어코리아 시도 이름(sido), 볼 측정소(앞이 먼저, 값이 없으면 다음), 그 측정소가 다 멈췄을 때만 볼 도로 옆 측정소(road), 특보에 적히는 이름(up: 시도, name: 그 안의 도시. 없으면 시도 전체) */
 export const PLACES = {
-  서울: { sido: ["서울"], at: ["중구", "종로구", "용산구"], up: ["서울", "서울특별시"] },
+  서울: { sido: ["서울"], at: ["중구", "종로구", "용산구"], road: ["청계천로", "종로", "한강대로"], up: ["서울", "서울특별시"] },
   인천: { sido: ["인천"], at: ["구월동", "주안", "숭의"], up: ["인천", "인천광역시"] },
   수원: { sido: ["경기"], at: ["인계동", "신풍동", "영통동"], up: ["경기도"], name: ["수원"] },
   춘천: { sido: ["강원"], at: ["중앙로", "퇴계동", "신사우동"], up: ["강원도", "강원특별자치도", "강원자치도"], name: ["춘천"] },
@@ -43,11 +43,12 @@ export function airOf(items) {
   const last = rows.reduce((a, r) => (r.time > a ? r.time : a), "");
   const out = {};
   for (const [city, p] of Object.entries(PLACES)) {
-    const found = p.at.flatMap((name) => rows.filter((r) => r.x.stationName === name && p.sido.includes(r.x.sidoName)))
+    const pick = (names) => { const found = names.flatMap((name) => rows.filter((r) => r.x.stationName === name && p.sido.includes(r.x.sidoName)))
       .filter((r) => Date.parse(`${last}Z`) - Date.parse(`${r.time}Z`) <= 2 * 3600_000)
       .map(({ x, time }) => ({ at: x.stationName, time, pm10: valueOf(x.pm10Value, x.pm10Grade1h, [30, 80, 150]), pm25: valueOf(x.pm25Value, x.pm25Grade1h, [15, 35, 75]) }));
-    const one = found.find((r) => r.pm10 && r.pm25) || found.find((r) => r.pm10 || r.pm25);
-    if (one) out[city] = one;
+    return found.find((r) => r.pm10 && r.pm25) || found.find((r) => r.pm10 || r.pm25); };
+    const one = pick(p.at), road = one ? null : pick(p.road || []);
+    if (one) out[city] = one; else if (road) out[city] = { ...road, road: true };
   }
   return out;
 }

@@ -11,6 +11,12 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.14.83",
+    date: "1/1",
+    title: "서울 대기질",
+    items: [{ tag: "수정", text: "서울의 구별 측정소가 모두 멈추면 도로 옆 측정소의 값을 보여줘요" }]
+  },
+  {
     version: "v1.14.82",
     date: "1/1",
     title: "날씨 새로고침",

@@ -46,7 +46,7 @@ function Dusts({ air }: { air: Air }) {
     <>
       <div className="hd"><h2>대기질</h2><span>{clockOf(air.time, false)} 측정</span></div>
       <div className="dust">{one("미세먼지", air.pm10)}{one("초미세먼지", air.pm25)}</div>
-      <p className="tip">{air.at} 측정소 · 에어코리아(한국환경공단) 실시간 자료라 나중에 바뀔 수 있어요.</p>
+      <p className="tip">{air.at} 측정소{air.road && "(도로 옆이라 조금 높을 수 있어요)"} · 에어코리아(한국환경공단) 실시간 자료라 나중에 바뀔 수 있어요.</p>
     </>
   );
 }
@@ -81,7 +81,7 @@ export function WeatherDay({ city, s, onBack }: { city: string; s: WeatherState;
     <>
       <ArticleBar name="뒤로" onBack={onBack} />
       <main className="wrap art sky">
-        <div className="top"><h1 ref={title} tabIndex={-1}>{city} · 오늘 날씨</h1>{w && <Again city={city} at={s.at} failed={s.failed || got.failed} />}</div>
+        <div className="title"><h1 ref={title} tabIndex={-1}>{city} · 오늘 날씨</h1>{w && <Again city={city} at={s.at} failed={s.failed || got.failed} />}</div>
         {!!out.warns?.length && <Warns list={out.warns} time={out.warnTime} />}
         {!w ? (s.failed
           ? <div className="msg"><p>날씨를 불러오지 못했어요. 인터넷 연결을 확인해주세요.</p><button style={{ marginTop: 16 }} onClick={() => void loadWeather(city)}>다시 불러오기</button></div>

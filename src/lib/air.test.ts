@@ -44,6 +44,17 @@ describe("대기질", () => {
   });
 });
 
+describe("도로 옆 측정소", () => {
+  it("서울의 다른 측정소가 다 멈췄을 때만 써요 (2027-01-01 아침)", () => {
+    const old = "2026-12-31 24:00", now = "2027-01-01 08:00";
+    const road = row("서울", "청계천로", "53", "7", now), rest = [row("서울", "중구", "28", "10", old), row("인천", "구월동", "70", "12", now)];
+    const x = airOf([road, ...rest]) as Record<string, object>;
+    expect(x.서울).toMatchObject({ at: "청계천로", road: true, time: "2027-01-01T08:00", pm10: { v: 53 } });
+    expect(x.인천).not.toHaveProperty("road");
+    expect((airOf([road, ...rest, row("서울", "용산구", "30", null, now)]) as Record<string, object>).서울).toMatchObject({ at: "용산구" });
+  });
+});
+
 describe("앱에서 읽기", () => {
   const now = Date.parse("2026-12-28T01:00:00+09:00");
   const raw = { air: { at: "x", city: { 춘천: { at: "중앙로", time: "2026-12-28T00:00", pm10: { v: 14, g: 1 }, pm25: { v: 14, g: 1 } } } }, warn: { at: "2026-12-27T15:50:00Z", time: "2026-12-28T00:00", city: { 춘천: [{ name: "대설주의보", note: "" }] } } };
