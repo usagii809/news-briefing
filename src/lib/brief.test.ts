@@ -31,7 +31,11 @@ describe("브리핑 계산", () => {
   it("안 옮겼으면 처음 순서, 저장된 순서에 없는 분야도 안 빠져요", () => {
     expect(orderOf([])).toEqual(ORDER);
     expect(orderOf(["없는 분야"])).toEqual(ORDER);
-    expect(orderOf(["보안", "AI", "보안"])).toEqual(["보안", "AI", "경제", "부동산", "철도", "정치·사회", "국제", "과학·기술", "생활·건강", "일반"]);
+    expect(orderOf(["보안", "AI", "보안"])).toEqual(["보안", "AI", "클로드", "경제", "부동산", "철도", "정치·사회", "국제", "과학·기술", "생활·건강", "일반"]);
+  });
+  it("클로드는 AI 바로 다음, 이미 순서를 옮긴 기기에서도", () => {
+    expect(ORDER.slice(0, 3)).toEqual(["AI", "클로드", "경제"]);
+    expect(orderOf(["경제", "AI", ...MOVABLE.filter((c) => !["경제", "AI", "클로드"].includes(c))]).slice(0, 4)).toEqual(["경제", "AI", "클로드", "부동산"]);
   });
   it("꼭 볼 소식은 번호 순서, 없으면 분야마다 하나", () => {
     const a = item("a", { top: 2 }), b = item("b", { top: 1 }), c = item("c"), d = item("d", { cat: "경제" });

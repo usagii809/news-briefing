@@ -11,6 +11,12 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.13.81",
+    date: "1/1",
+    title: "클로드 분야",
+    items: [{ tag: "신규", text: "클로드의 새 소식과 활용법을 AI 다음에 따로 모아 보여줘요. 소식이 없는 날은 분야가 안 보여요" }]
+  },
+  {
     version: "v1.12.79",
     date: "12/29",
     title: "비트코인 전망 소제목",

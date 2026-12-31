@@ -5,7 +5,7 @@ import type { Briefing, Fig, Item, Term, TermData, Update } from "./types";
 
 export { termName };
 
-export const ORDER = ["AI", "경제", "부동산", "철도", "정치·사회", "국제", "과학·기술", "생활·건강", "일반", "보안"];
+export const ORDER = ["AI", "클로드", "경제", "부동산", "철도", "정치·사회", "국제", "과학·기술", "생활·건강", "일반", "보안"];
 /** 설정에서 옮길 수 있는 분야. "일반"은 정한 분야에 안 맞는 뉴스 자리라 빼요 */
 export const MOVABLE = ORDER.filter((c) => c !== "일반");
 /** 옮긴 순서(mine)를 전체 순서로. 안 옮겼으면 처음 순서, 나중에 생긴 분야는 처음 순서의 바로 앞 분야 뒤에 끼워요 */

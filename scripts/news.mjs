@@ -6,10 +6,10 @@ import { join } from "node:path";
 import { badFigs } from "./figs.mjs";
 import { findWord, nowName, termName, termWords } from "./terms.mjs";
 
-export const CATS = ["AI", "경제", "부동산", "철도", "정치·사회", "국제", "과학·기술", "생활·건강", "보안", "용어"];
+export const CATS = ["AI", "클로드", "경제", "부동산", "철도", "정치·사회", "국제", "과학·기술", "생활·건강", "보안", "용어"];
 /** 용어집 분야 (비트코인은 뉴스에선 경제 안에 있어요) */
 export const FIELDS = [...CATS.filter((c) => c !== "용어"), "비트코인"];
-export const KINDS = ["공식 발표", "언론 보도", "분석 자료"];
+export const KINDS = ["공식 발표", "언론 보도", "분석 자료", "활용법"];
 const DAY = /^\d{4}-\d\d-\d\d$/;
 const str = (v) => typeof v === "string" && v.trim() !== "";
 const realDay = (s) => DAY.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s;
