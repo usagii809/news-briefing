@@ -49,9 +49,15 @@ describe("앱에서 읽기", () => {
   const raw = { air: { at: "x", city: { 춘천: { at: "중앙로", time: "2026-12-28T00:00", pm10: { v: 14, g: 1 }, pm25: { v: 14, g: 1 } } } }, warn: { at: "2026-12-27T15:50:00Z", time: "2026-12-28T00:00", city: { 춘천: [{ name: "대설주의보", note: "" }] } } };
   it("특보 없음과 모름을 구별해요", () => {
     expect(readOutside(raw, "춘천", now)).toMatchObject({ air: { at: "중앙로" }, warns: [{ name: "대설주의보" }] });
-    expect(readOutside(raw, "서울", now)).toEqual({ air: null, warns: [], warnTime: "2026-12-28T00:00" });
-    expect(readOutside(null, "서울", now)).toEqual({ air: null, warns: null, warnTime: "" });
-    expect(readOutside(raw, "춘천", now + 5 * 3600_000)).toEqual({ air: null, warns: null, warnTime: "" });
+    expect(readOutside(raw, "서울", now)).toEqual({ air: null, noAir: false, warns: [], warnTime: "2026-12-28T00:00" });
+    expect(readOutside(null, "서울", now)).toEqual({ air: null, noAir: false, warns: null, warnTime: "" });
+    expect(readOutside(raw, "춘천", now + 5 * 3600_000)).toEqual({ air: null, noAir: false, warns: null, warnTime: "" });
+  });
+  it("받았는데 그 도시 값만 빈 것과 못 받은 것을 구별해요", () => {
+    const got = { ...raw, air: { ...raw.air, at: "2026-12-27T15:30:00Z" } };
+    expect(readOutside(got, "서울", now)).toMatchObject({ air: null, noAir: true });
+    expect(readOutside(got, "춘천", now)).toMatchObject({ air: { at: "중앙로" }, noAir: false });
+    expect(readOutside(got, "서울", now + 4 * 3600_000)).toMatchObject({ air: null, noAir: false });
   });
   it("시각 적기", () => { expect([clockOf("2026-12-28T00:00"), clockOf("2026-12-28T16:30", false)]).toEqual(["12월 28일 0시", "16시 30분"]); });
 });

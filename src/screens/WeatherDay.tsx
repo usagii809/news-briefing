@@ -1,6 +1,6 @@
 // 오늘 날씨. 브리핑 위쪽의 기온을 누르면 열려요
-import { useEffect, useRef } from "react";
-import { clockOf, GRADES, readOutside, useOutside, type Air, type Dust, type Warn } from "../lib/air";
+import { useEffect, useRef, useState } from "react";
+import { clockOf, GRADES, loadOutside, readOutside, useOutside, type Air, type Dust, type Warn } from "../lib/air";
 import { amountOf, dayName, deg, iconOf, loadWeather, mdOf, nameOf, noteOf, probOf, skyOf, versusOf, windOf, type Day, type WeatherState } from "../lib/weather";
 import { Hours } from "../ui/Hours";
 import { SkyIcon } from "../ui/Sky";
@@ -51,16 +51,37 @@ function Dusts({ air }: { air: Air }) {
   );
 }
 
+/** 새로고침. 왼쪽은 마지막으로 받은 시각. 금방 끝나도 눌린 걸 알 수 있게 적어도 0.6초는 돌아요 */
+function Again({ city, at, failed }: { city: string; at: number; failed: boolean }) {
+  const [busy, setBusy] = useState(false), on = useRef(true);
+  useEffect(() => { on.current = true; return () => { on.current = false; }; }, []);
+  const go = async () => {
+    if (busy) return;
+    setBusy(true);
+    await Promise.all([loadWeather(city, true), loadOutside(true), new Promise((r) => setTimeout(r, 600))]);
+    if (on.current) setBusy(false);
+  };
+  const t = new Date(at), time = `${t.getHours()}:${String(t.getMinutes()).padStart(2, "0")}`;
+  return (
+    <div className="again">
+      <span role="status">{busy ? "받는 중" : failed ? "새로 받지 못했어요" : `${time} 업데이트`}</span>
+      <button onClick={() => void go()} aria-label="새로고침" aria-disabled={busy} className={busy ? "busy" : undefined}>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7L20 8.6M20 3.8v4.8h-4.8" /></svg>
+      </button>
+    </div>
+  );
+}
+
 export function WeatherDay({ city, s, onBack }: { city: string; s: WeatherState; onBack: () => void }) {
   const title = useRef<HTMLHeadingElement>(null), w = s.w;
-  const got = useOutside(), out = readOutside(got.raw, city), lost = got.done && [!out.warns && "특보", !out.air && "대기질"].filter(Boolean).join("와 ");
+  const got = useOutside(), out = readOutside(got.raw, city), lost = got.done && [!out.warns && "특보", !out.air && !out.noAir && "대기질"].filter(Boolean).join("와 ");
   useEffect(() => { title.current?.focus({ preventScroll: true }); }, []);
   const notes = w ? [noteOf(w), windOf(w)].filter(Boolean) : [];
   return (
     <>
       <ArticleBar name="뒤로" onBack={onBack} />
       <main className="wrap art sky">
-        <h1 ref={title} tabIndex={-1}>{city} · 오늘 날씨</h1>
+        <div className="top"><h1 ref={title} tabIndex={-1}>{city} · 오늘 날씨</h1>{w && <Again city={city} at={s.at} failed={s.failed || got.failed} />}</div>
         {!!out.warns?.length && <Warns list={out.warns} time={out.warnTime} />}
         {!w ? (s.failed
           ? <div className="msg"><p>날씨를 불러오지 못했어요. 인터넷 연결을 확인해주세요.</p><button style={{ marginTop: 16 }} onClick={() => void loadWeather(city)}>다시 불러오기</button></div>
@@ -72,6 +93,7 @@ export function WeatherDay({ city, s, onBack }: { city: string; s: WeatherState;
             {notes.length > 0 && <div className="soon">{notes.map((x) => <p key={x}>{x}</p>)}</div>}
             <Hours w={w} />
             {out.air && <Dusts air={out.air} />}
+            {out.noAir && <p className="tip lost">지금은 {city} 측정소의 대기질 값이 비어 있어요.</p>}
             {lost && <p className="tip lost">{lost}{lost.endsWith("질") ? "은" : "는"} 지금 확인하지 못했어요.</p>}
             <h2>일주일 예보</h2>
             <Week days={w.days} />

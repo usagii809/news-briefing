@@ -152,10 +152,10 @@ const set = (s: WeatherState) => { state = s; subs.forEach((f) => f()); };
 export const useWeather = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => state);
 
 let asking = "";
-/** 받은 지 15분이 안 됐으면 그대로 써요 */
-export async function loadWeather(city: string): Promise<void> {
+/** 받은 지 15분이 안 됐으면 그대로 써요. force: 새로고침을 눌러서 바로 다시 받아요 */
+export async function loadWeather(city: string, force = false): Promise<void> {
   if (state.city !== city) set(kept(city));
-  if (asking === city || (state.w && Date.now() - state.at < AGAIN && fresh(state.w, state.at))) return;
+  if (asking === city || (!force && state.w && Date.now() - state.at < AGAIN && fresh(state.w, state.at))) return;
   asking = city;
   if (state.failed) set({ ...state, failed: false });
   const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 15_000);

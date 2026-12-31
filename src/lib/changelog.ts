@@ -11,6 +11,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.14.82",
+    date: "1/1",
+    title: "날씨 새로고침",
+    items: [
+      { tag: "신규", text: "날씨 화면 오른쪽 위 버튼으로 날씨, 특보, 대기질을 바로 새로 받아요" },
+      { tag: "변경", text: "측정소의 값이 비어서 대기질이 안 나올 때는 그렇다고 알려줘요" }
+    ]
+  },
+  {
     version: "v1.13.81",
     date: "1/1",
     title: "클로드 분야",

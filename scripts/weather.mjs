@@ -131,8 +131,16 @@ async function main(before, to) {
   };
   const [air, warn] = await Promise.all([
     one("air", "대기질", async () => {
-      const city = airOf(await ask("B552584/ArpltnInforInqireSvc/getCtprvnRltmMesureDnsty", { returnType: "json", numOfRows: "1000", pageNo: "1", sidoName: "전국", ver: "1.3" }));
+      const items = await ask("B552584/ArpltnInforInqireSvc/getCtprvnRltmMesureDnsty", { returnType: "json", numOfRows: "1000", pageNo: "1", sidoName: "전국", ver: "1.3" }), city = airOf(items);
       const none = Object.keys(PLACES).filter((c) => !city[c]);
+      // 왜 비었는지 나중에 알 수 있게, 그 시도에서 받은 것을 그대로 적어요 (측정 시각별 개수와 앞 몇 곳)
+      for (const c of none) {
+        const mine = items.filter((x) => PLACES[c].sido.includes(x.sidoName)), count = {};
+        for (const x of mine) { const k = `${x.dataTime ?? "시각 없음"} ${num(x.pm10Value) === null && num(x.pm25Value) === null ? "값 없음" : "값 있음"}`; count[k] = (count[k] || 0) + 1; }
+        console.log(`${c}: 전체 ${items.length}곳 중 ${mine.length}곳 ${JSON.stringify(count)}`);
+        for (const x of [...mine.filter((x) => PLACES[c].at.includes(x.stationName)), ...mine].slice(0, 8)) console.log(`  ${x.stationName} ${x.dataTime} 미세 ${x.pm10Value}(${x.pm10Flag}) 초미세 ${x.pm25Value}(${x.pm25Flag})`);
+        if (!mine.length) console.log(`  시도 이름: ${[...new Set(items.map((x) => x.sidoName))].join(", ")}`);
+      }
       if (none.length === Object.keys(PLACES).length) throw new Error("맞는 측정소가 없어요");
       if (none.length) console.log(`::warning title=대기질::값이 없는 도시 ${none.join(", ")}`);
       return { city };
