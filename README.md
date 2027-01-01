@@ -6,6 +6,7 @@
 - **기술:** TypeScript · React · Vite · PWA · Firebase (로그인한 기기만)
 - **뉴스:** `news/날짜.json` 하루에 파일 하나. 예약 작업이 매일 아침 올려요
 - **저장:** 읽음 · 스크랩 · 아는 용어 · 설정은 보는 사람의 기기(localStorage)에 남아요. 설정에서 로그인한 기기끼리만 Firestore로 맞춰요 (하루살이와 같은 Firebase 프로젝트)
+- **경제 지표:** GitHub Actions가 하루 다섯 번 받아 `market` 가지에 둔 파일을 읽어요. 출처와 일정 적는 법은 [docs/market.md](docs/market.md)
 - **날씨:** [Open-Meteo](https://open-meteo.com/)에서 받아요 (키 없음, 비상업용 무료). 설정에서 고른 도시의 좌표만 보내요. 기상특보(기상청)와 대기질(에어코리아)은 GitHub Actions가 한 시간에 두 번 받아 `weather` 가지에 둔 파일을 읽어요 (공공데이터포털 인증키는 시크릿 `DATA_GO_KR_KEY`)
 
 ## 처음 한 번만
@@ -27,6 +28,8 @@
 | `node scripts/link-prev.mjs 2026-12-26` | 이어진 소식 후보 보기. `3:2026-12-24#5`를 붙이면 3번을 그 기사에 잇기, `3:-`는 빼기 |
 | `node scripts/add-update.mjs` | 오늘과 지난 7일 기사 보기. `2026-12-26#23`을 붙이면 본문 보기, 그 뒤에 `'문장' '달라진 내용' '출처'`까지 붙이면 달라진 내용 넣기 |
 | `node scripts/add-voices.mjs 2027-01-01` | 그날 기사와 누리꾼 의견 보기. 뒤에 `의견.json`을 붙이면 의견 넣기 |
+| `node scripts/check-market.mjs` | 지표 일정과 한국 기준금리 표 검사 |
+| `sh scripts/publish-market.sh` | 지표 일정과 한국 기준금리 표만 검사해서 `main`에 올리기 |
 | `sh scripts/publish-news.sh 2026-12-26` | 하루치 뉴스를 검사해서 `main`에 올리기 |
 
 `main`에 올라가면 GitHub Actions가 테스트 → 빌드 → GitHub Pages 배포까지 자동으로 해요. 뉴스 파일이 잘못되면 배포가 멈추고 전날 화면이 그대로 남아요.
@@ -59,10 +62,14 @@
 | `src/lib/sync.ts` · `syncState.ts` · `syncCore.ts` · `src/ui/sync.tsx` | 기기 연동: 로그인 · 주고받기 / 상태와 못 올린 것 / 합치는 규칙(테스트 있음) / 설정의 칸 |
 | `src/lib/weather.ts` · `src/ui/Sky.tsx` · `src/ui/Hours.tsx` | 날씨 받아오기 · 읽기 · 아이콘 · 시간별 꺾은선. 테스트 있음 |
 | `scripts/weather.mjs` · `.github/workflows/weather.yml` · `src/lib/air.ts` | 특보 · 대기질 받아서 도시별로 추리기 · 예약 · 앱에서 읽기. 테스트는 `src/lib/air.test.ts` |
+| `scripts/market.mjs` · `market-list.mjs` · `.github/workflows/market.yml` | 지표 받기 · 지표와 위젯의 목록 · 예약. 테스트는 `src/lib/market.test.ts` |
+| `scripts/market-events.json` · `market-bok.json` | 일정 · 한국 기준금리 표. 적는 법은 [docs/market.md](docs/market.md) |
+| `src/lib/market.ts` · `src/screens/Market.tsx` · `src/ui/Plot.tsx` | 지표 읽기와 계산 · 화면 · 그래프. 테스트 있음 |
+| `src/lib/swipe.ts` | 옆으로 밀어서 화면 넘기기. 테스트 있음 |
 | `src/lib/rail.ts` | 오른쪽 끝 표시의 자리 계산. 테스트 있음 |
 | `index.html` · `src/lib/splash.ts` | 로딩 화면의 모양 · 켜고 끄기 |
 | `src/lib/version.ts` · `changelog.ts` | 새 버전 확인 · 업데이트 · 앱 안 업데이트 내역 (쓰는 사람 말로) |
-| `src/screens/` | 브리핑(Today) · 지난 뉴스(Archive) · 스크랩(Saved) · 기사(Article) · 용어집(Terms) · 통합 검색(Search) · 오늘 날씨(WeatherDay) · 설정(Settings) |
+| `src/screens/` | 브리핑(Today) · 지난 뉴스(Archive) · 스크랩(Saved) · 기사(Article) · 용어집(Terms) · 통합 검색(Search) · 오늘 날씨(WeatherDay) · 경제 지표(Market) · 설정(Settings) |
 | `src/lib/fig.ts` · `src/ui/Figure.tsx` | 기사 속 그림의 계산 · 그리기. 계산은 테스트 있음 |
 | `src/ui/` | 목록의 기사 한 줄 · 변경 사항 칸 · 용어 · 옆 목록 · 오른쪽 점 · 맨 위로 버튼 · 돋보기 · 창과 알림 |
 | `docs/CHANGELOG.md` · `docs/decisions.md` | 버전별 내역 · 정한 규칙과 이유 |

@@ -2,6 +2,7 @@
 import { useSyncExternalStore } from "react";
 import { nowName } from "../../scripts/terms.mjs";
 import { MOVABLE, kid, sortOf, type Sort } from "./brief";
+import { rangeOf, type Range } from "./market";
 import type { Item, Saved } from "./types";
 import { cityOf } from "./weather";
 
@@ -22,6 +23,8 @@ export interface Mine {
   size: number;
   /** 날씨를 볼 도시 */
   city: string;
+  /** 지표 그래프의 기간 */
+  range: Range;
 }
 
 const KEY = "news-briefing:mine";
@@ -42,7 +45,8 @@ export function clean(raw: string | null): Mine {
     known: [...new Set(words(v?.known).map((w): string => nowName(w)))],
     sort: sortOf(v?.sort),
     size: Number(v?.size) || 16,
-    city: cityOf(v?.city)
+    city: cityOf(v?.city),
+    range: rangeOf(v?.range)
   };
 }
 
@@ -110,6 +114,7 @@ export const setOrder = (order: string[]) => change((m) => ({ ...m, order: order
 export const toggleKnown = (name: string) => change((m) => ({ ...m, known: m.known.includes(name) ? m.known.filter((x) => x !== name) : [...m.known, name] }));
 export const setSort = (sort: Sort) => change((m) => ({ ...m, sort }));
 export const setSize = (size: number) => change((m) => ({ ...m, size }));
+export const setRange = (range: Range) => change((m) => ({ ...m, range }));
 export const setCity = (city: string) => change((m) => ({ ...m, city }));
 
 // 다른 탭에서 바꾸면 따라가요

@@ -1,0 +1,48 @@
+name: 경제 지표 받기
+
+# 받은 값은 main이 아니라 market 가지에 now.json 하나로 둬요 (weather와 같은 방식: 매번 덮어써서 기록이 안 쌓여요)
+on:
+  schedule:
+    # 한국 시각 00:23 · 07:23 · 10:23 · 14:23 · 18:23. 출처마다 올라오는 때가 달라서 나눠 받아요
+    - cron: "23 1,5,9,15,22 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/market*", .github/workflows/market.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: market
+
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 받기
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          ECOS_KEY: ${{ secrets.ECOS_KEY }}
+        run: |
+          set -o pipefail # tee에 가려서 실패가 성공으로 보이지 않게
+          mkdir out
+          # 가지가 아직 없으면(2) 처음부터, 있는데 지난 자료를 못 읽으면 이번엔 건너뛰어요 (덮으면 지난 값이 사라져서)
+          code=0; git ls-remote -q --exit-code origin refs/heads/market > /dev/null || code=$?
+          if [ "$code" != 2 ] && ! { git fetch -q --depth 1 origin market && git show FETCH_HEAD:now.json > before.json; }; then
+            echo "::warning title=지표::지난 자료를 읽지 못해서 이번엔 건너뛰어요"; exit 0
+          fi
+          node scripts/market.mjs before.json out/now.json 2>&1 | tee out/log.txt
+      - name: market 가지에 올리기
+        run: |
+          cd out
+          [ -f now.json ] || exit 0
+          git init -q -b market
+          git add now.json log.txt
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "경제 지표"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" market

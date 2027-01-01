@@ -3,17 +3,17 @@ import { clean, withRead } from "./store";
 
 describe("이 기기 기록", () => {
   it("비었거나 깨졌으면 새로 시작해요", () => {
-    const empty = { read: {}, saved: {}, hide: [], folded: [], order: [], known: [], sort: "many", size: 16, city: "서울" };
+    const empty = { read: {}, saved: {}, hide: [], folded: [], order: [], known: [], sort: "many", size: 16, city: "서울", range: "3m" };
     expect(clean(null)).toEqual(empty);
     expect(clean("{깨짐")).toEqual(empty);
     expect(clean('{"read":[1],"saved":{"a":{}},"hide":"x","folded":[1,""],"size":"큼"}')).toEqual(empty);
   });
   it("제대로 된 것은 그대로 읽어요", () => {
-    const v = { read: { "2026-12-26": ["a"] }, saved: { a: { date: "2026-12-26", item: { cat: "AI", title: "가", body: "나" }, at: "x" } }, hide: ["코인"], folded: ["경제"], order: ["보안", "AI"], known: ["패치"], sort: "rise", size: 19, city: "부산" };
+    const v = { read: { "2026-12-26": ["a"] }, saved: { a: { date: "2026-12-26", item: { cat: "AI", title: "가", body: "나" }, at: "x" } }, hide: ["코인"], folded: ["경제"], order: ["보안", "AI"], known: ["패치"], sort: "rise", size: 19, city: "부산", range: "1y" };
     expect(clean(JSON.stringify(v))).toEqual(v);
   });
   it("접기 · 분야 순서 · 아는 용어가 없던 때의 기록은 모두 펼친 걸로 읽어요", () => {
-    expect(clean('{"read":{"2026-12-26":["a"]},"hide":["코인"],"size":19}')).toEqual({ read: { "2026-12-26": ["a"] }, saved: {}, hide: ["코인"], folded: [], order: [], known: [], sort: "many", size: 19, city: "서울" });
+    expect(clean('{"read":{"2026-12-26":["a"]},"hide":["코인"],"size":19}')).toEqual({ read: { "2026-12-26": ["a"] }, saved: {}, hide: ["코인"], folded: [], order: [], known: [], sort: "many", size: 19, city: "서울", range: "3m" });
   });
   it("이름을 바꾼 용어도 아는 용어로 이어줘요", () => {
     expect(clean('{"known":["주입 취약점","패치","인젝션"]}').known).toEqual(["인젝션", "패치"]);

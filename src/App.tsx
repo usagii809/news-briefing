@@ -4,12 +4,14 @@ import { DAY, catsOf, clock, dayOf, glossary, hidden, inOrder, kid, label, news,
 import { leaveOldDay, stampDay } from "./lib/newDay";
 import { loadDay, retry, useNews } from "./lib/newsData";
 import { isRead, useMine } from "./lib/store";
+import { useSwipe } from "./lib/swipe";
 import type { DayRef, Pick, Seen } from "./lib/types";
 import { updateToLatest, useNewer, writing } from "./lib/version";
 import { readOutside, useOutside, watchOutside } from "./lib/air";
 import { deg, nameOf, skyOf, useWeather, watchWeather } from "./lib/weather";
 import { Archive } from "./screens/Archive";
 import { Article, ArticleBar } from "./screens/Article";
+import { Market } from "./screens/Market";
 import { SavedList } from "./screens/Saved";
 import { Search } from "./screens/Search";
 import { Settings } from "./screens/Settings";
@@ -27,17 +29,18 @@ const VIEWS = [["today", "브리핑"], ["archive", "지난 뉴스"], ["saved", "
 type View = (typeof VIEWS)[number][0];
 
 /** 브리핑 위에 겹쳐 여는 화면 */
-type Over = "" | "search" | "weather";
-/** 보는 곳: 화면 · 날짜 · 겹쳐 연 검색이나 날씨 · 열어둔 기사 (목록 → 검색 → 기사 순서로 겹치고, 뒤의 것은 그대로 숨겨둬요) */
+const OVERS = ["search", "weather", "market"] as const;
+type Over = "" | (typeof OVERS)[number];
+/** 보는 곳: 화면 · 날짜 · 겹쳐 연 검색 · 날씨 · 지표 · 열어둔 기사 (목록 → 검색 → 기사 순서로 겹치고, 뒤의 것은 그대로 숨겨둬요) */
 interface At { view: View; cur: string | null; over: Over; art: { date: string; id: string } | null }
 
-/** 주소 뒤 #2026-12-26 · #2026-12-26/기사번호 · #archive · #search · #weather 로 바로 열어요 (뉴스를 가족에게 보낼 때도) */
+/** 주소 뒤 #2026-12-26 · #2026-12-26/기사번호 · #archive · #search · #weather · #market 으로 바로 열어요 (뉴스를 가족에게 보낼 때도) */
 function fromHash(): At {
   const h = decodeURIComponent(location.hash.slice(1));
   const [date, id] = h.split("/");
   if (id && DAY.test(date)) return { view: "today", cur: date, over: "", art: { date, id } };
   if (DAY.test(h)) return { view: "today", cur: h, over: "", art: null };
-  return { view: VIEWS.find((v) => v[0] === h)?.[0] || "today", cur: null, over: h === "search" || h === "weather" ? h : "", art: null };
+  return { view: VIEWS.find((v) => v[0] === h)?.[0] || "today", cur: null, over: OVERS.find((o) => o === h) || "", art: null };
 }
 /** 다른 화면을 열기 전에 보던 곳. id: 눌러 연 기사 */
 interface Left { hash: string; y: number; day?: string; id?: string }
@@ -119,7 +122,7 @@ export default function App() {
     } catch { /* 주소를 못 바꿔도 화면은 열려요 */ }
   };
   // 검색 열기. 아이폰은 누른 그 순간에 초점을 줘야 자판이 올라와서, 검색창을 바로 그리고(flushSync) 초점을 줘요
-  const openOver = (to: "search" | "weather") => {
+  const openOver = (to: Exclude<Over, "">) => {
     home.current = { hash: location.hash, y: scrollY, day: day?.date };
     push(`#${to}`);
     flushSync(() => setAt((was) => ({ ...was, over: to })));
@@ -129,6 +132,9 @@ export default function App() {
     openOver("search");
     document.getElementById("q")?.focus({ preventScroll: true });
   };
+
+  // 브리핑에서 왼쪽으로 밀면 지표 (돌아올 때는 지표에서 오른쪽으로: screens/Market.tsx)
+  useSwipe(view === "today" && !over && !art && !!day, "left", () => openOver("market"));
 
   // 기사 열기: 주소를 쌓고, 보던 자리를 적어둬요
   const openNews = (p: Pick, list: Pick[]) => openAt(p.date, p.item, list);
@@ -184,7 +190,7 @@ export default function App() {
     return () => document.removeEventListener("visibilitychange", f);
   }, []);
 
-  // 읽는 중(기사 · 검색 · 날씨를 열었거나 내려가 있거나 글자를 쓰는 중)이면 새 버전으로 저절로 바꾸지 않아요
+  // 읽는 중(기사 · 검색 · 날씨 · 지표를 열었거나 내려가 있거나 글자를 쓰는 중)이면 새 버전으로 저절로 바꾸지 않아요
   const newer = useNewer(() => !writing() && !art && !over && scrollY < 100 && !opened.size);
   const update = () => {
     if (!newer) return;
@@ -211,10 +217,12 @@ export default function App() {
         : <><ArticleBar onBack={back} /><main className="wrap art"><p className="msg">{waiting ? "기사를 불러오고 있어요." : "이 기사를 불러오지 못했어요."}</p></main></>)}
       {over === "search" && <div hidden={!!art}><Search list={list} onOpen={openNews} onBack={back} /></div>}
       {over === "weather" && !art && <WeatherDay city={mine.city} s={sky} onBack={back} />}
+      {over === "market" && !art && <Market onBack={back} />}
       <div hidden={!!art || !!over}>
       <header><div className="wrap">
         <div className="bar"><b>뉴스 브리핑</b>
           {view === "today" && !empty && sky.w && <button id="sky" aria-label={`${mine.city} ${nameOf(sky.w.code)} ${deg(sky.w.temp)}${warns.map((x) => `, ${x.name}`).join("")}, 오늘 날씨 보기`} onClick={() => openOver("weather")}><SkyIcon sky={skyOf(sky.w.code, sky.w.day)} size={20} />{deg(sky.w.temp)}{warns.length > 0 && <i />}</button>}
+          {view === "today" && !empty && <button id="mkt" aria-label="경제 지표와 일정 보기" onClick={() => openOver("market")}><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 4v16h16M8 15l4-5 3 3 5-7" /></svg>지표</button>}
           {view === "today" && !empty && <button id="find" aria-label="뉴스와 용어 검색" onClick={openFind}><Glass /></button>}
           <nav id="tabs" aria-label="메뉴">{VIEWS.map(([k, name]) => <button key={k} aria-current={k === view ? "page" : undefined} onClick={() => show(k)}>{name}{k === "prefs" && newer && <i className="new" role="img" aria-label="새 버전 있음" />}</button>)}</nav>
         </div>

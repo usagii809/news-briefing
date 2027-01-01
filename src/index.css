@@ -24,7 +24,9 @@ header{background:var(--band);color:var(--on);padding-top:env(safe-area-inset-to
 /* 날씨: 돋보기 바로 왼쪽에 작게. 못 받았으면 버튼이 없고, 다른 것의 자리는 그대로예요 */
 #sky{margin:0 -16px 0 auto;border:0;padding:0 8px;display:inline-flex;align-items:center;gap:5px;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #sky i{width:8px;height:8px;border-radius:50%;background:#e8b04b}
-#sky+#find{margin-left:0}
+#mkt{margin:0 -16px 0 auto;border:0;padding:0 8px;display:inline-flex;align-items:center;gap:4px;font-size:15px;white-space:nowrap}
+#sky+#mkt,#sky+#find,#mkt+#find{margin-left:0}
+@media(max-width:350px){#mkt{padding:0 4px;font-size:14px}#mkt svg{display:none}}
 #tabs button{border:0;border-radius:0;padding:6px 12px;border-bottom:3px solid transparent}
 #tabs [aria-current]{font-weight:700;border-color:var(--on)}
 /* 새 버전이 있으면 "설정" 옆에 빨간 점 */
@@ -187,7 +189,7 @@ body:has(.art,.find){padding-bottom:env(safe-area-inset-bottom,0)}
 .abar span{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
 /* 오늘 날씨 */
 .art.sky h1{font-size:16px;line-height:1.5;color:var(--acc)}
-.sky .title{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}.again{display:flex;align-items:center;flex:none;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+.sky .title,.mk .title{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}.again{display:flex;align-items:center;flex:none;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
 .again button{width:44px;padding:0;margin-right:-12px;border:0;display:grid;place-items:center;color:var(--acc)}.again .busy svg{animation:again .8s linear infinite}@keyframes again{to{transform:rotate(1turn)}}
 .sky .now{display:flex;align-items:center;gap:14px;margin:4px 0 6px}.sky .now svg{color:var(--acc);flex:none}.sky .now b{font-size:46px;line-height:1.25}.sky .now span{font-size:15px;line-height:1.5;color:var(--soft)}
 .sky .soon{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-weight:600}.sky .soon p+p{margin-top:6px}
@@ -215,6 +217,40 @@ body:has(.art,.find){padding-bottom:env(safe-area-inset-bottom,0)}
 .sky li .lo{text-align:right;color:var(--soft)}.sky li b{text-align:right}
 .range{position:relative;height:6px;border-radius:3px;background:var(--line)}.range i{position:absolute;inset-block:0;min-width:6px;border-radius:3px;background:var(--acc)}
 .sky .src{margin:0 0 32px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--soft)}.sky .src a{color:inherit}
+/* 경제 지표 (src/screens/Market.tsx). 오르면 황토, 내리면 청록. 빨간색은 안 써요 */
+.art.mk{--up:light-dark(#8a5a08,#e0ae52);animation:mk-in .18s ease-out}@keyframes mk-in{from{opacity:0;transform:translateX(20px)}}
+.mk h1{font-size:24px}.mk .two{margin:12px 0 0;max-width:none}.mk .two button{min-height:44px}
+.mk h2{font-size:17px;margin:26px 0 8px;scroll-margin-top:120px}
+.mk-next{display:block;width:100%;margin-top:12px;padding:10px 34px 11px 16px;text-align:left;border:0;border-radius:8px;background:var(--tint);position:relative;line-height:1.5}
+.mk-next small{display:block;font-size:13px;color:var(--acc);font-weight:600}.mk-next b{font-size:16px;font-weight:600}
+.mk-next::after{content:'';position:absolute;right:17px;top:50%;width:8px;height:8px;margin-top:-5px;border:solid var(--soft);border-width:2px 2px 0 0;transform:rotate(45deg)}
+/* 기간: 위 막대(52px) 바로 아래에 붙어서, 내려가도 바꿀 수 있어요 */
+.mk-range{position:sticky;top:calc(52px + env(safe-area-inset-top,0px));z-index:2;display:grid;grid-template-columns:repeat(6,1fr);margin:8px 0 -14px;padding:6px 0;background:var(--bg)}
+.mk-range button{border:0;border-radius:6px;padding:0;font-size:14px;color:var(--soft);white-space:nowrap}.mk-range [aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.mk-embeds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:6px}
+.mk-embeds figure{margin:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}.mk-embeds figure:last-child:nth-child(odd){grid-column:1/-1}
+.mk-embeds figcaption{padding:10px 12px 0;line-height:1.4}.mk-embeds figcaption b{display:block;font-size:16px;font-weight:600}.mk-embeds figcaption small{display:block;font-size:12.5px;color:var(--soft)}
+/* color-scheme를 light로 둬야 어두운 화면에서 위젯 바탕이 하얗게 안 칠해져요 */
+.mk-embeds iframe{display:block;width:100%;height:150px;border:0;color-scheme:light}.mk-embeds p{height:150px;padding:20px 12px;font-size:14px;color:var(--soft)}
+.mk ul,.mk ol{list-style:none;margin:0;padding:0}
+.mk-list>li{border-top:1px solid var(--line)}.mk-list>li:last-child{border-bottom:1px solid var(--line)}
+.mk-row{display:grid;grid-template-columns:minmax(0,1fr) 22% auto;align-items:center;gap:12px;width:100%;min-height:66px;padding:9px 0;text-align:left;border:0;border-radius:0;line-height:1.4;font-variant-numeric:tabular-nums}
+.mk-row .nm{font-size:16px;font-weight:600}.mk-row small{display:block;font-size:13px;font-weight:400;color:var(--soft)}
+.mk-row .vl{min-width:96px;text-align:right}.mk-row .vl b{font-size:17px;font-weight:600;white-space:nowrap}.mk-row .vl small{white-space:nowrap}.mk-row .up{color:var(--up)}.mk-row .down{color:var(--acc)}
+.spark{width:100%;height:30px;overflow:visible}.spark polyline,.mk-plot polyline{fill:none;stroke:var(--acc);stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.mk-list .open .spark{visibility:hidden}.mk-list .open .nm{color:var(--acc)}
+.mk-more{padding:0 0 18px;font-size:15px;line-height:1.6}.mk-more>p{margin-top:12px}.mk-more .sub{margin-top:6px;font-size:14px;color:var(--soft)}.mk-more .late{color:var(--up)}.mk-more .src{margin-top:6px;font-size:13px;color:var(--soft)}.mk a{color:inherit}
+.mk-plot .read{min-height:26px;margin:0 0 10px;font-variant-numeric:tabular-nums}.mk-plot .read small{font-size:13px;color:var(--soft);margin-right:6px}.mk-plot .read b{font-weight:600}
+.mk-plot .plot{display:flex;height:190px}.mk-plot .area{flex:1;position:relative;touch-action:pan-y;cursor:crosshair;outline-offset:6px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.mk-plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.mk-plot polyline{stroke-width:2}.mk-plot polygon{fill:color-mix(in srgb,var(--acc) 10%,transparent)}
+.mk-plot hr{position:absolute;left:0;right:0;margin:0;border:0;border-top:1px solid var(--line)}.mk-plot u{position:absolute;top:0;bottom:0;border-left:1px solid var(--soft)}
+.mk-plot em{position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--bg)}
+.mk-plot .ty{position:relative;flex:none;width:58px;font-size:12px;color:var(--soft);font-variant-numeric:tabular-nums}.mk-plot .ty span{position:absolute;right:0;transform:translateY(-50%)}
+.mk-plot .tx{display:flex;justify-content:space-between;margin:8px 58px 0 0;font-size:12px;color:var(--soft)}
+.mk .tip{margin-top:16px;font-size:13px;line-height:1.6;color:var(--soft)}.mk .tip+.tip{margin-top:8px}
+.mk .chips{margin-top:14px}.mk-days h2{display:flex;align-items:baseline;gap:8px;margin:22px 0 0;padding-top:16px;border-top:1px solid var(--line)}.mk-days>li:first-child h2{border-top:0;padding-top:0}.mk-days h2 small{margin:0;font-size:14px;color:var(--acc);font-weight:600}
+.mk-days ul li{display:grid;grid-template-columns:66px minmax(0,1fr);gap:10px;padding:10px 0;line-height:1.5}.mk-days .tm{font-size:14px;line-height:24px;color:var(--soft);font-variant-numeric:tabular-nums}.mk-days b{font-size:16px;font-weight:600}.mk-days p{font-size:14px;color:var(--soft)}.mk-days ul small{line-height:1.5}
+.mk-days .past{opacity:.55}.mk-days .kd{font-size:13px;color:var(--soft)}.mk-days .guess{margin-left:8px;padding:1px 7px;border-radius:4px;background:var(--tint);font-size:12.5px;color:var(--up)}.mk .act{margin-top:12px}
 .art{padding-top:26px}
 .art .cat{display:block;font-size:14px;color:var(--acc);margin-bottom:6px}
 .art h1{font-size:clamp(24px,3.4vw,30px);line-height:1.38;font-weight:700;outline:0}
