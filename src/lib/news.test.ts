@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { RENAMED, termName } from "../../scripts/terms.mjs";
-import { badLinks, badPrev, bundle, changedOf, missingAbbr, readNews, relOf, termsOf, validate } from "../../scripts/news.mjs";
+import { badLinks, badPrev, bundle, changedOf, keepWritten, missingAbbr, readNews, relOf, termsOf, validate } from "../../scripts/news.mjs";
 
 const dir = fileURLToPath(new URL("../../news", import.meta.url));
 const ok = (date = "2026-12-26") => ({ date, headline: "제목", updatedAt: `${date}T00:00:00Z`, items: [{ cat: "AI", title: "가", body: "나", url: "https://a.kr/1" }, { cat: "용어", title: "다(ABC)", body: "라" }] });
@@ -156,5 +156,31 @@ describe("이어진 소식", () => {
     const c = day("2026-12-05", [item("마", [p("2026-12-04", "없는 기사")])]);
     expect(validate(c, "2026-12-05")).toEqual([]);
     expect(badPrev(c as never, [c] as never)).toHaveLength(1);
+  });
+});
+
+describe("요약한 시각", () => {
+  const at = (h: string) => `2027-01-01T${h}:00:00Z`;
+  const news = (title: string, more: object = {}) => ({ cat: "AI", title, body: "나", ...more });
+  const day = (h: string, items: object[]) => ({ date: "2027-01-01", headline: "제목", updatedAt: at(h), items });
+  it("나중에 고쳐도 먼저 올린 기사에는 처음 시각이 남고, 새 기사는 새 시각", () => {
+    const b = day("05", [news("가"), news("새 제목", { url: "https://a.kr/1" }), news("추가"), { cat: "용어", title: "다", body: "라" }]);
+    expect(keepWritten(b as never, day("01", [news("가"), news("옛 제목", { url: "https://a.kr/1" }), { cat: "용어", title: "다", body: "라" }]) as never)).toBe(true);
+    expect(b.items.map((i) => (i as { written?: string }).written)).toEqual([at("01"), at("01"), undefined, undefined]);
+    expect(validate(b, "2027-01-01")).toEqual([]);
+    // 한 번 더 고쳐도 처음 시각 그대로, 두 번째에 올린 기사는 두 번째 시각
+    const c = day("09", [news("가"), news("추가")]);
+    keepWritten(c as never, b as never);
+    expect(c.items.map((i) => (i as { written?: string }).written)).toEqual([at("01"), at("05")]);
+  });
+  it("처음 올리는 날과 시각이 그대로인 날은 아무것도 안 적어요", () => {
+    const b = day("01", [news("가")]);
+    expect(keepWritten(b as never, undefined as never)).toBe(false);
+    expect(keepWritten(b as never, day("01", [news("가")]) as never)).toBe(false);
+    expect(b.items[0]).not.toHaveProperty("written");
+  });
+  it("시각이 아니거나 용어에 적으면 막아요", () => {
+    expect(validate(day("01", [news("가", { written: "아침" })]), "2027-01-01")).toHaveLength(1);
+    expect(validate(day("01", [news("가"), { cat: "용어", title: "다", body: "라", written: at("01") }]), "2027-01-01")).toHaveLength(1);
   });
 });

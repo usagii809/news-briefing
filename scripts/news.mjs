@@ -79,6 +79,7 @@ export function validate(b, date) {
     titles.add(i.title);
     if (i.url !== undefined && !/^https:\/\/\S+$/.test(i.url)) bad.push(`${at}: url은 https로 시작해야 해요`);
     if (i.published !== undefined && !realDay(String(i.published))) bad.push(`${at}: published가 날짜가 아니에요`);
+    if (i.written !== undefined && !(i.cat !== "용어" && str(i.written) && !Number.isNaN(Date.parse(i.written)))) bad.push(`${at}: written은 뉴스에만, 시각으로 적어요`);
     if (i.kind !== undefined && !KINDS.includes(i.kind)) bad.push(`${at}: 모르는 kind예요: ${i.kind}`);
     if (i.tags !== undefined && !(Array.isArray(i.tags) && i.tags.every(str))) bad.push(`${at}: tags는 글자 목록이어야 해요`);
     if (i.aka !== undefined && !(Array.isArray(i.aka) && i.aka.every(str))) bad.push(`${at}: aka는 글자 목록이어야 해요`);
@@ -94,6 +95,24 @@ export function validate(b, date) {
   });
   if (!b.items.some((i) => i?.cat !== "용어")) bad.push("뉴스가 한 건도 없어요");
   return bad;
+}
+
+/**
+ * 이미 올린 기사의 요약 시각을 지켜요. 나중에 고치며 updatedAt이 바뀌면 그대로 있던 기사에 처음 시각을 written으로 적어요
+ * old = 이미 올라가 있는 그날 파일. 같은 기사 = 제목이나 주소가 같은 것. 바뀐 게 있으면 true
+ */
+export function keepWritten(b, old) {
+  if (!old) return false;
+  const was = (old.items || []).filter((i) => i.cat !== "용어");
+  let changed = false;
+  for (const i of b.items) {
+    if (i.cat === "용어") continue;
+    const o = was.find((x) => x.title === i.title) || (i.url && was.find((x) => x.url === i.url && !b.items.some((y) => y.title === x.title)));
+    const first = o && (o.written || old.updatedAt);
+    if (!first || (i.written || b.updatedAt) === first) continue;
+    i.written = first; changed = true;
+  }
+  return changed;
 }
 
 /** 고친 브리핑을 원래 모양(들여쓰기 · 끝 줄바꿈)대로 저장해요. 옆에 다 쓴 뒤 이름을 바꿔서, 쓰다가 끊겨도 원래 파일이 남아요. raw = 고치기 전 글 */

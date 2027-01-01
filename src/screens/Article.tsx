@@ -1,6 +1,6 @@
 // 기사 화면. 목록에서 누르면 이 기사만 보여줘요
 import { Fragment, useContext, useEffect, useMemo, useRef } from "react";
-import { DAY, briefOf, headsOf, hidden, kid, label, linkTerms, partsOf, voiceDay, type Key } from "../lib/brief";
+import { DAY, briefOf, clock, headsOf, hidden, kid, label, linkTerms, partsOf, voiceDay, type Key } from "../lib/brief";
 import { markRead, toggleSaved, useMine } from "../lib/store";
 import type { Item, Pick, Seen } from "../lib/types";
 import { Figure } from "../ui/Figure";
@@ -14,7 +14,7 @@ export const noteRead = (date: string, items: Item[]) => {
   if (!markRead(date, items) && !warned) { warned = true; toast("이 화면에서는 읽음과 스크랩 기록이 남지 않아요."); }
 };
 
-export function Article({ date, item: i, rel, keys, next, place, onNext, onBack }: { date: string; item: Item; rel?: Seen[]; keys: Key[]; next: Pick[]; place: string; onNext: (p: Pick) => void; onBack: () => void }) {
+export function Article({ date, item: i, written, rel, keys, next, place, onNext, onBack }: { date: string; item: Item; /** 요약한 시각 */ written?: string; rel?: Seen[]; keys: Key[]; next: Pick[]; place: string; onNext: (p: Pick) => void; onBack: () => void }) {
   const mine = useMine(), id = kid(date, i), saved = !!mine.saved[id];
   // 점선은 기사 하나에서 처음 나올 때만. 배경은 접혀 있어서 따로 세요
   const text = useMemo(() => {
@@ -39,6 +39,7 @@ export function Article({ date, item: i, rel, keys, next, place, onNext, onBack 
             {i.source && <span>{i.source}</span>}
             {i.kind && <span>{i.kind}</span>}
             {DAY.test(i.published || "") && <span>{short(i.published!)} 발행</span>}
+            {clock(written) && <span>{clock(written)} 요약</span>}
             {!!i.updates?.length && <b>변경 있음</b>}
           </div>
           <p className="lead"><Text bits={text.lead} /></p>

@@ -29,6 +29,11 @@ export const label = (s: string, year = false) => {
   const d = parse(s);
   return `${year ? d.getFullYear() + "년 " : ""}${d.getMonth() + 1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일`;
 };
+/** 시각을 "1월 1일 08:08"로. 시각이 아니면 빈 글 */
+export const clock = (iso = "") => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "" : `${d.getMonth() + 1}월 ${d.getDate()}일 ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+};
 /** 의견이 올라온 날. 기사보다 일주일 넘게 앞서면 며칠 전 것인지도 적어요 */
 export const voiceDay = (day: string, date: string) => {
   const gap = Math.round((Date.parse(day) - Date.parse(date)) / 86400000);

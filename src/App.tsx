@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { DAY, catsOf, dayOf, glossary, hidden, inOrder, kid, label, news, p2, termKeys } from "./lib/brief";
+import { DAY, catsOf, clock, dayOf, glossary, hidden, inOrder, kid, label, news, termKeys } from "./lib/brief";
 import { leaveOldDay, stampDay } from "./lib/newDay";
 import { loadDay, retry, useNews } from "./lib/newsData";
 import { isRead, useMine } from "./lib/store";
@@ -46,7 +46,7 @@ const setHash = (h: string) => { try { history.replaceState(null, "", `#${h}`); 
 /** 업데이트 시각. 오늘 올라왔으면 시각만 보여줘요. 아침 8시 반이 지났는데 오늘 것이 없으면 알려줘요 */
 export function stampOf(latest: DayRef, stale: boolean, now = new Date()) {
   const u = new Date(latest.updatedAt);
-  const when = Number.isNaN(u.getTime()) ? label(latest.date) : `${u.getMonth() + 1}월 ${u.getDate()}일 ${p2(u.getHours())}:${p2(u.getMinutes())}`;
+  const when = clock(latest.updatedAt) || label(latest.date);
   if (stale) return `연결이 불안정해 최신이 아닐 수 있어요 (${when})`;
   if (latest.date < dayOf(now) && now.getHours() * 60 + now.getMinutes() >= 510) return `오늘 브리핑이 아직 없어요. 마지막 업데이트 ${when}`;
   return `${dayOf(u) === dayOf(now) ? when.split(" ").pop() : when} 업데이트`;
@@ -207,7 +207,7 @@ export default function App() {
   return (
     <Keys.Provider value={keys}><OpenSeen.Provider value={openSeen}>
       {art && (one
-        ? <Article date={one.date} item={item || one.item} rel={item?.rel} keys={keys} place={pos >= 0 ? `${pos + 1} / ${seq.length}` : ""} next={pos < 0 ? [] : seq.slice(pos + 1).filter((p) => !hidden(p.item, mine.hide)).slice(0, 3)} onNext={openNext} onBack={back} />
+        ? <Article date={one.date} item={item || one.item} written={(item || one.item).written || artDay?.updatedAt || days.find((d) => d.date === one.date)?.updatedAt} rel={item?.rel} keys={keys} place={pos >= 0 ? `${pos + 1} / ${seq.length}` : ""} next={pos < 0 ? [] : seq.slice(pos + 1).filter((p) => !hidden(p.item, mine.hide)).slice(0, 3)} onNext={openNext} onBack={back} />
         : <><ArticleBar onBack={back} /><main className="wrap art"><p className="msg">{waiting ? "기사를 불러오고 있어요." : "이 기사를 불러오지 못했어요."}</p></main></>)}
       {over === "search" && <div hidden={!!art}><Search list={list} onOpen={openNews} onBack={back} /></div>}
       {over === "weather" && !art && <WeatherDay city={mine.city} s={sky} onBack={back} />}

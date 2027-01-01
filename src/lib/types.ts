@@ -11,6 +11,8 @@ export interface Item {
   kind?: string;
   unverified?: string;
   tags?: string[];
+  /** 요약한 시각. 그날 파일의 updatedAt과 다를 때만 있어요 (올릴 때 scripts/stamp-written.mjs가 적어요) */
+  written?: string;
   /** 어려운 소식의 배경 설명 */
   bg?: string;
   /** 밑줄을 그을 용어 이름 (문맥이 맞는 것만). 없으면 글자로만 찾아요: 예전에 스크랩한 기사 */

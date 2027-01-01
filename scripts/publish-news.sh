@@ -8,6 +8,7 @@ file="news/$day.json"
 case "$day" in [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;; *) echo "날짜를 적어주세요 (예: 2026-12-26)"; exit 1 ;; esac
 count=$(node scripts/check-news.mjs "$day") || exit 1
 echo "$count"
+node scripts/stamp-written.mjs "$day" || echo "요약 시각은 남기지 못했어요. 뉴스는 그대로 올려요"
 # 아직 안 올린 앱 작업이 있으면 멈춰요. 푸시하면 뉴스와 같이 올라가니까
 other=$(git log --format= --name-only origin/main..HEAD | grep -v '^news/[0-9-]*\.json$' | sort -u) || true
 if [ -n "$other" ]; then

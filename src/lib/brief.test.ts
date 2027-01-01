@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MOVABLE, ORDER, catsOf, countIn, fieldsOf, fullTitle, glossary, has, headsOf, hidden, inOrder, kid, label, linkTerms, moved, newsText, orderOf, partsOf, sortTerms, termKeys, termText, topOf, trailTo, wordsOf, voiceDay } from "./brief";
+import { MOVABLE, ORDER, catsOf, clock, countIn, fieldsOf, fullTitle, glossary, has, headsOf, hidden, inOrder, kid, label, linkTerms, moved, newsText, orderOf, partsOf, sortTerms, termKeys, termText, topOf, trailTo, wordsOf, voiceDay } from "./brief";
 import type { Item } from "./types";
 
 const item = (title: string, more: Partial<Item> = {}): Item => ({ cat: "AI", title, body: "본문", ...more });
@@ -9,6 +9,11 @@ describe("브리핑 계산", () => {
   it("날짜를 요일까지 읽어요", () => {
     expect(label("2026-12-26")).toBe("12월 26일 토요일");
     expect(label("2026-12-26", true)).toBe("2026년 12월 26일 토요일");
+  });
+  it("요약한 시각을 기기 시간으로, 틀린 값이면 빈 글", () => {
+    expect(clock(new Date(2027, 0, 1, 8, 8).toISOString())).toBe("1월 1일 08:08");
+    expect(clock()).toBe("");
+    expect(clock("모름")).toBe("");
   });
   it("기사 번호는 날짜와 제목이 같으면 늘 같아요 (바뀌면 읽음 · 스크랩이 안 맞아요)", () => {
     expect(kid("2026-12-26", { title: "가" })).toBe(kid("2026-12-26", { title: "가" }));
