@@ -3,7 +3,7 @@ import type { Fig, Row } from "./types";
 
 const round = (n: number, d = 6) => Math.round(n * 10 ** d) / 10 ** d;
 /** 목록 제목 앞 아이콘: 숫자나 표로 견주는 건 도표, 순서나 모양을 보여주는 건 그림 */
-const PICTURES = ["timeline", "flow", "route"];
+const PICTURES = ["timeline", "flow", "route", "map", "links", "spans"];
 export const marksOf = (figs: Fig[] = []) => ({ chart: figs.some((f) => !PICTURES.includes(f.type)), picture: figs.some((f) => PICTURES.includes(f.type)) });
 /** 이 그림에서 쓸 소수 자리: 가장 자세한 값에 맞춰요 (0.1과 0.11이면 0.10과 0.11) */
 export const digits = (list: number[]) => Math.min(4, Math.max(0, ...list.map((v) => (String(round(v)).split(".")[1] || "").length)));
@@ -65,3 +65,34 @@ export function gap(from: number, to: number, unit = "") {
 }
 /** 차이 글자가 두 숫자 사이(화살표 위)에 들어가는지. 가장 좁은 폰(320)의 카드 안쪽 252px 기준 */
 export const between = (from: string, to: string, diff: string) => (wide(from) + wide(to)) * 18 + wide(diff) * 13 + 20 <= 252;
+
+/** 기간 그림의 날짜(2027, 2027-03, 2027-03-15) → 숫자(년). end면 그 해나 그 달의 끝 */
+export function yearOf(t: string, end = false) {
+  const [y, m, d] = t.split("-").map(Number), days = (a: number, b: number) => new Date(Date.UTC(a, b, 0)).getUTCDate();
+  return d ? y + (m - 1 + (d - 1 + (end ? 1 : 0)) / days(y, m)) / 12 : m ? y + (m - 1 + (end ? 1 : 0)) / 12 : y + (end ? 1 : 0);
+}
+/** 기간 그림의 눈금: 길면 해마다(또는 2 · 5 · 10년), 짧으면 달마다. 4~6개쯤 */
+export function spanTicks(lo: number, hi: number): { at: number; text: string }[] {
+  const len = hi - lo;
+  // 넉 달이 안 되면 날짜로
+  if (len < 0.34) {
+    const day = (v: number) => { const y = Math.floor(v), m = (v - y) * 12, k = Math.floor(m), n = new Date(Date.UTC(y, k + 1, 0)).getUTCDate(); return Date.UTC(y, k, 1 + Math.ceil((m - k) * n - 1e-6)) / 864e5; };
+    const a = day(lo), b = day(hi) - 1, every = [1, 2, 3, 5, 7, 14, 30].find((n) => (b - a) / n <= 4) || 30, days = [];
+    for (let k = a; k <= b; k += every) { const t = new Date(k * 864e5); days.push({ at: yearOf(t.toISOString().slice(0, 10)), text: `${t.getUTCMonth() + 1}/${t.getUTCDate()}` }); }
+    return days;
+  }
+  const step = [1 / 12, 1 / 6, 0.25, 0.5, 1, 2, 5, 10, 20, 50].find((s) => len / s <= 5) || 100, out = [];
+  for (let k = Math.ceil(lo / step - 1e-6); k * step <= hi + 1e-6; k++) {
+    const v = k * step, y = Math.floor(v + 1e-6), m = Math.round((v - y) * 12) + 1;
+    out.push({ at: v, text: step >= 1 ? `${y}` : m === 1 || !out.length ? `${y % 100}년 ${m}월` : `${m}월` });
+  }
+  return out;
+}
+/** 기간의 시작 ~ 끝. 끝은 시작과 같은 해(같은 달)를 되풀이하지 않아요 */
+export const spanRange = (a: string, b?: string) => {
+  if (!b || a === b) return spanText(a);
+  const x = a.split("-"), y = b.split("-"), same = x[0] !== y[0] ? 0 : x.length === 3 && y.length === 3 && x[1] === y[1] ? 2 : x.length > 1 && y.length > 1 ? 1 : 0;
+  return `${spanText(a)} ~ ${y.slice(same).map((v, k) => Number(v) + "년월일"[k + same]).join(" ")}`;
+};
+/** 기간 글자: 2027-03 → 2027년 3월 */
+export const spanText = (t: string) => t.split("-").map((v, k) => Number(v) + "년월일"[k]).join(" ");

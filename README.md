@@ -53,6 +53,8 @@
 | `news/` | 브리핑 원본. 하루에 파일 하나 |
 | `scripts/news.mjs` | 뉴스 파일 검사 · 앱이 받을 묶음(목록 · 하루치 · 한 달치 · 용어) 만들기. 테스트는 `src/lib/news.test.ts` |
 | `scripts/figs.mjs` | 기사 속 그림(`figs`)의 모양 검사. 형식은 [docs/figures.md](docs/figures.md) |
+| `scripts/maps.mjs` · `map-lib.mjs` · `fig-icons.mjs` | 지도 이름 찾기 · 좌표 계산 · 그림 아이콘 |
+| `scripts/make-maps.mjs` · `map-names.mjs` | 바탕 지도 만들기 (행정구역이 바뀔 때만). [docs/maps.md](docs/maps.md) |
 | `docs/updates.md` | 나중에 달라진 내용(`updates`)의 형식. 검사는 `scripts/news.mjs` |
 | `docs/voices.md` | 누리꾼 의견(`voices`)의 형식. 검사는 `scripts/news.mjs` |
 | `scripts/terms.mjs` | 용어 이름 · 본문에서 용어를 찾는 규칙 (앱과 `news.mjs`가 같이 써요) |
@@ -70,6 +72,7 @@
 | `index.html` · `src/lib/splash.ts` | 로딩 화면의 모양 · 켜고 끄기 |
 | `src/lib/version.ts` · `changelog.ts` | 새 버전 확인 · 업데이트 · 앱 안 업데이트 내역 (쓰는 사람 말로) |
 | `src/screens/` | 브리핑(Today) · 지난 뉴스(Archive) · 스크랩(Saved) · 기사(Article) · 용어집(Terms) · 통합 검색(Search) · 오늘 날씨(WeatherDay) · 경제 지표(Market) · 설정(Settings) |
+| `src/maps/*.json` · `src/lib/map.ts` · `src/ui/Map.tsx` | 바탕 지도 · 지도 자리 잡기 · 그리기. 계산은 테스트 있음 |
 | `src/lib/fig.ts` · `src/ui/Figure.tsx` | 기사 속 그림의 계산 · 그리기. 계산은 테스트 있음 |
 | `src/ui/` | 목록의 기사 한 줄 · 변경 사항 칸 · 용어 · 옆 목록 · 오른쪽 점 · 맨 위로 버튼 · 돋보기 · 창과 알림 |
 | `docs/CHANGELOG.md` · `docs/decisions.md` | 버전별 내역 · 정한 규칙과 이유 |

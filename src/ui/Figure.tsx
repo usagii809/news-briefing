@@ -1,7 +1,9 @@
 // 기사 속 그림. 뉴스 파일의 figs를 앱 색과 글꼴로 그려요. 형식은 docs/figures.md
 import { useId, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
-import { barScale, between, digits, gap, nameWidth, show, slopeAt, spread, ticks, wide } from "../lib/fig";
-import type { Fig, Step } from "../lib/types";
+import { barScale, between, digits, gap, nameWidth, show, slopeAt, spanRange, spanText, spanTicks, spread, ticks, wide, yearOf } from "../lib/fig";
+import { ICONS } from "../../scripts/fig-icons.mjs";
+import type { Fig, Node, Step } from "../lib/types";
+import { MapFigure } from "./Map";
 
 type Of<T extends Fig["type"]> = Extract<Fig, { type: T }>;
 const css = (o: Record<string, string | number>) => o as CSSProperties;
@@ -16,10 +18,13 @@ export function Figure({ fig: f }: { fig: Fig }) {
       {f.note && <small className="fn">{f.note}</small>}
       {body}
       {f.desc && <p className="fd">{f.desc}</p>}
-      <figcaption>자료: {f.source}</figcaption>
+      <figcaption>자료: {f.source}{"asof" in f && ` · ${spanText(f.asof)} 기준`}{f.type === "map" && <small>바탕 지도: {BASE[f.map] || "Natural Earth"}</small>}</figcaption>
     </figure>
   );
 }
+
+/** 바탕 지도의 출처 (우리나라 경계는 출처를 꼭 적는 조건이에요) */
+const SGIS = "통계청 SGIS, vuski/admdongkor (CC BY 4.0, 단순화)", BASE: Record<string, string> = { 서울: SGIS, 수도권: SGIS, 전국: SGIS };
 
 function draw(f: Fig): ReactNode {
   switch (f.type) {
@@ -32,6 +37,10 @@ function draw(f: Fig): ReactNode {
     case "timeline": return <ol className="f-time">{f.rows.map((r) => <li key={r.when + r.what} className={STATE[r.state]}><b>{r.when}{r.state !== "지남" && <em>{r.state}</em>}</b><span>{r.what}</span></li>)}</ol>;
     case "flow": return <Flow f={f} />;
     case "route": return <Route f={f} />;
+    case "map": return <MapFigure f={f} />;
+    case "links": return <Links f={f} />;
+    case "dots": return <Dots f={f} />;
+    case "spans": return <Spans f={f} />;
     case "table": return (
       <table className="f-table" style={css({ "--w": `${nameWidth(f.rows.map((r) => r.name), f.cols.length)}em` })}>
         <thead><tr><td />{f.cols.map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
@@ -177,7 +186,7 @@ function Change({ f }: { f: Of<"change"> }) {
   );
 }
 
-const Steps = ({ list }: { list: Step[] }) => <ol>{list.map((s) => <li key={s.title} className={s.now ? "now" : ""}><b>{s.title}</b>{s.sub && <span>{s.sub}</span>}</li>)}</ol>;
+const Steps = ({ list }: { list: Step[] }) => <ol>{list.map((s) => <li key={s.title} className={s.now ? "now" : ""}><Icon name={s.icon} /><b>{s.title}</b>{s.sub && <span>{s.sub}</span>}</li>)}</ol>;
 function Flow({ f }: { f: Of<"flow"> }) {
   return (
     <div className="f-flow">
@@ -199,5 +208,61 @@ function Route({ f }: { f: Of<"route"> }) {
         return <li key={s.name} className={`${STATE[s.state]} ${seg ? `to-${seg}` : ""}`}><b>{s.name}</b>{s.sub && <span>{s.sub}</span>}<small className="sr">{s.state}</small></li>;
       })}</ol>
     </>
+  );
+}
+
+export const Icon = ({ name }: { name?: string }) => (name && Object.hasOwn(ICONS, name) ? <svg className="ic" viewBox="0 0 24 24" aria-hidden="true"><path d={(ICONS as Record<string, string>)[name]} /></svg> : null);
+
+/** 관계도: 위(from)에서 가운데(hub)로, 가운데에서 아래(to)로. 화살표마다 무엇인지 적어요 */
+function Links({ f }: { f: Of<"links"> }) {
+  const box = (n: Node) => <div className="node"><Icon name={n.icon} /><b>{n.name}</b></div>;
+  return (
+    <div className="f-links">
+      {f.from && <ul className="from" style={css({ "--n": f.from.length })}>{f.from.map((n) => <li key={n.name}>{box(n)}<em>{n.what}</em></li>)}</ul>}
+      <div className="hub"><Icon name={f.hub.icon} /><b>{f.hub.name}</b>{f.hub.sub && <span>{f.hub.sub}</span>}</div>
+      {f.to && <ul className="to">{f.to.map((n) => <li key={n.name}><em>{n.what}</em>{box(n)}</li>)}</ul>}
+    </div>
+  );
+}
+
+/** 몇 중 몇 */
+function Dots({ f }: { f: Of<"dots"> }) {
+  return (
+    <ul className="f-dots">
+      {f.rows.map((r) => (
+        <li key={r.name}>
+          <span>{r.name}</span><b>{f.of}{f.unit} 중 {r.on}{f.unit}</b>
+          <div aria-hidden="true" style={css({ "--n": f.of > 10 ? 10 : f.of })}>{Array.from({ length: f.of }, (_, k) => <i key={k} className={k < r.on ? "on" : ""}><Icon name={f.icon} /></i>)}</div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** 기간: 줄마다 언제부터 언제까지인지. 끝이 없으면 한 점 */
+function Spans({ f }: { f: Of<"spans"> }) {
+  const parts = f.rows.flatMap((r) => r.parts), now = yearOf(f.asof);
+  const a = Math.min(...parts.map((p) => yearOf(p.from))), b = Math.max(...parts.map((p) => yearOf(p.to || p.from, !!p.to))), pad = (b - a) * 0.03 || 0.1, lo = a - pad, hi = b + pad;
+  const at = (v: number) => ((v - lo) / (hi - lo)) * 100, t = spanTicks(lo, hi), on = now >= lo && now <= hi;
+  return (
+    <div className="f-spans">
+      <ul>
+        {f.rows.map((r) => (
+          <li key={r.name}>
+            <b>{r.name}</b>
+            <div aria-hidden="true">
+              {t.map((v) => <hr key={v.at} style={css({ left: `${at(v.at)}%` })} />)}
+              {r.parts.map((p) => p.to
+                ? <i key={p.from + p.what} className={STATE[p.state]} style={css({ left: `${at(yearOf(p.from))}%`, width: `${at(yearOf(p.to, true)) - at(yearOf(p.from))}%` })} />
+                : <i key={p.from + p.what} className={`dot ${STATE[p.state]}`} style={css({ left: `${at(yearOf(p.from))}%` })} />)}
+              {on && <u style={css({ left: `${at(now)}%` })} />}
+            </div>
+            {r.parts.map((p) => <span key={p.from + p.what}><i className={`${STATE[p.state]} ${p.to ? "" : "dot"}`} aria-hidden="true" />{spanRange(p.from, p.to)} <em>{p.what}</em><small className="sr"> {p.state}</small></span>)}
+          </li>
+        ))}
+      </ul>
+      <div className="tx" aria-hidden="true">{t.map((v) => <span key={v.at} style={css({ left: `${at(v.at)}%` })}>{v.text}</span>)}</div>
+      {on && <div className="f-key" aria-hidden="true"><span><i className="dash" />기준일</span></div>}
+    </div>
   );
 }

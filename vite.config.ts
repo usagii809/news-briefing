@@ -97,6 +97,12 @@ export default defineConfig({
             handler: "CacheFirst",
             options: { cacheName: "sync-code", expiration: { maxEntries: 2 }, cacheableResponse: { statuses: [200] } }
           },
+          // 기사 속 바탕 지도(src/maps): 지도가 있는 기사를 열 때만 받고, 한 번 받으면 기기에 남겨요
+          {
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && /\/assets\/[^/]+\.json$/.test(url.pathname),
+            handler: "CacheFirst",
+            options: { cacheName: "maps", expiration: { maxEntries: 30 }, cacheableResponse: { statuses: [200] } }
+          },
           // 글꼴(Pretendard): 주소에 버전이 박혀 있어서 한 번 받으면 다시 안 받아요
           {
             urlPattern: /^https:\/\/cdn\.jsdelivr\.net\/gh\/orioncactus\/pretendard@/,

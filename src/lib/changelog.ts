@@ -11,6 +11,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.17.87",
+    date: "1/2",
+    title: "지도와 새 그림",
+    items: [
+      { tag: "신규", text: "기사에 지도가 나와요. 규제 지역은 색으로, 공격이나 사고가 난 곳은 번호로 보여줘요" },
+      { tag: "신규", text: "회사나 나라 사이의 관계도, \"8개 중 1개\" 같은 비율, 여러 일정의 시기를 견주는 그림이 생겼어요" },
+      { tag: "변경", text: "흐름도에 아이콘이 붙어요" }
+    ]
+  },
+  {
     version: "v1.16.86",
     date: "1/1",
     title: "경제 지표와 일정",

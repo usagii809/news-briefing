@@ -44,7 +44,22 @@ export interface Update { at: string; date: string; text: string; source: string
 export interface Voice { date: string; text: string; where: string; url: string }
 
 export interface Row { name: string; value: number }
-export interface Step { title: string; sub?: string; now?: boolean }
+export interface Step { title: string; sub?: string; now?: boolean; /** scripts/fig-icons.mjs의 이름 */ icon?: string }
+/** 관계도의 한쪽. what = 그 화살표가 뜻하는 것 */
+export interface Node { name: string; what: string; icon?: string }
+/** 지도의 장소. at(위도, 경도)은 바탕 지도에 없는 곳만 */
+export interface Spot { name: string; what?: string; kind: "장소" | "사고" | "공격"; at?: [number, number]; in?: string }
+export interface MapKey { name: string; areas: string[]; /** 그 지역의 일부만 해당하면 true (빗금) */ partly?: boolean }
+/** 바탕 지도 = src/maps/*.json (scripts/make-maps.mjs) */
+export interface BaseMap {
+  name: string; w: number; h: number; by: string;
+  proj: { flat: boolean; turn: number; tall: number; k: number; x: number; y: number };
+  areas: { n: string; d: string; c: [number, number]; r: number }[];
+  back?: { n: string; d: string; c: [number, number]; r: number }[];
+  groups?: Record<string, string[]>;
+  places: Record<string, [number, number]>;
+  seas?: { n: string; c: [number, number] }[];
+}
 /** 기사 속 그림. after = 몇 번째 문단 뒤에 넣을지 (1부터). 모양 검사는 scripts/figs.mjs, 설명은 docs/figures.md */
 export type Fig = { title: string; note?: string; /** 그림 밑 설명 */ desc?: string; source: string; after: number } & (
   | { type: "bars"; unit?: string; sign?: boolean; rows: Row[]; base?: Row }
@@ -56,6 +71,10 @@ export type Fig = { title: string; note?: string; /** 그림 밑 설명 */ desc?
   | { type: "timeline"; rows: { when: string; what: string; state: "지남" | "지금" | "예정" }[] }
   | { type: "flow"; steps?: Step[]; cases?: { when: string; steps: Step[] }[] }
   | { type: "route"; stops: { name: string; sub?: string; state: "운행" | "공사" | "계획" }[] }
+  | { type: "map"; map: string; /** 기준일 */ asof: string; zoom?: string[]; unit?: string; sign?: boolean; rows?: Row[]; keys?: MapKey[]; spots?: Spot[]; moves?: { from: string; to: string; what: string }[] }
+  | { type: "links"; hub: { name: string; icon?: string; sub?: string }; from?: Node[]; to?: Node[] }
+  | { type: "dots"; of: number; unit: string; icon?: string; rows: { name: string; on: number }[] }
+  | { type: "spans"; /** 기준일 */ asof: string; rows: { name: string; parts: { from: string; to?: string; what: string; state: "지남" | "지금" | "예정" }[] }[] }
   | { type: "table"; cols: string[]; rows: { name: string; cells: string[] }[] }
 );
 

@@ -136,7 +136,7 @@ describe("파일 쓰기와 올리기", () => {
   it("안 올린 앱 커밋이 있으면 뉴스 올리기를 멈추고, 못 올린 뉴스 커밋은 이어서 올려요", () => {
     const far = join(root, "far.git"), here = join(root, "here");
     mkdirSync(here);
-    for (const d of ["news", "scripts"]) cpSync(d, join(here, d), { recursive: true });
+    for (const d of ["news", "scripts", "src/maps"]) cpSync(d, join(here, d), { recursive: true });
     const git = (...a: string[]) => run(here, "git", "-c", "user.name=t", "-c", "user.email=t@t", ...a);
     run(root, "git", "init", "-q", "--bare", "-b", "main", far);
     git("init", "-q", "-b", "main"); git("config", "user.name", "t"); git("config", "user.email", "t@t");
