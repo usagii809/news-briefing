@@ -10,7 +10,7 @@
 ## 꼭 지킬 것
 
 - **공개 레포예요.** 브리핑 기준(무엇을 고르고 빼는지, 어떻게 쓰는지)과 예약 작업의 지시문은 파일 · 커밋 메시지 · 이 문서 어디에도 적지 않아요. 비밀키 · 개인 정보도 안 적어요
-- **예약 작업은 `news/날짜.json`만 올려요.** 오늘 것과, 달라진 내용(`updates`)이나 누리꾼 의견(`voices`)을 붙인 것. 늘 `sh scripts/publish-news.sh 날짜`로 하루씩. 앱 파일은 건드리지 않아요. 지표 일정을 고치는 예약 작업만 `scripts/market-events.json`과 `market-bok.json`을 `sh scripts/publish-market.sh`로 올려요 ([docs/market.md](docs/market.md))
+- **예약 작업은 `news/날짜.json`만 올려요.** 오늘 것과, 달라진 내용(`updates`)이나 누리꾼 의견(`voices`)을 붙인 것. 늘 `sh scripts/publish-news.sh 날짜`로 하루씩. 앱 파일은 건드리지 않아요. 지표 일정을 고치는 예약 작업만 `scripts/market-events.json`과 `market-bok.json`을 `sh scripts/publish-market.sh`로 올려요 ([docs/market.md](docs/market.md)). 일요일에 부족한 그림을 만드는 예약 작업만 지도 · 아이콘 · 그림 코드와 그 기록을 고쳐 버전을 올려요
 - 예약 작업은 실행 중에 레포를 새로 붙일 수 없어요. 다시 만들 땐 이 레포를 먼저 붙인 대화에서 만들어요
 
 ## 시작하기 전에
