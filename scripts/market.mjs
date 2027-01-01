@@ -157,8 +157,11 @@ const GET = [
     name: "미국 국채", ids: ["us10y", "us2y"], run: async ({ from, since, today }) => {
       const out = { us10y: [], us2y: [] }, last = Number(today.slice(0, 4));
       for (let y = since("us10y") && since("us2y") ? last - 1 : Number(from.slice(0, 4)); y <= last; y++) {
-        const text = await get(`https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/${y}/all?type=daily_treasury_yield_curve&field_tdr_date_value=${y}&page&_format=csv`);
-        if (y === last && !text.includes("\n")) continue; // 새해 첫날에는 그해 파일이 비어 있어요
+        let text = "";
+        try {
+          text = await get(`https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/${y}/all?type=daily_treasury_yield_curve&field_tdr_date_value=${y}&page&_format=csv`);
+        } catch (e) { if (y !== last || today.slice(5) > "01-07") throw new Error(`${y}년 ${e.message}`); }
+        if (!text.includes("\n")) continue; // 새해 첫 며칠은 그해 파일이 없거나 비어 있어요
         const x = ustOf(text);
         out.us10y.push(...x.us10y); out.us2y.push(...x.us2y);
       }
