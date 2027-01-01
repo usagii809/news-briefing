@@ -26,6 +26,7 @@
 | `node scripts/link-terms.mjs 2026-12-26` | 밑줄 그을 용어(`terms`)를 채우고 앞뒤 글 보기. `12:-발의`를 붙이면 12번에서 빼기 |
 | `node scripts/link-prev.mjs 2026-12-26` | 이어진 소식 후보 보기. `3:2026-12-24#5`를 붙이면 3번을 그 기사에 잇기, `3:-`는 빼기 |
 | `node scripts/add-update.mjs` | 오늘과 지난 7일 기사 보기. `2026-12-26#23`을 붙이면 본문 보기, 그 뒤에 `'문장' '달라진 내용' '출처'`까지 붙이면 달라진 내용 넣기 |
+| `node scripts/add-voices.mjs 2027-01-01` | 그날 기사와 누리꾼 의견 보기. 뒤에 `의견.json`을 붙이면 의견 넣기 |
 | `sh scripts/publish-news.sh 2026-12-26` | 하루치 뉴스를 검사해서 `main`에 올리기 |
 
 `main`에 올라가면 GitHub Actions가 테스트 → 빌드 → GitHub Pages 배포까지 자동으로 해요. 뉴스 파일이 잘못되면 배포가 멈추고 전날 화면이 그대로 남아요.
@@ -50,6 +51,7 @@
 | `scripts/news.mjs` | 뉴스 파일 검사 · 앱이 받을 묶음(목록 · 하루치 · 한 달치 · 용어) 만들기. 테스트는 `src/lib/news.test.ts` |
 | `scripts/figs.mjs` | 기사 속 그림(`figs`)의 모양 검사. 형식은 [docs/figures.md](docs/figures.md) |
 | `docs/updates.md` | 나중에 달라진 내용(`updates`)의 형식. 검사는 `scripts/news.mjs` |
+| `docs/voices.md` | 누리꾼 의견(`voices`)의 형식. 검사는 `scripts/news.mjs` |
 | `scripts/terms.mjs` | 용어 이름 · 본문에서 용어를 찾는 규칙 (앱과 `news.mjs`가 같이 써요) |
 | `src/lib/brief.ts` | 날짜 · 기사 번호 · 분야 순서 · 꼭 볼 소식 · 숨긴 주제 · 용어 줄긋기 · 본문 나누기. 테스트 있음 |
 | `src/lib/newsData.ts` | 뉴스 받아오기 (목록은 열 때마다, 하루치 · 한 달치는 볼 때만). 끊기거나 저장이 안 될 때의 테스트는 `src/lib/broken.test.ts` |

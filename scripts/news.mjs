@@ -37,6 +37,28 @@ function badUpdates(i, day) {
   return bad;
 }
 
+/** 한 기사의 누리꾼 의견(voices)에서 잘못된 점. 형식은 docs/voices.md */
+const VOICES = 4, VOICE_DAYS = 30;
+function badVoices(i, day) {
+  if (i.voices === undefined) return [];
+  if (i.cat === "용어") return ["voices는 뉴스에만 넣어요"];
+  if (!Array.isArray(i.voices) || i.voices.length > VOICES) return [`voices는 의견 ${VOICES}개까지의 목록이에요`];
+  const bad = [], seen = new Set(), near = (d) => Math.abs(Date.parse(day) - Date.parse(d)) <= VOICE_DAYS * 86400000;
+  i.voices.forEach((v, n) => {
+    const need = (ok, msg) => { if (!ok) bad.push(`누리꾼 의견 ${n + 1}: ${msg}`); };
+    if (!v || typeof v !== "object" || Array.isArray(v)) { need(false, "모양이 { }가 아니에요"); return; }
+    const odd = Object.keys(v).filter((k) => !["date", "text", "where", "url"].includes(k));
+    need(!odd.length, `모르는 칸이에요: ${odd.join(", ")}`);
+    need(str(v.text) && v.text.length <= 200 && !/\n/.test(v.text), "text는 200자까지 한 문단이에요");
+    need(str(v.where) && v.where.length <= 20, "where(커뮤니티 이름)는 20자까지예요");
+    need(/^https:\/\/\S+$/.test(v.url), "url은 https로 시작해야 해요");
+    need(realDay(String(v.date)) && near(v.date), `date는 의견이 올라온 날이고, 기사와 ${VOICE_DAYS}일 넘게 떨어지면 안 돼요`);
+    need(!seen.has(v.text), "같은 의견이 또 있어요");
+    seen.add(v.text);
+  });
+  return bad;
+}
+
 /** 잘못된 점 목록 (비어 있으면 올려도 돼요) */
 export function validate(b, date) {
   const bad = [];
@@ -66,6 +88,7 @@ export function validate(b, date) {
     if (i.hanja !== undefined && !(i.cat === "용어" && str(i.hanja) && /\p{Script=Han}/u.test(i.hanja))) bad.push(`${at}: hanja는 용어에만, 한자가 든 글자로 써요`);
     if (i.top !== undefined && !(Number.isInteger(i.top) && i.top > 0)) bad.push(`${at}: top은 1부터 시작하는 숫자예요`);
     bad.push(...badUpdates(i, b.date).map((m) => `${at}: ${m}`));
+    bad.push(...badVoices(i, b.date).map((m) => `${at}: ${m}`));
     bad.push(...badFigs(i).map((m) => `${at}: ${m}`));
     for (const k of ["brief", "why", "source", "unverified", "bg", "say"]) if (i[k] !== undefined && !str(i[k])) bad.push(`${at}: ${k}는 글자여야 해요`);
   });

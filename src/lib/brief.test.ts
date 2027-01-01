@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MOVABLE, ORDER, catsOf, countIn, fieldsOf, fullTitle, glossary, has, headsOf, hidden, inOrder, kid, label, linkTerms, moved, newsText, orderOf, partsOf, sortTerms, termKeys, termText, topOf, trailTo, wordsOf } from "./brief";
+import { MOVABLE, ORDER, catsOf, countIn, fieldsOf, fullTitle, glossary, has, headsOf, hidden, inOrder, kid, label, linkTerms, moved, newsText, orderOf, partsOf, sortTerms, termKeys, termText, topOf, trailTo, wordsOf, voiceDay } from "./brief";
 import type { Item } from "./types";
 
 const item = (title: string, more: Partial<Item> = {}): Item => ({ cat: "AI", title, body: "본문", ...more });
@@ -171,5 +171,14 @@ describe("용어집 정렬", () => {
     expect(names("new")).toBe("가다나");
     expect(names("rise")).toBe("다가나");
     expect(names("abc")).toBe("가나다");
+  });
+});
+
+describe("누리꾼 의견 날짜", () => {
+  it("일주일 넘게 앞선 의견은 며칠 전 것인지도 적어요", () => {
+    expect(voiceDay("2027-01-01", "2026-12-31")).toBe("12월 31일");
+    expect(voiceDay("2027-01-01", "2026-12-26")).toBe("12월 26일");
+    expect(voiceDay("2027-01-01", "2026-12-14")).toBe("12월 14일 (기사 18일 전)");
+    expect(voiceDay("2027-01-01", "2027-01-02")).toBe("1월 2일");
   });
 });

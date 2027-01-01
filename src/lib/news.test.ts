@@ -47,6 +47,17 @@ describe("뉴스 파일", () => {
     const all = [{ date: "2026-12-26", items: [{ cat: "국제", title: "가", body: "한 발의 값", terms: [] }, { cat: "용어", title: "발의", body: "뜻" }] }];
     expect(termsOf(all as never)[0].seen).toEqual([]);
   });
+  it("누리꾼 의견은 날짜와 커뮤니티가 있어야 하고, 빈 목록도 돼요", () => {
+    const v = { date: "2026-12-25", text: "의견이에요.", where: "클리앙", url: "https://a.kr/1" };
+    const bad = (voices: unknown, n = 0) => { const b = ok(); Object.assign(b.items[n], { voices }); return validate(b, "2026-12-26"); };
+    expect(bad([v])).toEqual([]);
+    expect(bad([])).toEqual([]);
+    expect(bad([v], 1)).toHaveLength(1);
+    expect(bad([v, v])).toHaveLength(1);
+    expect(bad("없음")).toHaveLength(1);
+    for (const x of [{ date: undefined }, { date: "2026-11-20" }, { where: "" }, { url: "http://a.kr" }, { text: "가".repeat(201) }, { name: "별명" }]) expect(bad([{ ...v, ...x }])).toHaveLength(1);
+    expect(bad([1, 2, 3, 4, 5].map((n) => ({ ...v, text: `${n}` })))).toHaveLength(1);
+  });
   it("용어집 분야가 잘못되면 짚어줘요", () => {
     const b = ok(), t = b.items[1] as { fields?: string[] };
     t.fields = ["경제", "비트코인"];

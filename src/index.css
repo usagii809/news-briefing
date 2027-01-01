@@ -236,7 +236,11 @@ div.next{padding-bottom:6px}
 .why b{color:var(--acc);margin-right:6px}
 .full .why{background:none;border-top:1px solid var(--line);border-radius:0;margin-top:22px;padding:18px 0 0;max-width:none;font-size:calc(var(--fs) - 1px);line-height:1.7}
 .full .ast{color:var(--acc);font-weight:600}.full .upd{margin:-4px 0 calc(var(--fs)*1.5);font-size:13px;line-height:1.6;color:var(--soft)}
-.full .unv{font-size:14px;color:var(--soft)}.unv b{font-weight:500;margin-right:6px}
+.full .unv{font-size:14px;color:var(--soft)}.unv b{font-weight:500}
+/* 제목은 한 줄, 내용은 그 아래 줄부터 */
+.full .why b,.full .unv b,.voi>b{display:block;margin:0 0 4px}
+.voi{border-top:1px solid var(--line);margin:18px 0;padding-top:18px;font-size:calc(var(--fs) - 1px);line-height:1.7}.voi>b{color:var(--acc)}
+.voi small{display:block;font-size:13px;color:var(--soft)}.voi a{color:inherit;display:inline-block;padding:6px 0;margin:-6px 0}.voi .none{color:var(--soft)}
 .act{display:flex;gap:8px;flex-wrap:wrap;font-size:15px}
 .act a{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:4px;background:var(--ink);color:var(--bg);text-decoration:none}
 .act [aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:700}

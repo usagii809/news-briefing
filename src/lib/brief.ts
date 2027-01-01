@@ -29,6 +29,11 @@ export const label = (s: string, year = false) => {
   const d = parse(s);
   return `${year ? d.getFullYear() + "년 " : ""}${d.getMonth() + 1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일`;
 };
+/** 의견이 올라온 날. 기사보다 일주일 넘게 앞서면 며칠 전 것인지도 적어요 */
+export const voiceDay = (day: string, date: string) => {
+  const gap = Math.round((Date.parse(day) - Date.parse(date)) / 86400000);
+  return label(date).replace(/ \S+요일$/, "") + (gap >= 7 ? ` (기사 ${gap}일 전)` : "");
+};
 
 /** 기사 번호 (날짜 + 제목). 읽음 · 스크랩을 이 번호로 적어서, 계산을 바꾸면 예전 기록이 안 맞아요 */
 export const kid = (date: string, i: { title: string }) => {

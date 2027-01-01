@@ -1,6 +1,6 @@
 // 기사 화면. 목록에서 누르면 이 기사만 보여줘요
 import { Fragment, useContext, useEffect, useMemo, useRef } from "react";
-import { DAY, briefOf, headsOf, hidden, kid, label, linkTerms, partsOf, type Key } from "../lib/brief";
+import { DAY, briefOf, headsOf, hidden, kid, label, linkTerms, partsOf, voiceDay, type Key } from "../lib/brief";
 import { markRead, toggleSaved, useMine } from "../lib/store";
 import type { Item, Pick, Seen } from "../lib/types";
 import { Figure } from "../ui/Figure";
@@ -53,6 +53,11 @@ export function Article({ date, item: i, rel, keys, next, place, onNext, onBack 
             ))}
             {i.why && <p className="why"><b>눈여겨볼 점</b><Text bits={text.why} /></p>}
             {i.unverified && <p className="unv"><b>확인되지 않은 점</b><Text bits={text.unv} /></p>}
+            {i.voices && <section className="voi" aria-label="누리꾼 의견">
+              <b>누리꾼 의견</b>
+              {i.voices.map((v) => <p key={v.url + v.text}>{v.text}<small>{voiceDay(date, v.date)} · <a href={v.url} target="_blank" rel="noopener noreferrer">{v.where}</a></small></p>)}
+              {!i.voices.length && <p className="none">쓸 만한 의견 없음</p>}
+            </section>}
             <div className="act">
               {/^https:\/\//.test(i.url || "") && <a href={i.url} target="_blank" rel="noopener noreferrer">원문 보기</a>}
               <button aria-pressed={saved} onClick={save}>{saved ? "스크랩함" : "스크랩"}</button>

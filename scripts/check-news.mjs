@@ -30,6 +30,8 @@ try {
     console.error(`그림이 있는 기사: ${b.items.filter((i) => i.figs).length}건 (${b.items.flatMap((i) => i.figs || []).map((f) => f.type).join(", ")})`);
     const upd = b.items.reduce((s, i) => s + (i.updates?.length || 0), 0);
     if (upd) console.error(`달라진 내용: ${upd}개`);
+    const looked = b.items.filter((i) => i.voices);
+    if (looked.length) console.error(`누리꾼 의견: ${looked.filter((i) => i.voices.length).length}건에 있음, ${looked.filter((i) => !i.voices.length).length}건은 없음`);
     if (again.length) console.error(`이미 용어집에 있어요: ${again.join(", ")}`);
     if (miss.length) console.error(`용어집에 없는 영어 약자: ${miss.join(", ")}`);
     if (nofield.length) console.error(`용어집 분야(fields)가 없는 용어: ${nofield.join(", ")}`);
