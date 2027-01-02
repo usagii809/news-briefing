@@ -67,6 +67,7 @@
 | `scripts/market.mjs` · `market-list.mjs` · `.github/workflows/market.yml` | 지표 받기 · 지표와 위젯의 목록 · 예약. 테스트는 `src/lib/market.test.ts` |
 | `scripts/market-events.json` · `market-bok.json` | 일정 · 한국 기준금리 표. 적는 법은 [docs/market.md](docs/market.md) |
 | `src/lib/market.ts` · `src/screens/Market.tsx` · `src/ui/Plot.tsx` | 지표 읽기와 계산 · 화면 · 그래프. 테스트 있음 |
+| `src/lib/trail.ts` | 이동 기록 (뒤로 · 앞으로 가기) |
 | `src/lib/swipe.ts` | 옆으로 밀어서 화면 넘기기. 테스트 있음 |
 | `src/lib/rail.ts` | 오른쪽 끝 표시의 자리 계산. 테스트 있음 |
 | `index.html` · `src/lib/splash.ts` | 로딩 화면의 모양 · 켜고 끄기 |

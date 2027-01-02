@@ -11,6 +11,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.17.92",
+    date: "1/2",
+    title: "화면 밀기",
+    items: [
+      { tag: "수정", text: "화면을 밀면 닫은 기사가 다시 나오던 것을 고쳤어요" },
+      { tag: "변경", text: "뒤로 밀면 어느 메뉴에서든 바로 앞에 보던 화면으로 돌아가요" }
+    ]
+  },
+  {
     version: "v1.17.91",
     date: "1/2",
     title: "메뉴 정리",

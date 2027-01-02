@@ -216,7 +216,7 @@ body:has(.art,.find){padding-bottom:env(safe-area-inset-bottom,0)}
 .range{position:relative;height:6px;border-radius:3px;background:var(--line)}.range i{position:absolute;inset-block:0;min-width:6px;border-radius:3px;background:var(--acc)}
 .sky .src{margin:0 0 32px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--soft)}.sky .src a{color:inherit}
 /* 경제 지표 (src/screens/Market.tsx). 오르면 황토, 내리면 청록. 빨간색은 안 써요 */
-.art.mk{padding-top:0;--up:light-dark(#8a5a08,#e0ae52);animation:mk-in .18s ease-out}@keyframes mk-in{from{opacity:0;transform:translateX(20px)}}
+.art.mk{padding-top:0;--up:light-dark(#8a5a08,#e0ae52)}.mk-slide .art.mk{animation:mk-in .18s ease-out}@keyframes mk-in{from{opacity:0;transform:translateX(20px)}}
 .mk h1{font-size:24px}.mk .two{margin:12px 0 0;max-width:none}.mk .two button{min-height:44px}
 .mk h2{font-size:17px;margin:26px 0 8px;scroll-margin-top:68px}
 .mk-next{display:block;width:100%;margin-top:12px;padding:10px 34px 11px 16px;text-align:left;border:0;border-radius:8px;background:var(--tint);position:relative;line-height:1.5}

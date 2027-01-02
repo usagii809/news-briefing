@@ -3,13 +3,17 @@ import { WD, label, p2 } from "../lib/brief";
 import { useNews } from "../lib/newsData";
 import type { DayRef } from "../lib/types";
 
+/** 보던 달. 그날 브리핑을 보고 돌아와도 그대로예요 */
+let kept = "";
+export const forgetMonth = () => { kept = ""; };
+
 /** 지난 뉴스: 달력과 이달의 브리핑. 검색은 브리핑의 돋보기에서 (Search.tsx) */
 export function Archive({ go }: { go: (d: string) => void }) {
   const days: DayRef[] = useNews().index?.days || [];
   const last = days[0].date.slice(0, 7), first = days.at(-1)!.date.slice(0, 7);
-  const [month, setMonth] = useState(last);
+  const [month, setMonth] = useState(kept >= first && kept <= last ? kept : last);
   const [y, m] = month.split("-").map(Number);
-  const move = (n: number) => { const d = new Date(y, m - 1 + n, 1); setMonth(`${d.getFullYear()}-${p2(d.getMonth() + 1)}`); };
+  const move = (n: number) => { const d = new Date(y, m - 1 + n, 1); setMonth(kept = `${d.getFullYear()}-${p2(d.getMonth() + 1)}`); };
   const has = new Set(days.map((d) => d.date));
   return (
     <div className="split">

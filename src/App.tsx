@@ -1,15 +1,16 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { DAY, catsOf, clock, dayOf, glossary, hidden, inOrder, kid, label, news, termKeys } from "./lib/brief";
 import { leaveOldDay, stampDay } from "./lib/newDay";
 import { loadDay, retry, useNews } from "./lib/newsData";
 import { isRead, useMine } from "./lib/store";
 import { useSwipe } from "./lib/swipe";
+import { dropAsk, hasNext, here, pushMark, setHash } from "./lib/trail";
 import type { DayRef, Pick, Seen } from "./lib/types";
 import { updateToLatest, useNewer, writing } from "./lib/version";
 import { readOutside, useOutside, watchOutside } from "./lib/air";
 import { deg, nameOf, skyOf, useWeather, watchWeather } from "./lib/weather";
-import { Archive } from "./screens/Archive";
+import { Archive, forgetMonth } from "./screens/Archive";
 import { Article, ArticleBar } from "./screens/Article";
 import { Market } from "./screens/Market";
 import { SavedList } from "./screens/Saved";
@@ -20,7 +21,7 @@ import { Today } from "./screens/Today";
 import { WeatherDay } from "./screens/WeatherDay";
 import { hrefOf, opened } from "./ui/Card";
 import { Glass } from "./ui/Glass";
-import { Overlay } from "./ui/overlay";
+import { Overlay, closeSheet } from "./ui/overlay";
 import { SkyIcon } from "./ui/Sky";
 import { Keys, OpenSeen } from "./ui/term";
 import { ToTop } from "./ui/ToTop";
@@ -36,15 +37,15 @@ interface At { view: View; cur: string | null; over: Over; art: { date: string; 
 
 /** 주소 뒤 #2026-12-26 · #2026-12-26/기사번호 · #archive · #market · #search · #weather · #saved 로 바로 열어요 (뉴스를 가족에게 보낼 때도) */
 function fromHash(): At {
-  const h = decodeURIComponent(location.hash.slice(1));
+  let h = location.hash.slice(1);
+  try { h = decodeURIComponent(h); } catch { /* 깨진 주소면 첫 화면 */ }
   const [date, id] = h.split("/");
   if (id && DAY.test(date)) return { view: "today", cur: date, over: "", art: { date, id } };
   if (DAY.test(h)) return { view: "today", cur: h, over: "", art: null };
   return { view: h === "saved" ? "prefs" : VIEWS.find((v) => v[0] === h)?.[0] || "today", cur: null, over: OVERS.find((o) => o === h) || "", art: null };
 }
-/** 다른 화면을 열기 전에 보던 곳. id: 눌러 연 기사 */
-interface Left { hash: string; y: number; day?: string; id?: string }
-const setHash = (h: string) => { try { history.replaceState(null, "", `#${h}`); } catch { /* 주소를 못 바꿔도 괜찮아요 */ } };
+/** 떠난 화면. 돌아오면 이대로 다시 보여줘요. day: 보던 날 · id: 눌러 연 기사 */
+interface Left { at: At; y: number; day?: string; id?: string }
 
 /** 업데이트 시각. 오늘 올라왔으면 시각만 보여줘요. 아침 8시 반이 지났는데 오늘 것이 없으면 알려줘요 */
 export function stampOf(latest: DayRef, stale: boolean, now = new Date()) {
@@ -55,9 +56,12 @@ export function stampOf(latest: DayRef, stale: boolean, now = new Date()) {
   return `${dayOf(u) === dayOf(now) ? when.split(" ").pop() : when} 업데이트`;
 }
 
+/** 지표가 옆에서 들어오는 움직임. 아이폰이 화면을 밀어 넘긴 뒤에는 또 움직이지 않게 꺼요 */
+const slide = (on: boolean) => document.documentElement.classList.toggle("mk-slide", on);
+
 export default function App() {
   const n = useNews(), mine = useMine();
-  const [{ view, cur, over, art }, setAt] = useState(fromHash);
+  const [at0, setAt] = useState(fromHash), { view, cur, over, art } = at0;
   const [queue, setQueue] = useState<Pick[]>([]);
   const [termsAt, setTermsAt] = useState<TermsAt>({ q: "", known: false, field: "", span: 0 });
 
@@ -78,17 +82,42 @@ export default function App() {
   const list = useMemo(() => glossary(n.terms), [n.terms]);
   const keys = useMemo(() => termKeys(list), [list]);
 
+  // 이동 기록마다 떠날 때의 화면을 적어두고, 뒤로 · 앞으로 가면(화면 밀기) 그대로 되살려요
+  const lefts = useRef(new Map<string, Left>()), key = useRef(""), live = useRef({ at: at0, day: day?.date });
+  live.current = { at: at0, day: day?.date };
+  const leave = (id?: string) => { lefts.current.set(key.current, { ...live.current, y: scrollY, id }); };
+  /** 돌아온 화면의 보던 자리로. last: 방금 닫은 기사. 다음 뉴스로 멀리 갔으면 그 기사가 보이게 */
+  const land = (to: At, l: Left | undefined, last: At["art"]) => {
+    // 브리핑은 그사이 다른 날로 바뀌었으면 맨 위부터. 지표는 펼친 것이 접혀 있어서 늘 맨 위부터
+    const same = !!l && (!!to.art || !!to.over || (to.view === "today" ? l.day === live.current.day : to.view !== "market"));
+    scrollTo(0, same ? l.y : 0);
+    if (!last || to.art) return;
+    // 검색 뒤에 숨은 브리핑에도 같은 기사가 있을 수 있어서, 보이는 것만 찾아요
+    const row = [...document.querySelectorAll<HTMLElement>("a.it")].find((a) => a.getAttribute("href") === `#${last.date}/${last.id}` && a.offsetParent);
+    if (!row) return;
+    const r = row.getBoundingClientRect();
+    if (!(same && last.id === l.id) && (r.top < 70 || r.bottom > innerHeight - 80)) row.scrollIntoView({ block: "center" });
+    row.focus({ preventScroll: true });
+  };
   useEffect(() => {
-    // 뒤로 가기(화면 밀기)로 기사 · 검색 · 날씨를 닫으면 보던 목록 그대로 돌아가요
+    try { history.scrollRestoration = "manual"; } catch { /* 괜찮아요 */ } // 보던 자리는 land가 되돌려요
+    dropAsk();
+    key.current = here().k;
     const f = () => {
-      const to = fromHash(), here = location.hash;
-      setAt((was) => (to.art ? { ...was, art: to.art }
-        : to.over ? { ...was, over: to.over, art: null }
-        : was.over && home.current?.hash === here ? { ...was, over: "", art: null }
-        : was.art && left.current?.hash === here ? { ...was, art: null } : to));
+      const m = here();
+      if (m.ask) { history.back(); return; } // 이미 닫은 확인 창
+      if (m.k === key.current) return; // 확인 창만 닫혔어요
+      const was = live.current.at, l = lefts.current.get(m.k), h = fromHash();
+      leave(lefts.current.get(key.current)?.id);
+      key.current = m.k;
+      const to = l?.at || (h.art ? { ...was, art: h.art } : h.over ? { ...was, over: h.over, art: null } : h);
+      closeSheet();
+      slide(false);
+      flushSync(() => setAt(to));
+      land(to, l, was.art);
     };
-    addEventListener("hashchange", f);
-    return () => removeEventListener("hashchange", f);
+    addEventListener("popstate", f);
+    return () => removeEventListener("popstate", f);
   }, []);
   useEffect(() => { document.documentElement.style.setProperty("--fs", `${mine.size}px`); }, [mine.size]);
 
@@ -97,60 +126,58 @@ export default function App() {
   const warns = readOutside(useOutside().raw, mine.city).warns || [];
   useEffect(watchOutside, []);
 
-  // 화면이나 날짜가 바뀌면 맨 위부터 (밤새 켜둔 앱에 새 브리핑이 왔을 때도)
-  // left: 기사를 열기 전의 목록(검색 결과일 수도) · home: 검색 · 날씨 · 스크랩을 열기 전의 메뉴
-  const left = useRef<Left | null>(null), home = useRef<Left | null>(null);
-  const spot = useRef<{ day?: string; y: number } | null>(null); // 지표로 가기 전에 보던 브리핑 자리
+  // 보던 날짜가 바뀌면 맨 위부터 (밤새 켜둔 앱에 새 브리핑이 왔을 때)
   const first = useRef(true);
-  useEffect(() => { if (first.current) { first.current = !day; return; } if (!art && !over) scrollTo(0, 0); }, [view, day?.date]);
+  useEffect(() => { if (first.current) { first.current = !day; return; } if (view === "today" && !art && !over) scrollTo(0, 0); }, [day?.date]);
 
-  // 다른 메뉴에 다녀와도 보던 날 그대로. 브리핑에서 브리핑을 한 번 더 누르면 오늘로
-  const show = (v: View) => {
-    const keep = v === "today" && view === "today" ? null : cur;
-    if (cur && !keep) opened.clear();
-    if (view === "today" && v === "market") spot.current = { day: day?.date, y: scrollY };
-    // 지표는 밀어서 오가니까, 돌아오면 읽던 자리 그대로
-    const y = view === "market" && v === "today" && spot.current?.day === day?.date ? spot.current?.y || 0 : 0;
-    flushSync(() => setAt({ view: v, cur: keep, over: "", art: null }));
-    setHash((v === "today" && keep) || v);
+  /** 다른 화면으로. 늘 주소를 하나 쌓아서, 뒤로 가면 바로 앞에 보던 화면이에요. id: 눌러 연 기사 */
+  const move = (to: At, hash: string, y = 0, id?: string) => {
+    leave(id);
+    pushMark(hash);
+    key.current = here().k;
+    flushSync(() => setAt(to));
     scrollTo(0, y);
   };
-  const go = (d: string) => { opened.clear(); setAt({ view: "today", cur: d === days[0]?.date ? null : d, over: "", art: null }); setHash(d); };
+  // 다른 메뉴에 다녀와도 보던 날과 읽던 자리 그대로. 브리핑에서 브리핑을 한 번 더 누르면 오늘로
+  const spot = useRef<{ day?: string; y: number } | null>(null);
+  const prevY = (to: At) => (to.view === "today" && spot.current?.day === live.current.day ? spot.current?.y || 0 : 0);
+  const show = (v: View) => {
+    const again = v === view;
+    if (again && !(v === "today" && cur)) { scrollTo(0, 0); return; }
+    const to: At = { view: v, cur: again ? null : cur, over: "", art: null };
+    if (again) opened.clear();
+    else if (view === "today") spot.current = { day: day?.date, y: scrollY };
+    // 바로 앞이 그 브리핑이면 쌓지 않고 뒤로 가요
+    const prev = v === "today" && !again ? lefts.current.get(here().prev || "")?.at : undefined;
+    if (prev && here().list && prev.view === "today" && prev.cur === cur && !prev.over && !prev.art) {
+      const from = key.current;
+      history.back();
+      // 지표의 위젯이 스스로 기록을 쌓았으면 뒤로 가도 지표 그대로라서, 그때는 바로 옮겨요
+      setTimeout(() => { if (key.current === from && live.current.at.view === view) move(to, cur || v, prevY(to)); }, 300);
+      return;
+    }
+    slide(v === "market");
+    move(to, (v === "today" && to.cur) || v, again ? 0 : prevY(to));
+  };
+  const go = (d: string) => { opened.clear(); move({ view: "today", cur: d === days[0]?.date ? null : d, over: "", art: null }, d); };
 
-  /** 뒤로 가기로 돌아올 수 있게 주소를 하나 쌓아요 */
-  const push = (hash: string) => {
-    try {
-      history.scrollRestoration = "manual"; // 목록 자리는 아래에서 직접 되돌려요
-      history.pushState({ list: true }, "", hash);
-      history.scrollRestoration = "auto";
-    } catch { /* 주소를 못 바꿔도 화면은 열려요 */ }
-  };
-  // 검색 열기. 아이폰은 누른 그 순간에 초점을 줘야 자판이 올라와서, 검색창을 바로 그리고(flushSync) 초점을 줘요
-  const openOver = (to: Exclude<Over, "">) => {
-    home.current = { hash: location.hash, y: scrollY, day: day?.date };
-    push(`#${to}`);
-    flushSync(() => setAt((was) => ({ ...was, over: to })));
-    scrollTo(0, 0);
-  };
+  // 검색 열기. 아이폰은 누른 그 순간에 초점을 줘야 자판이 올라와서, 검색창을 바로 그리고(move의 flushSync) 초점을 줘요
+  const openOver = (to: Exclude<Over, "">) => move({ view, cur, over: to, art: null }, to);
   const openFind = () => {
     openOver("search");
     document.getElementById("q")?.focus({ preventScroll: true });
   };
 
   // 브리핑에서 왼쪽으로 밀면 지표 (돌아올 때는 지표에서 오른쪽으로: screens/Market.tsx)
-  useSwipe(view === "today" && !over && !art && !!day, "left", () => show("market"));
+  useSwipe(view === "today" && !over && !art && !!day, "left", () => show("market"), hasNext);
 
   // 기사 열기: 주소를 쌓고, 보던 자리를 적어둬요
   const openNews = (p: Pick, list: Pick[]) => openAt(p.date, p.item, list);
   /** 용어가 나온 뉴스로. 그날 뉴스는 열면서 받아요. 기사를 읽던 중이면 뒤로 가기로 그 기사에 돌아와요 */
   const openSeen = (s: Seen) => { if (!art || art.date !== s.date || art.id !== kid(s.date, s)) openAt(s.date, s, []); };
   const openAt = (date: string, i: { title: string }, list: Pick[]) => {
-    if (!art) { // 기사에서 기사로 가면 처음 목록과 보던 자리는 그대로 둬요
-      left.current = { hash: location.hash, y: scrollY, day: day?.date, id: kid(date, i) };
-      setQueue(list);
-    }
-    push(hrefOf(date, i));
-    setAt((was) => ({ ...was, art: { date, id: kid(date, i) } }));
+    if (!art) setQueue(list); // 기사에서 기사로 가면 처음 목록은 그대로 둬요
+    move({ ...at0, art: { date, id: kid(date, i) } }, hrefOf(date, i).slice(1), 0, kid(date, i));
   };
   // 다음 뉴스는 주소를 쌓지 않아서, 몇 개를 읽어도 뒤로 가기 한 번이면 목록이에요
   const openNext = (p: Pick) => {
@@ -158,27 +185,12 @@ export default function App() {
     setAt((was) => ({ ...was, art: { date: p.date, id: kid(p.date, p.item) } }));
   };
   const back = () => {
-    if ((history.state as { list?: boolean } | null)?.list) { history.back(); return; }
+    if (here().list) { history.back(); return; }
     setHash(art ? art.date : view); // 받은 주소로 바로 연 기사 · 검색 · 날씨
-    setAt((was) => ({ ...was, over: "", art: null }));
+    const to: At = { ...at0, over: "", art: null };
+    flushSync(() => setAt(to));
+    land(to, undefined, art);
   };
-  // 목록으로 돌아오면 보던 자리로. 다음 뉴스로 멀리 갔으면 마지막에 읽은 기사가 보이게
-  const was = useRef({ art, over });
-  useLayoutEffect(() => {
-    const { art: last, over: had } = was.current, l = had && !over ? home.current : left.current;
-    was.current = { art, over };
-    if (art || !(last || (had && !over))) return;
-    // 브리핑은 그사이 다른 날로 바뀌었으면 맨 위부터
-    const same = !!l && (!!over || l.day === day?.date);
-    scrollTo(0, same ? l.y : 0);
-    if (!last || (had && !over)) return;
-    // 검색 뒤에 숨은 브리핑에도 같은 기사가 있을 수 있어서, 보이는 것만 찾아요
-    const row = [...document.querySelectorAll<HTMLElement>("a.it")].find((a) => a.getAttribute("href") === `#${last.date}/${last.id}` && a.offsetParent);
-    if (!row) return;
-    const r = row.getBoundingClientRect();
-    if (!(same && last.id === l.id) && (r.top < 70 || r.bottom > innerHeight - 80)) row.scrollIntoView({ block: "center" });
-    row.focus({ preventScroll: true });
-  }, [art, over]);
 
   // 날짜가 바뀐 뒤 다시 보면 읽던 기사를 닫고 오늘 브리핑부터. 그러면 새 버전도 바로 받아요
   useEffect(() => {
@@ -186,7 +198,10 @@ export default function App() {
       if (document.visibilityState !== "visible") { stampDay(); return; }
       if (writing() || !leaveOldDay()) return;
       opened.clear();
-      left.current = home.current = null;
+      lefts.current.clear();
+      forgetMonth();
+      spot.current = null;
+      key.current = here().k;
       flushSync(() => setAt({ view: "today", cur: null, over: "", art: null }));
       scrollTo(0, 0);
     };
