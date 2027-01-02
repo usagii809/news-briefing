@@ -34,6 +34,11 @@ const parse = (d) => d.split("M").slice(1).map((r) => {
 /** 확대한 지도에서 수천 번 물어서, 한 번 푼 경로는 기억해요 */
 const parsed = new WeakMap();
 const ringsOf = (area) => { let r = parsed.get(area); if (!r) parsed.set(area, (r = parse(area.d))); return r; };
+/** 지역을 감싸는 네모 [왼쪽, 위, 오른쪽, 아래] */
+export function boundsOf(area) {
+  const p = ringsOf(area).flat(), xs = p.map((v) => v[0]), ys = p.map((v) => v[1]);
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+}
 /** 그 자리가 지역 안인지. 바닷가 도시는 줄인 경계 바로 밖에 놓일 수 있어서 slack만큼 봐줘요 */
 export function inside(area, [x, y], slack = 0) {
   let hit = false, near = Infinity;

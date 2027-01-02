@@ -62,6 +62,18 @@ describe("지도 자리 잡기", () => {
       box.forEach((a, i) => box.slice(i + 1).forEach((b) => expect(a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]).toBe(false)));
     }
   });
+  it("몇 곳만 칠했으면 작거나 지도 끝에서 잘린 나라도 이름을 모두 적고, 작은 나라를 글자로 덮지 않아요", () => {
+    const areas = ["카타르", "튀르키예", "사우디아라비아", "이집트", "파키스탄"], m = base("중동");
+    const v = layout(m, fig({ map: "중동", keys: [{ name: "가", areas }], spots: [{ name: "테헤란", what: "가", kind: "장소" }, { name: "호르무즈 해협", what: "가", kind: "사고" }, { name: "리야드", what: "가", kind: "공격" }] }), String);
+    expect(areas.filter((n) => !v.labels.some((l) => l.text === n && l.kind === "on"))).toEqual([]);
+    expect(v.labels.filter((l) => l.kind === "spot")).toHaveLength(3);
+    const [qx, qy] = placeOf(m, "카타르") as P;
+    for (const l of v.labels) {
+      const w = l.text.length * l.size * 0.85, x = l.anchor === "start" ? l.x : l.anchor === "end" ? l.x - w : l.x - w / 2;
+      expect(qx > x && qx < x + w && Math.abs(qy - l.y) < l.size / 2, l.text).toBe(false);
+    }
+    for (const n of ["카타르", "파키스탄"]) { const l = v.labels.find((t) => t.text === n)!; expect(inside(m.areas.find((a) => a.n === n)!, l.lead!.slice(2) as P, 1), n).toBe(true); }
+  });
   it("확대해도 표시한 장소와 화살표는 모두 안에 있어요", () => {
     const v = layout(base("중동"), fig({ map: "중동", zoom: ["베이루트"], spots: [{ name: "베이루트", kind: "공격" }, { name: "테헤란", kind: "공격" }], moves: [{ from: "예멘", to: "베이루트", what: "가" }] }), String);
     for (const p of v.pins) expect(Math.hypot(p.x - p.tx, p.y - p.ty)).toBeLessThan(1);

@@ -1,5 +1,5 @@
 // 기사 속 지도: 바탕 지도 받기와 자리 잡기. 그리는 건 src/ui/Map.tsx
-import { MAPS, areasOf, inside, placeOf, project } from "../../scripts/map-lib.mjs";
+import { MAPS, areasOf, boundsOf, inside, placeOf, project } from "../../scripts/map-lib.mjs";
 import { wide } from "./fig";
 import type { BaseMap, Fig, Spot } from "./types";
 
@@ -19,7 +19,7 @@ export function loadMap(name: string): Promise<BaseMap> {
   return got.get(name)!;
 }
 
-export interface Label { text: string; sub?: string; x: number; y: number; size: number; kind: "on" | "off" | "sea" | "spot"; anchor: "start" | "middle" | "end" }
+export interface Label { text: string; sub?: string; x: number; y: number; size: number; kind: "on" | "off" | "sea" | "spot"; anchor: "start" | "middle" | "end"; /** 이름을 지역 밖에 적었을 때 지역까지 잇는 선 [이름 쪽 x, y, 지역 쪽 x, y] */ lead?: [number, number, number, number] }
 export interface Pin { /** 0이면 설명 없는 참고 장소: 작은 점과 이름만 */ no: number; spot: Spot; x: number; y: number; /** 진짜 자리 (겹쳐서 밀려났을 때 선으로 이어요) */ tx: number; ty: number }
 interface Box { x0: number; y0: number; x1: number; y1: number }
 const hits = (a: Box, b: Box) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
@@ -98,10 +98,16 @@ export function layout(m: BaseMap, f: MapFig, showValue: (v: number) => string) 
 
   // 이름: 중요한 것부터 빈자리에. 겹치면 빼요 (장소는 아래 목록에 다 있어요)
   const taken: Box[] = [...pins.map((p) => { const r = p.no ? 9 : 4; return { x0: p.x - r, y0: p.y - r, x1: p.x + r, y1: p.y + r }; }), ...moves.flatMap((v) => v.way.map(([x, y]) => ({ x0: x - 4, y0: y - 4, x1: x + 4, y1: y + 4 })))], labels: Label[] = [];
-  const put = (l: Label, force = false) => {
+  // 구분해 칠한 지역이 몇 곳뿐이면 하나하나가 기사의 내용이라, 작은 나라도 글자로 덮지 않고 이름을 꼭 적어요
+  const painted = (f.keys || []).flatMap((k) => k.areas), few = painted.length <= 12;
+  const small = (few ? painted : []).flatMap((n) => ((areasOf(lib, n) as string[] | null) || []).flatMap((a) => {
+    const v = m.areas.find((x) => x.n === a)!, [l, t, r, b] = boundsOf(v), [x0, y0] = to([l, t]), [x1, y1] = to([r, b]);
+    return Math.max(x1 - x0, y1 - y0) < 26 ? [{ of: n, x0: x0 - 1, y0: y0 - 1, x1: x1 + 1, y1: y1 + 1 }] : [];
+  }));
+  const put = (l: Label, clear = false) => {
     const w = Math.max(wide(l.text) * l.size, l.sub ? wide(l.sub) * (l.size + 0.5) : 0) + 2, h = l.sub ? l.size * 2.3 : l.size * 1.15, x0 = l.anchor === "start" ? l.x : l.anchor === "end" ? l.x - w : l.x - w / 2;
     const b = { x0, y0: l.y - h / 2, x1: x0 + w, y1: l.y + h / 2 };
-    if (b.x0 < 1 || b.x1 > W - 1 || b.y0 < 1 || b.y1 > H - 1 || (!force && taken.some((t) => hits(t, b)))) return false;
+    if (b.x0 < 1 || b.x1 > W - 1 || b.y0 < 1 || b.y1 > H - 1 || taken.some((t) => hits(t, b)) || (clear && small.some((t) => t.of !== l.text && hits(t, b)))) return false;
     taken.push(b); labels.push(l);
     return true;
   };
@@ -109,7 +115,7 @@ export function layout(m: BaseMap, f: MapFig, showValue: (v: number) => string) 
   const written = new Set<string>();
   for (const p of pins) {
     const text = p.spot.name, size = p.no ? 11.5 : 10.5, r = p.no ? 12 : 6;
-    for (const [x, y, anchor] of [[p.x + r, p.y, "start"], [p.x - r, p.y, "end"], [p.x, p.y + r + 5, "middle"], [p.x, p.y - r - 5, "middle"]] as const) if (put({ text, x, y, size, kind: "spot", anchor })) { written.add(text); break; }
+    for (const clear of small.length ? [true, false] : [false]) if (!written.has(text)) for (const [x, y, anchor] of [[p.x + r, p.y, "start"], [p.x - r, p.y, "end"], [p.x, p.y + r + 5, "middle"], [p.x, p.y - r - 5, "middle"]] as const) if (put({ text, x, y, size, kind: "spot", anchor }, clear)) { written.add(text); break; }
   }
   const named = new Set(pins.map((p) => p.spot.name));
   // "서울 전체"나 "성남시"를 통째로 칠했으면 구마다 적지 않고 한 번만
@@ -122,7 +128,36 @@ export function layout(m: BaseMap, f: MapFig, showValue: (v: number) => string) 
     const v = f.rows?.find((r) => r.name === n)?.value, c = mid(n), text = shortName(n);
     if (named.has(n) || !on(c)) continue;
     const size = g.length > 5 ? 13 : f.rows && f.rows.length > 12 ? 9.5 : 11;
+    // 이름이 나라를 다 덮을 만큼 작으면 아래에서 옆에 적어요
+    if (small.some((t) => t.of === n && g.length === 1 && t.x1 - t.x0 < wide(text) * size * 0.7 && t.y1 - t.y0 < size * 1.8)) continue;
     for (const [dx, dy] of [[0, 0], [0, 7], [0, -7], [8, 0], [-8, 0], [8, 7], [-8, 7]]) if (put({ text, sub: v === undefined ? undefined : showValue(v), x: c[0] + dx, y: c[1] + dy, size, kind: "on", anchor: "middle" })) { written.add(n); break; }
+  }
+  // 작거나 지도 끝에서 잘려 제자리에 못 적은 이름은 가까운 빈자리에 적고 선으로 이어요
+  for (const n of few ? painted : []) {
+    const own = m.areas.filter((a) => (areasOf(lib, n) as string[] | null)?.includes(a.n));
+    if (written.has(n) || named.has(n) || !own.length) continue;
+    let tip = mid(n);
+    if (!on(tip)) {
+      const seen: P[] = [];
+      for (let x = 4; x < W - 3; x += 4) for (let y = 4; y < H - 3; y += 4) if (own.some((a) => inside(a, [x / z.k + z.x, y / z.k + z.y]))) seen.push([x, y]);
+      if (!seen.length) continue;
+      const c = [0, 1].map((k) => seen.reduce((s, p) => s + p[k], 0) / seen.length), far = (p: P) => Math.hypot(p[0] - c[0], p[1] - c[1]);
+      tip = seen.reduce((a, b) => (far(b) < far(a) ? b : a));
+    }
+    const text = shortName(n), size = 11, hw = (wide(text) * size) / 2 + 1, hh = size * 0.575, spots: { x: number; y: number; lead: [number, number, number, number]; len: number }[] = [];
+    for (let dx = -84; dx <= 84; dx += 4) for (let dy = -60; dy <= 60; dy += 4) {
+      const x = Math.max(hw + 2, Math.min(W - hw - 2, tip[0] + dx)), y = Math.max(hh + 2, Math.min(H - hh - 2, tip[1] + dy));
+      const ex = Math.max(x - hw, Math.min(x + hw, tip[0])), ey = Math.max(y - hh, Math.min(y + hh, tip[1]));
+      spots.push({ x, y, lead: [ex, ey, tip[0], tip[1]], len: Math.hypot(ex - tip[0], ey - tip[1]) });
+    }
+    spots.sort((a, b) => a.len - b.len || Math.abs(a.x - tip[0]) - Math.abs(b.x - tip[0]));
+    for (const { x, y, lead, len } of spots) {
+      // 작은 지역은 제 이름으로도 덮지 않고, 선은 다른 글자나 번호를 지나지 않게
+      if (small.some((t) => hits(t, { x0: x - hw, y0: y - hh, x1: x + hw, y1: y + hh }))) continue;
+      const way = Array.from({ length: Math.ceil(len / 2) }, (_, k): P => { const t = (k * 2) / len; return [lead[0] + (lead[2] - lead[0]) * t, lead[1] + (lead[3] - lead[1]) * t]; }).map(([a, b]) => ({ x0: a - 1, y0: b - 1, x1: a + 1, y1: b + 1 }));
+      if (way.some((w) => taken.some((t) => hits(t, w)) || small.some((t) => t.of !== n && hits(t, w)))) continue;
+      if (put({ text, x, y, size, kind: "on", anchor: "middle", lead: len > 2 ? lead : undefined }, true)) { taken.push(...way); written.add(n); break; }
+    }
   }
   for (const s of m.seas || []) { const [x, y] = to(s.c); put({ text: s.n, x, y, size: 10.5, kind: "sea", anchor: "middle" }); }
   // 나머지 지역은 그 안에 이름이 들어갈 만큼 클 때만. 가운데가 화면 밖이거나 막혔으면, 확대한 지도에서는 보이는 곳에서 빈자리를 찾아요

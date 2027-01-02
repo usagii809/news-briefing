@@ -63,6 +63,7 @@ function Drawn({ f, m, at, d }: { f: MapFig; m: BaseMap; at: ReturnType<typeof l
             {zones.map((v) => <path key={v.n} className={`zone ${v.partly ? "" : cls(v)}`} style={v.partly ? { fill: `url(#${id}p${v.key})` } : undefined} d={v.d} onClick={v.value === undefined ? undefined : () => setOn(on === v.n ? undefined : v.n)} />)}
             {zones.map((v) => (v.key !== undefined || (picked && v.of === picked.of)) && <path key={v.n} className={picked && v.of === picked.of ? "edge on" : "edge"} d={v.d} />)}
           </g>
+          {labels.map((l) => l.lead && <g key={l.text}><line className="lead" x1={l.lead[0]} y1={l.lead[1]} x2={l.lead[2]} y2={l.lead[3]} /><circle className="true" cx={l.lead[2]} cy={l.lead[3]} r="1.6" /></g>)}
           {labels.map((l, k) => (
             <text key={k} className={`l-${l.kind}`} x={l.x} y={l.y} fontSize={l.size} textAnchor={l.anchor}>
               {l.sub ? <><tspan x={l.x} dy="-.2em">{l.text}</tspan><tspan x={l.x} dy="1.08em" className="val">{l.sub}</tspan></> : <tspan dy=".36em">{l.text}</tspan>}

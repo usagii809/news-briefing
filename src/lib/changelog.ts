@@ -11,6 +11,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.17.89",
+    date: "1/2",
+    title: "지도 이름",
+    items: [
+      { tag: "수정", text: "지도에서 작은 나라나 끝에서 잘린 나라의 이름이 안 보이던 것을 고쳤어요" }
+    ]
+  },
+  {
     version: "v1.17.87",
     date: "1/2",
     title: "지도와 새 그림",
