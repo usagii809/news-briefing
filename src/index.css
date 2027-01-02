@@ -24,9 +24,7 @@ header{background:var(--band);color:var(--on);padding-top:env(safe-area-inset-to
 /* 날씨: 돋보기 바로 왼쪽에 작게. 못 받았으면 버튼이 없고, 다른 것의 자리는 그대로예요 */
 #sky{margin:0 -16px 0 auto;border:0;padding:0 8px;display:inline-flex;align-items:center;gap:5px;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #sky i{width:8px;height:8px;border-radius:50%;background:#e8b04b}
-#mkt{margin:0 -16px 0 auto;border:0;padding:0 8px;display:inline-flex;align-items:center;gap:4px;font-size:15px;white-space:nowrap}
-#sky+#mkt,#sky+#find,#mkt+#find{margin-left:0}
-@media(max-width:350px){#mkt{padding:0 4px;font-size:14px}#mkt svg{display:none}}
+#sky+#find{margin-left:0}
 #tabs button{border:0;border-radius:0;padding:6px 12px;border-bottom:3px solid transparent}
 #tabs [aria-current]{font-weight:700;border-color:var(--on)}
 /* 새 버전이 있으면 "설정" 옆에 빨간 점 */
@@ -218,14 +216,14 @@ body:has(.art,.find){padding-bottom:env(safe-area-inset-bottom,0)}
 .range{position:relative;height:6px;border-radius:3px;background:var(--line)}.range i{position:absolute;inset-block:0;min-width:6px;border-radius:3px;background:var(--acc)}
 .sky .src{margin:0 0 32px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--soft)}.sky .src a{color:inherit}
 /* 경제 지표 (src/screens/Market.tsx). 오르면 황토, 내리면 청록. 빨간색은 안 써요 */
-.art.mk{--up:light-dark(#8a5a08,#e0ae52);animation:mk-in .18s ease-out}@keyframes mk-in{from{opacity:0;transform:translateX(20px)}}
+.art.mk{padding-top:0;--up:light-dark(#8a5a08,#e0ae52);animation:mk-in .18s ease-out}@keyframes mk-in{from{opacity:0;transform:translateX(20px)}}
 .mk h1{font-size:24px}.mk .two{margin:12px 0 0;max-width:none}.mk .two button{min-height:44px}
-.mk h2{font-size:17px;margin:26px 0 8px;scroll-margin-top:120px}
+.mk h2{font-size:17px;margin:26px 0 8px;scroll-margin-top:68px}
 .mk-next{display:block;width:100%;margin-top:12px;padding:10px 34px 11px 16px;text-align:left;border:0;border-radius:8px;background:var(--tint);position:relative;line-height:1.5}
 .mk-next small{display:block;font-size:13px;color:var(--acc);font-weight:600}.mk-next b{font-size:16px;font-weight:600}
 .mk-next::after{content:'';position:absolute;right:17px;top:50%;width:8px;height:8px;margin-top:-5px;border:solid var(--soft);border-width:2px 2px 0 0;transform:rotate(45deg)}
-/* 기간: 위 막대(52px) 바로 아래에 붙어서, 내려가도 바꿀 수 있어요 */
-.mk-range{position:sticky;top:calc(52px + env(safe-area-inset-top,0px));z-index:2;display:grid;grid-template-columns:repeat(6,1fr);margin:8px 0 -14px;padding:6px 0;background:var(--bg)}
+/* 기간: 화면 맨 위에 붙어서, 내려가도 바꿀 수 있어요 */
+.mk-range{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;display:grid;grid-template-columns:repeat(6,1fr);margin:8px 0 -14px;padding:6px 0;background:var(--bg)}
 .mk-range button{border:0;border-radius:6px;padding:0;font-size:14px;color:var(--soft);white-space:nowrap}.mk-range [aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
 .mk-embeds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:6px}
 .mk-embeds figure{margin:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}.mk-embeds figure:last-child:nth-child(odd){grid-column:1/-1}

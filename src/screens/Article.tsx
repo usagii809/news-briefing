@@ -26,7 +26,7 @@ export function Article({ date, item: i, written, rel, keys, next, place, onNext
   useEffect(() => { scrollTo(0, 0); title.current?.focus({ preventScroll: true }); noteRead(date, [i]); }, [id]);
   const save = () => {
     const { on, ok } = toggleSaved(date, i);
-    toast(!ok ? "이 기기에 저장하지 못했어요." : on ? "스크랩했어요." : "스크랩을 취소했어요.");
+    toast(!ok ? "이 기기에 저장하지 못했어요." : on ? "스크랩했어요. 설정에서 볼 수 있어요." : "스크랩을 취소했어요.");
   };
   return (
     <>

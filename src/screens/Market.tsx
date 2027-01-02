@@ -1,5 +1,5 @@
-// 경제 지표와 일정. 브리핑 위쪽의 "지표"를 누르거나 브리핑에서 왼쪽으로 밀면 열려요
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
+// 경제 지표와 일정. 아래쪽 메뉴의 "지표"를 누르거나 브리핑에서 왼쪽으로 밀면 열려요. 오른쪽으로 밀면 브리핑
+import { useEffect, useMemo, useState, useSyncExternalStore, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { EVENT_KINDS } from "../../scripts/market-list.mjs";
 import { RANGES, agenda, cut, dayText, diffOf, embedUrl, groupsOf, isLate, isPast, leftText, loadMarket, nextOf, rangeFor, rangeName, stampOf, stepOf, todayOf, useMarket, valueOf, watchMarket, type Embed, type Event, type Market as Data, type Point, type Range, type Series } from "../lib/market";
@@ -8,7 +8,6 @@ import { useSwipe } from "../lib/swipe";
 import { dateOf } from "../lib/weather";
 import { Again } from "../ui/Again";
 import { Plot, Spark } from "../ui/Plot";
-import { ArticleBar } from "./Article";
 
 const MARK = { up: "▲", down: "▼", same: "" };
 const KINDS = EVENT_KINDS as Record<string, string>;
@@ -82,9 +81,8 @@ function Agenda({ m }: { m: Data }) {
 }
 
 export function Market({ onBack }: { onBack: () => void }) {
-  const title = useRef<HTMLHeadingElement>(null), { m, done, failed } = useMarket(), mine = useMine();
+  const { m, done, failed } = useMarket(), mine = useMine();
   const [tab, setTab] = useState<"line" | "day">("line"), [open, setOpen] = useState("");
-  useEffect(() => { title.current?.focus({ preventScroll: true }); }, []);
   useEffect(watchMarket, []);
   useSwipe(true, "right", onBack);
   const next = m && nextOf(m.events), more = next ? next.list.length - 1 : 0;
@@ -96,10 +94,8 @@ export function Market({ onBack }: { onBack: () => void }) {
   };
   const to = (t: typeof tab) => { setTab(t); scrollTo(0, 0); };
   return (
-    <>
-      <ArticleBar name="브리핑" onBack={onBack} />
-      <main className="wrap art mk">
-        <div className="title"><h1 ref={title} tabIndex={-1}>경제 지표</h1>{m && <Again at={m.at} failed={failed} load={() => loadMarket(true)} />}</div>
+      <div className="art mk">
+        <div className="title"><h1>경제 지표</h1>{m && <Again at={m.at} failed={failed} load={() => loadMarket(true)} />}</div>
         <div className="two">{([["line", "지표"], ["day", "일정"]] as const).map(([k, name]) => <button key={k} aria-pressed={tab === k} onClick={() => to(k)}>{name}</button>)}</div>
         {tab === "day" ? (m ? <Agenda m={m} /> : <Wait failed={done && failed} what="일정" />) : (
           <>
@@ -117,8 +113,7 @@ export function Market({ onBack }: { onBack: () => void }) {
             <p className="tip">S&amp;P 500 · 나스닥 100 · VIX는 지수를 따라가는 상품(CFD)의 가격이라 실제 지수와 조금 다를 수 있어요. 위젯 제공: <a href="https://kr.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView</a></p>
           </>
         )}
-      </main>
-    </>
+      </div>
   );
 }
 

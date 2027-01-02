@@ -25,22 +25,22 @@ import { SkyIcon } from "./ui/Sky";
 import { Keys, OpenSeen } from "./ui/term";
 import { ToTop } from "./ui/ToTop";
 
-const VIEWS = [["today", "브리핑"], ["archive", "지난 뉴스"], ["saved", "스크랩"], ["terms", "용어집"], ["prefs", "설정"]] as const;
+const VIEWS = [["today", "브리핑"], ["market", "지표"], ["archive", "지난 뉴스"], ["terms", "용어집"], ["prefs", "설정"]] as const;
 type View = (typeof VIEWS)[number][0];
 
-/** 브리핑 위에 겹쳐 여는 화면 */
-const OVERS = ["search", "weather", "market"] as const;
+/** 메뉴 위에 겹쳐 여는 화면. 검색 · 날씨는 브리핑에서, 스크랩은 설정에서 */
+const OVERS = ["search", "weather", "saved"] as const;
 type Over = "" | (typeof OVERS)[number];
-/** 보는 곳: 화면 · 날짜 · 겹쳐 연 검색 · 날씨 · 지표 · 열어둔 기사 (목록 → 검색 → 기사 순서로 겹치고, 뒤의 것은 그대로 숨겨둬요) */
+/** 보는 곳: 화면 · 날짜 · 겹쳐 연 검색 · 날씨 · 스크랩 · 열어둔 기사 (목록 → 검색 → 기사 순서로 겹치고, 뒤의 것은 그대로 숨겨둬요) */
 interface At { view: View; cur: string | null; over: Over; art: { date: string; id: string } | null }
 
-/** 주소 뒤 #2026-12-26 · #2026-12-26/기사번호 · #archive · #search · #weather · #market 으로 바로 열어요 (뉴스를 가족에게 보낼 때도) */
+/** 주소 뒤 #2026-12-26 · #2026-12-26/기사번호 · #archive · #market · #search · #weather · #saved 로 바로 열어요 (뉴스를 가족에게 보낼 때도) */
 function fromHash(): At {
   const h = decodeURIComponent(location.hash.slice(1));
   const [date, id] = h.split("/");
   if (id && DAY.test(date)) return { view: "today", cur: date, over: "", art: { date, id } };
   if (DAY.test(h)) return { view: "today", cur: h, over: "", art: null };
-  return { view: VIEWS.find((v) => v[0] === h)?.[0] || "today", cur: null, over: OVERS.find((o) => o === h) || "", art: null };
+  return { view: h === "saved" ? "prefs" : VIEWS.find((v) => v[0] === h)?.[0] || "today", cur: null, over: OVERS.find((o) => o === h) || "", art: null };
 }
 /** 다른 화면을 열기 전에 보던 곳. id: 눌러 연 기사 */
 interface Left { hash: string; y: number; day?: string; id?: string }
@@ -98,8 +98,9 @@ export default function App() {
   useEffect(watchOutside, []);
 
   // 화면이나 날짜가 바뀌면 맨 위부터 (밤새 켜둔 앱에 새 브리핑이 왔을 때도)
-  // left: 기사를 열기 전의 목록(검색 결과일 수도) · home: 검색이나 날씨를 열기 전의 브리핑
+  // left: 기사를 열기 전의 목록(검색 결과일 수도) · home: 검색 · 날씨 · 스크랩을 열기 전의 메뉴
   const left = useRef<Left | null>(null), home = useRef<Left | null>(null);
+  const spot = useRef<{ day?: string; y: number } | null>(null); // 지표로 가기 전에 보던 브리핑 자리
   const first = useRef(true);
   useEffect(() => { if (first.current) { first.current = !day; return; } if (!art && !over) scrollTo(0, 0); }, [view, day?.date]);
 
@@ -107,9 +108,12 @@ export default function App() {
   const show = (v: View) => {
     const keep = v === "today" && view === "today" ? null : cur;
     if (cur && !keep) opened.clear();
-    setAt({ view: v, cur: keep, over: "", art: null });
+    if (view === "today" && v === "market") spot.current = { day: day?.date, y: scrollY };
+    // 지표는 밀어서 오가니까, 돌아오면 읽던 자리 그대로
+    const y = view === "market" && v === "today" && spot.current?.day === day?.date ? spot.current?.y || 0 : 0;
+    flushSync(() => setAt({ view: v, cur: keep, over: "", art: null }));
     setHash((v === "today" && keep) || v);
-    scrollTo(0, 0);
+    scrollTo(0, y);
   };
   const go = (d: string) => { opened.clear(); setAt({ view: "today", cur: d === days[0]?.date ? null : d, over: "", art: null }); setHash(d); };
 
@@ -134,7 +138,7 @@ export default function App() {
   };
 
   // 브리핑에서 왼쪽으로 밀면 지표 (돌아올 때는 지표에서 오른쪽으로: screens/Market.tsx)
-  useSwipe(view === "today" && !over && !art && !!day, "left", () => openOver("market"));
+  useSwipe(view === "today" && !over && !art && !!day, "left", () => show("market"));
 
   // 기사 열기: 주소를 쌓고, 보던 자리를 적어둬요
   const openNews = (p: Pick, list: Pick[]) => openAt(p.date, p.item, list);
@@ -190,8 +194,8 @@ export default function App() {
     return () => document.removeEventListener("visibilitychange", f);
   }, []);
 
-  // 읽는 중(기사 · 검색 · 날씨 · 지표를 열었거나 내려가 있거나 글자를 쓰는 중)이면 새 버전으로 저절로 바꾸지 않아요
-  const newer = useNewer(() => !writing() && !art && !over && scrollY < 100 && !opened.size);
+  // 읽는 중(기사 · 검색 · 날씨 · 스크랩 · 지표를 열었거나 내려가 있거나 글자를 쓰는 중)이면 새 버전으로 저절로 바꾸지 않아요
+  const newer = useNewer(() => !writing() && !art && !over && view !== "market" && scrollY < 100 && !opened.size);
   const update = () => {
     if (!newer) return;
     (document.activeElement as HTMLElement | null)?.blur(); // 아이폰은 버튼을 눌러도 입력칸에 초점이 남아요
@@ -217,16 +221,15 @@ export default function App() {
         : <><ArticleBar onBack={back} /><main className="wrap art"><p className="msg">{waiting ? "기사를 불러오고 있어요." : "이 기사를 불러오지 못했어요."}</p></main></>)}
       {over === "search" && <div hidden={!!art}><Search list={list} onOpen={openNews} onBack={back} /></div>}
       {over === "weather" && !art && <WeatherDay city={mine.city} s={sky} onBack={back} />}
-      {over === "market" && !art && <Market onBack={back} />}
+      {over === "saved" && <div hidden={!!art}><ArticleBar name="설정" onBack={back} /><main className="wrap art"><SavedList onOpen={openNews} /></main></div>}
       <div hidden={!!art || !!over}>
       <header><div className="wrap">
         <div className="bar"><b>뉴스 브리핑</b>
           {view === "today" && !empty && sky.w && <button id="sky" aria-label={`${mine.city} ${nameOf(sky.w.code)} ${deg(sky.w.temp)}${warns.map((x) => `, ${x.name}`).join("")}, 오늘 날씨 보기`} onClick={() => openOver("weather")}><SkyIcon sky={skyOf(sky.w.code, sky.w.day)} size={20} />{deg(sky.w.temp)}{warns.length > 0 && <i />}</button>}
-          {view === "today" && !empty && <button id="mkt" aria-label="경제 지표와 일정 보기" onClick={() => openOver("market")}><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 4v16h16M8 15l4-5 3 3 5-7" /></svg>지표</button>}
           {view === "today" && !empty && <button id="find" aria-label="뉴스와 용어 검색" onClick={openFind}><Glass /></button>}
           <nav id="tabs" aria-label="메뉴">{VIEWS.map(([k, name]) => <button key={k} aria-current={k === view ? "page" : undefined} onClick={() => show(k)}>{name}{k === "prefs" && newer && <i className="new" role="img" aria-label="새 버전 있음" />}</button>)}</nav>
         </div>
-        {(view === "today" || empty) && (
+        {(view === "today" || (empty && view !== "market")) && (
           <div id="hero">
             <div className="day">
               <h1 id="date">{day ? label(day.date) : n.stale ? "연결 안 됨" : n.index ? "첫 브리핑을 기다려요" : "불러오는 중"}</h1>
@@ -247,15 +250,14 @@ export default function App() {
         )}
       </div></header>
       <main className="wrap" id="main">
-        {empty || (view === "today" && !b) ? (
+        {view === "market" ? <Market onBack={() => show("today")} /> : empty || (view === "today" && !b) ? (
           empty && n.index && !n.stale ? <p className="msg">아직 저장된 브리핑이 없어요. 첫 브리핑이 올라오면 여기에 나타나요.</p>
           : lost || (empty && n.stale) ? <div className="msg"><p>뉴스를 불러오지 못했어요. 인터넷 연결을 확인해주세요.</p><button style={{ marginTop: 16 }} onClick={retry}>다시 불러오기</button></div>
           : <p className="msg">브리핑을 불러오고 있어요.</p>
         ) : view === "today" ? <Today b={b!} changed={at === 0 ? n.index?.changed : undefined} onPrefs={() => show("prefs")} onTerms={() => show("terms")} onOpen={openNews} />
           : view === "archive" ? <Archive go={go} />
-          : view === "saved" ? <SavedList onOpen={openNews} />
           : view === "terms" ? <Terms list={list} today={days[0].date} at={termsAt} onAt={setTermsAt} />
-          : <Settings newer={newer} onUpdate={update} />}
+          : <Settings newer={newer} onUpdate={update} onSaved={() => openOver("saved")} />}
       </main>
       </div>
       {!art && <ToTop />}

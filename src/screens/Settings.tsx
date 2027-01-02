@@ -17,7 +17,7 @@ const showChanges = () => openSheet("업데이트 내역", CHANGELOG.map((r) => 
     <ul>{r.items.map((i) => <li key={i.text}>{i.text}</li>)}</ul></div>
 )));
 
-export function Settings({ newer, onUpdate }: { newer: string | null; onUpdate: () => void }) {
+export function Settings({ newer, onUpdate, onSaved }: { newer: string | null; onUpdate: () => void; onSaved: () => void }) {
   const mine = useMine(), { on } = useSync(), [busy, setBusy] = useState(false);
   const backup = async () => {
     setBusy(true);
@@ -44,6 +44,10 @@ export function Settings({ newer, onUpdate }: { newer: string | null; onUpdate: 
       <section className="set">
         <h2>날씨 지역</h2>
         <div className="chips">{CITIES.map(([n]) => <button key={n} aria-pressed={n === mine.city} onClick={() => setCity(n)}>{n}</button>)}</div>
+      </section>
+      <section className="set">
+        <h2>스크랩</h2>
+        <div className="chips"><button onClick={onSaved}>스크랩한 소식 {Object.keys(mine.saved).length}건 보기</button></div>
       </section>
       <section className="set">
         <h2>백업</h2>
