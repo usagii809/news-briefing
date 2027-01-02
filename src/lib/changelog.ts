@@ -11,6 +11,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "v1.17.90",
+    date: "1/2",
+    title: "본문 줄바꿈",
+    items: [
+      { tag: "변경", text: "기사 본문의 오른쪽 끝을 가지런히 맞췄어요" }
+    ]
+  },
+  {
     version: "v1.17.89",
     date: "1/2",
     title: "지도 이름",

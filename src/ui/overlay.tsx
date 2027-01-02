@@ -72,7 +72,7 @@ export function Overlay() {
     <>
       <dialog ref={dlg} aria-labelledby="dt" onClose={closeSheet} onClick={(e) => {
         // 글을 골라 복사하는 중이면 닫지 않아요
-        const plain = s.sheet?.tap && !(e.target as Element).closest("button,a,input,label") && !window.getSelection()?.toString();
+        const plain = s.sheet?.tap && !(e.target as Element).closest("button,a,input,label,.term") && !window.getSelection()?.toString();
         if (e.target === dlg.current || plain) closeSheet();
       }}>
         {s.sheet && <>

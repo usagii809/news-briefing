@@ -43,9 +43,14 @@ export function SeenNews({ name, children }: { name: string; children?: ReactNod
   );
 }
 
-/** 용어에 점선을 그은 글. 누르면 뜻이 나와요. trail: 뜻 창 안이면 지금까지 눌러 온 용어 */
+/** 용어에 점선을 그은 글. 누르면 뜻이 나와요. trail: 뜻 창 안이면 지금까지 눌러 온 용어.
+    button은 글자 사이에서 줄이 안 바뀌어 오른쪽이 비어서 span으로 그려요 */
 export const Text = ({ bits, trail = [] }: { bits: Bit[]; trail?: Term[] }) => (
-  <>{bits.map((x, n) => (typeof x === "string" ? x : <button key={n} type="button" className="term" aria-haspopup="dialog" onClick={() => showTerm(trailTo(trail, x.term))}>{x.text}</button>))}</>
+  <>{bits.map((x, n) => {
+    if (typeof x === "string") return x;
+    const show = () => showTerm(trailTo(trail, x.term));
+    return <span key={n} role="button" tabIndex={0} className="term" aria-haspopup="dialog" onClick={show} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); show(); } }}>{x.text}</span>;
+  })}</>
 );
 
 /** 용어 설명: 읽는 법 · 뜻 · 알아두면 좋은 점. 설명 안의 다른 용어도 눌러요 (자기 자신과 아는 용어는 빼고). children: 나온 기사와 같은 줄에 두는 버튼 */
